@@ -207,18 +207,18 @@
     <div class="kicker">STEEL FRONTLINE</div>
     <h1>鋼鐵前線</h1>
     <p>機械軍團一波波攻進競技場。守住陣地、善用掩體，爆頭有雙倍傷害；撿拾掉落的醫療包與火力強化道具活下去——你能撐到第幾波？</p>
-    <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面</div>
+    <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍</div>
     <div class="controls" id="ctrlDesktop">
       <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
-      <div><b>左鍵</b>開火（可連發）</div><div><b>右鍵</b>按住瞄準</div>
+      <div><b>左鍵</b>開火（步槍連發／手槍半自動）</div><div><b>右鍵</b>按住瞄準</div>
       <div><b>R</b>換彈匣</div><div><b>Shift</b>衝刺</div>
-      <div><b>空白鍵</b>跳躍</div><div><b>1 / 2 / Q</b>切換 AK-47／M4A1</div>
+      <div><b>空白鍵</b>跳躍</div><div><b>1 / 2 / 3 / Q</b>切換 AK-47／M4A1／Glock 19</div>
       <div><b>P / Esc</b>暫停</div><div><b>M</b>音效開關</div>
     </div>
     <div class="controls" id="ctrlTouch" style="display:none">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
-      <div><b>開火</b>按住連發</div><div><b>瞄準</b>切換瞄準</div>
-      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>切換 AK-47／M4A1</div>
+      <div><b>開火</b>步槍連發／手槍連點</div><div><b>瞄準</b>切換瞄準</div>
+      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換 AK-47／M4A1／Glock 19</div>
       <div><b>跳躍</b>閃避攻擊</div><div><b>右上 ❚❚</b>暫停</div>
     </div>
     <button class="bigBtn" id="startBtn" disabled>載入中…</button>
@@ -233,13 +233,13 @@
     <p>戰況暫時凍結，準備好再繼續。</p>
     <div class="controls onlyDesktop">
       <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
-      <div><b>左鍵</b>開火（可連發）</div><div><b>右鍵</b>按住瞄準</div>
-      <div><b>R</b>換彈匣</div><div><b>1 / 2 / Q</b>切換 AK-47／M4A1</div>
+      <div><b>左鍵</b>開火（步槍連發／手槍半自動）</div><div><b>右鍵</b>按住瞄準</div>
+      <div><b>R</b>換彈匣</div><div><b>1 / 2 / 3 / Q</b>切換 AK-47／M4A1／Glock 19</div>
     </div>
     <div class="controls onlyTouch">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
-      <div><b>開火</b>按住連發</div><div><b>瞄準</b>切換瞄準</div>
-      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>切換 AK-47／M4A1</div>
+      <div><b>開火</b>步槍連發／手槍連點</div><div><b>瞄準</b>切換瞄準</div>
+      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換 AK-47／M4A1／Glock 19</div>
     </div>
     <button class="bigBtn" id="resumeBtn">繼續戰鬥</button>
     <div style="height:10px"></div>
@@ -622,6 +622,17 @@ var woodTex = canvasTex(256, function(g,sz){
     g.beginPath(); g.ellipse(Math.random()*sz,Math.random()*sz,rand(5,13),rand(2,4),0,0,7); g.fill();
   }
 }, 1);
+var glockGripTex = canvasTex(256, function(g,sz){
+  g.fillStyle='#292c30'; g.fillRect(0,0,sz,sz);
+  for (var y=6;y<sz;y+=13){
+    for (var x=6+((y/13)%2)*6;x<sz;x+=13){
+      g.fillStyle='rgba(8,9,11,0.72)';
+      g.beginPath(); g.arc(x,y,3.1,0,7); g.fill();
+      g.fillStyle='rgba(190,198,208,0.20)';
+      g.beginPath(); g.arc(x-1,y-1,1.15,0,7); g.fill();
+    }
+  }
+}, 2);
 var gunMats = {
   wood:   new THREE.MeshStandardMaterial({ map:woodTex, color:0xffffff, roughness:0.58, metalness:0.02 }),
   woodDark:new THREE.MeshStandardMaterial({ map:woodTex, color:0xcfae94, roughness:0.66, metalness:0.02 }),
@@ -634,7 +645,16 @@ var gunMats = {
   edge:   new THREE.MeshStandardMaterial({ color:0x2c3038, roughness:0.48, metalness:0.68 }),
   rubber: new THREE.MeshStandardMaterial({ color:0x17191c, roughness:0.90, metalness:0.05 }),
   polymer:new THREE.MeshStandardMaterial({ color:0x1b1e22, roughness:0.84, metalness:0.12 }),
-  metal:  new THREE.MeshStandardMaterial({ color:0x23262c, roughness:0.50, metalness:0.66 })
+  metal:  new THREE.MeshStandardMaterial({ color:0x23262c, roughness:0.50, metalness:0.66 }),
+  /* Glock 19: deep matte-black steel slide over a slightly greyer black
+     polymer frame/grip, so the two halves read as different materials. */
+  glockSlide:new THREE.MeshStandardMaterial({ color:0x111318, roughness:0.38, metalness:0.74 }),
+  glockSlideEdge:new THREE.MeshStandardMaterial({ color:0x20242b, roughness:0.44, metalness:0.68 }),
+  glockFrame:new THREE.MeshStandardMaterial({ color:0x272a2f, roughness:0.88, metalness:0.05 }),
+  glockGrip:new THREE.MeshStandardMaterial({ map:glockGripTex, color:0xffffff, roughness:0.97, metalness:0.02 }),
+  glockDetail:new THREE.MeshStandardMaterial({ color:0x363b43, roughness:0.62, metalness:0.35 }),
+  glockDark:new THREE.MeshStandardMaterial({ color:0x07080a, roughness:0.72, metalness:0.28 }),
+  sightWhite:new THREE.MeshStandardMaterial({ color:0xf5f7f8, roughness:0.42, metalness:0.02, emissive:0xffffff, emissiveIntensity:0.16 })
 };
 function bBox(parent, x,y,z, sx,sy,sz, mat, rotX){
   var geo = THREE.RoundedBoxGeometry
@@ -771,9 +791,96 @@ function buildM4A1(){
   bBox(g,-0.28,0,-0.38, 0.52,0.05,0.26, M.m4Metal);
   return g;
 }
-var akModel = buildAK47(), m4Model = buildM4A1();
-gun.add(akModel); gun.add(m4Model);
-m4Model.visible = false;
+
+var glockSlide = null;
+function buildGlock19(){
+  /* Glock 19 compact pistol, modelled from its real silhouette: a short,
+     square, flat-topped steel slide with angled front/rear serrations and
+     an ejection port; a greyer polymer frame with accessory rail; a large
+     open trigger guard; a strongly raked stippled grip with no exposed
+     hammer; white-dot front sight and white U-outline rear sight; and a
+     magazine baseplate protruding slightly below the grip.
+     Sight line z=0.60. The slide is its own group so it can cycle. */
+  var g = new THREE.Group(), M = gunMats;
+  var slide = new THREE.Group();
+  glockSlide = slide;
+  g.add(slide);
+
+  /* ---- slide: square flat top, deep matte black ---- */
+  bBox(slide,0.02,0,0.30, 1.78,0.34,0.28, M.glockSlide);
+  bBox(slide,0.01,0,0.452, 1.70,0.25,0.035, M.glockSlideEdge);       /* flat top */
+  [1,-1].forEach(function(side){
+    bBox(slide,0.02,side*0.174,0.205, 1.66,0.018,0.055, M.glockSlideEdge); /* lower slide rail line */
+  });
+  bBox(slide,-0.885,0,0.30, 0.055,0.30,0.26, M.glockSlideEdge);      /* rear slide plate */
+  bBox(slide,0.905,0,0.30, 0.055,0.305,0.245, M.glockSlideEdge);     /* squared muzzle face */
+  bCyl(slide,0.94,0,0.325, 0.078,0.045, M.glockDark, 14);            /* barrel muzzle */
+  bCyl(slide,0.935,0,0.185, 0.036,0.04, M.glockDetail, 10);          /* guide rod */
+  /* ejection port (right side) with the barrel hood visible inside */
+  bBox(slide,-0.03,0.176,0.345, 0.52,0.022,0.165, M.glockDark);
+  bBox(slide,-0.05,0.188,0.345, 0.38,0.014,0.115, M.glockDetail);
+  bBox(slide,-0.31,0.190,0.345, 0.075,0.016,0.075, M.glockSlideEdge); /* extractor */
+  /* angled serrations, front and rear, both sides */
+  [-0.78,-0.69,-0.60,-0.51,0.56,0.65,0.74,0.83].forEach(function(sx){
+    [1,-1].forEach(function(side){
+      bBox(slide,sx,side*0.178,0.30, 0.034,0.026,0.225, M.glockDetail, -0.38);
+    });
+  });
+  /* rear sight: two cheeks around a notch, white U outline facing shooter */
+  bBox(slide,-0.76,0,0.475, 0.19,0.34,0.07, M.glockDark);
+  [1,-1].forEach(function(side){
+    bBox(slide,-0.76,side*0.112,0.545, 0.17,0.095,0.15, M.glockDark);
+    bBox(slide,-0.852,side*0.088,0.545, 0.022,0.034,0.145, M.sightWhite);
+  });
+  bBox(slide,-0.852,0,0.482, 0.022,0.21,0.034, M.sightWhite);        /* U bottom */
+  /* front sight post with white dot on its rear face */
+  bBox(slide,0.80,0,0.475, 0.13,0.20,0.055, M.glockDark);
+  bBox(slide,0.80,0,0.545, 0.075,0.058,0.16, M.glockDark);
+  bBox(slide,0.758,0,0.565, 0.022,0.046,0.046, M.sightWhite);
+
+  /* ---- polymer frame / dust cover ---- */
+  bBox(g,-0.02,0,0.075, 1.62,0.345,0.21, M.glockFrame);
+  bBox(g,0.50,0,0.045, 0.72,0.335,0.25, M.glockFrame);               /* dust cover */
+  bBox(g,-0.02,0,0.168, 1.66,0.358,0.026, M.glockDark);              /* slide/frame seam */
+  bBox(g,-0.78,0,0.015, 0.30,0.325,0.19, M.glockFrame, 0.08);        /* beavertail, no hammer */
+  /* accessory rail under the dust cover, ahead of the trigger guard */
+  bBox(g,0.52,0,-0.105, 0.68,0.27,0.095, M.glockFrame);
+  [0.28,0.45,0.62,0.79].forEach(function(rx){
+    bBox(g,rx,0,-0.115, 0.052,0.325,0.125, M.glockDetail);
+  });
+  /* controls: ambidextrous slide-stop levers, takedown lever, mag release */
+  [1,-1].forEach(function(side){
+    bBox(g,-0.20,side*0.184,0.115, 0.30,0.026,0.07, M.glockDetail);
+    bBox(g,0.13,side*0.184,0.105, 0.16,0.026,0.06, M.glockDetail);
+  });
+  var magBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.072*GS,0.072*GS,0.04*GS,14), M.glockDetail);
+  magBtn.rotation.z = Math.PI/2;
+  magBtn.position.set(-0.188*GS, -0.015*GS, 0.22*GS+GZ);
+  g.add(magBtn);
+
+  /* ---- open trigger guard + curved trigger with centre safety blade ---- */
+  bBox(g,0.205,0,-0.195, 0.125,0.27,0.40, M.glockFrame, 0.10);       /* guard front */
+  bBox(g,-0.015,0,-0.375, 0.56,0.27,0.095, M.glockFrame);            /* guard bottom */
+  bBox(g,-0.075,0,-0.185, 0.085,0.075,0.30, M.glockDark, -0.28);     /* trigger */
+  bBox(g,-0.125,0,-0.315, 0.075,0.07,0.16, M.glockDark, -0.55);
+  bBox(g,-0.095,0,-0.235, 0.035,0.032,0.24, M.glockDetail, -0.38);   /* safety blade */
+
+  /* ---- raked stippled grip ---- */
+  bBox(g,-0.47,0,-0.36, 0.47,0.345,0.84, M.glockFrame, -0.34);
+  [1,-1].forEach(function(side){
+    bBox(g,-0.47,side*0.181,-0.37, 0.39,0.026,0.72, M.glockGrip, -0.34);
+  });
+  bBox(g,-0.285,0,-0.39, 0.15,0.35,0.72, M.glockGrip, -0.34);        /* front strap */
+  bBox(g,-0.665,0,-0.34, 0.16,0.35,0.76, M.glockGrip, -0.30);        /* back strap */
+  /* magazine baseplate, slightly proud of the grip bottom */
+  bBox(g,-0.625,0,-0.795, 0.55,0.39,0.13, M.glockFrame, -0.34);
+  bBox(g,-0.65,0,-0.865, 0.59,0.42,0.065, M.glockDark, -0.34);
+  return g;
+}
+
+var akModel = buildAK47(), m4Model = buildM4A1(), glockModel = buildGlock19();
+gun.add(akModel); gun.add(m4Model); gun.add(glockModel);
+m4Model.visible = false; glockModel.visible = false;
 gun.position.set(0.15,-0.17,-0.55);
 gun.rotation.y = 0.10;
 camera.add(gun);
@@ -891,6 +998,7 @@ function tone(freq, dur, gain, type, slideTo){
 var sfx = {
   shoot: function(w){
     if (w==='ak'){ noiseBurst(0.16, 2100, 0.62); tone(105,0.12,0.42,'triangle',45); }
+    else if (w==='glock'){ noiseBurst(0.09, 4700, 0.42); tone(225,0.07,0.24,'triangle',92); }
     else { noiseBurst(0.11, 3800, 0.48); tone(175,0.08,0.28,'triangle',70); }
   },
   enemyShoot: function(){ noiseBurst(0.1, 1800, 0.16); },
@@ -1026,13 +1134,22 @@ function drawHpBar(bar, frac){
 
 /* ================= Game state ================= */
 var WEAPONS = {
-  ak: { name:'AK-47', dmg:26, interval:0.148, mag:30, reload:1.6,
+  ak: { name:'AK-47', dmg:26, interval:0.148, mag:30, reload:1.6, auto:true,
         pitchKick:0.021, spreadAdd:0.011, kick:0.95, flashY:0.021, flashZ:-0.70,
-        adsZoom:17, adsY:-0.109, adsZ:-0.46 },
-  m4: { name:'M4A1', dmg:17, interval:0.095, mag:30, reload:1.25,
+        adsZoom:17, adsY:-0.109, adsZ:-0.46, moveMult:1, adsMove:0.58 },
+  m4: { name:'M4A1', dmg:17, interval:0.095, mag:30, reload:1.25, auto:true,
         pitchKick:0.010, spreadAdd:0.006, kick:0.5, flashY:0.035, flashZ:-0.60,
-        adsZoom:14, adsY:-0.126, adsZ:-0.40 }
+        adsZoom:14, adsY:-0.126, adsZ:-0.40, moveMult:1, adsMove:0.58 },
+  /* Glock 19: semi-auto only, 15-round magazine, lower damage than both
+     rifles, fastest reload, faster movement, mild ADS zoom. hip* keeps the
+     short pistol closer to the camera than the rifles; adsY puts its
+     z=0.60 sight line exactly on screen centre. */
+  glock: { name:'Glock 19', dmg:14, interval:0.15, mag:15, reload:0.85, auto:false,
+        pitchKick:0.014, spreadAdd:0.004, kick:0.55, flashY:0.053, flashZ:-0.385,
+        adsZoom:9, adsY:-0.105, adsZ:-0.34,
+        hipX:0.14, hipY:-0.14, hipZ:-0.38, moveMult:1.16, adsMove:0.68 }
 };
+var WEAPON_ORDER = ['ak','m4','glock'];
 function curCfg(){ return WEAPONS[player.weapon]; }
 var game = {
   mode:'menu', /* menu | playing | paused | over */
@@ -1041,7 +1158,7 @@ var game = {
 };
 var player = {
   pos:new THREE.Vector3(0,0,16), velY:0, yaw:0, pitch:0,
-  hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30}, switchT:0, reloadDur:1.6,
+  hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30,glock:15}, switchT:0, reloadDur:1.6, semiLatch:false,
   reloading:0, fireCd:0, hurtT:9, bobT:0, boostT:0, deadT:0, ads:false, adsT:0
 };
 var enemies = [], pickups = [];
@@ -1118,7 +1235,7 @@ function updateHUD(){
   $('lowHp').style.opacity = (game.mode==='playing' && hp<=30) ? (0.55+0.35*Math.sin(game.time*6)) : 0;
   ammoEl.innerHTML = player.ammo + '<small> / ∞</small>';
   $('weaponName').textContent = curCfg().name + (player.ads ? ' · 瞄準中' : '') +
-    (document.body.classList.contains('touch') ? '' : '  [1/2/Q 換槍]');
+    (document.body.classList.contains('touch') ? '' : '  [1/2/3/Q 換槍]');
   ammoEl.className = 'num' + (player.ammo===0 ? ' empty' : '');
   $('reloadHint').textContent = player.reloading>0 ? '換彈中…' :
     (player.ammo===0 ? '按 R 換彈！' : (player.boostT>0 ? '火力強化 '+Math.ceil(player.boostT)+'s' : ''));
@@ -1263,6 +1380,7 @@ function rayBox(o,d,c){
 }
 var recoil=0;
 function shoot(){
+  player.semiLatch = true;   /* semi-auto: must release the trigger to fire again */
   if (player.ammo<=0){ sfx.empty(); startReload(); player.fireCd=0.3; return; }
   player.ammo--;
   var boosted=player.boostT>0, cfg=curCfg();
@@ -1363,17 +1481,18 @@ function damageEnemy(e,dmg,head,point){
 function applyWeaponVisual(){
   akModel.visible = player.weapon==='ak';
   m4Model.visible = player.weapon==='m4';
+  glockModel.visible = player.weapon==='glock';
   flash.position.set(0, curCfg().flashY, curCfg().flashZ);
 }
 function switchWeapon(id){
   if (game.mode!=='playing')return;
-  var next = id || (player.weapon==='ak'?'m4':'ak');
+  var next = id || WEAPON_ORDER[(WEAPON_ORDER.indexOf(player.weapon)+1)%WEAPON_ORDER.length];
   if (next===player.weapon||player.switchT>0)return;
   player.ammoBy[player.weapon]=player.ammo;
   player.weapon=next;
   player.ammo=player.ammoBy[next];
   player.reloading=0; player._reloadClick=false;
-  player.switchT=0.3; firing=false;
+  player.switchT=0.3; firing=false; player.semiLatch=true;
   applyWeaponVisual();
   sfx.reload1();
   scorePop(curCfg().name,false);
@@ -1399,7 +1518,7 @@ function hurtPlayer(dmg, fromPos){
   }
   updateHUD();
   if (player.hp<=0){
-    player.hp=0; game.mode='dying'; player.deadT=0; firing=false; clearAds();
+    player.hp=0; game.mode='dying'; player.deadT=0; clearInputs();
     if (document.exitPointerLock)document.exitPointerLock();
   }
 }
@@ -1448,6 +1567,7 @@ window.addEventListener('keydown',function(e){
     if (e.code==='KeyR')startReload();
     if (e.code==='Digit1')switchWeapon('ak');
     if (e.code==='Digit2')switchWeapon('m4');
+    if (e.code==='Digit3')switchWeapon('glock');
     if (e.code==='KeyQ')switchWeapon();
     if (e.code==='Space')tryJump();
     if (e.code==='KeyP'||e.code==='Escape')pauseGame();
@@ -1460,25 +1580,62 @@ function tryJump(){
   if (player.pos.y<=g+0.02 && player.velY<=0){ player.velY=5.4; sfx.jump(); }
 }
 
-var lookPointer=null, lastLX=0, lastLY=0, mouseDown=false, rightDown=false;
-function setAds(on){
-  player.ads=!!on;
+/* Mouse buttons are tracked independently (left = fire, right = ADS) so
+   they can be held together. Pointer Events alone cannot do this: while
+   one button is held, pressing/releasing the other fires pointermove
+   (with the changed button in e.button and the held set in e.buttons),
+   not pointerdown/pointerup. Mouse Events do fire per button, so both
+   are listened to and de-duplicated by only acting on state transitions,
+   plus the buttons bitmask reconciles chorded pointermove events. */
+var lookPointer=null, lastLX=0, lastLY=0;
+var mouseDown=false, rightDown=false, touchFiring=false, touchAds=false;
+var lastTouchEndAt=-1e9;
+function syncFiring(){ firing=mouseDown||touchFiring; }
+function syncAds(){
+  player.ads=rightDown||touchAds;
   var b=$('aimBtn'); if (b) b.classList.toggle('on', player.ads);
   updateHUD();
 }
-function clearAds(){ rightDown=false; if (player.ads) setAds(false); }
+function setAds(on){ touchAds=!!on; syncAds(); }   /* touch aim toggle */
+function clearAds(){ rightDown=false; touchAds=false; syncAds(); }
+function clearInputs(){
+  mouseDown=false; touchFiring=false; syncFiring(); clearAds();
+}
+function pressMouseButton(button){
+  if (button===0){               /* left button: fire (held = full auto) */
+    if (mouseDown)return;
+    mouseDown=true; syncFiring();
+    if (game.mode==='playing'&&player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
+  } else if (button===2){        /* right button: hold to aim (ADS) */
+    if (rightDown)return;
+    rightDown=true; syncAds();
+  }
+}
+function releaseMouseButton(button){
+  if (button===0){               /* stop firing, keep ADS if right held */
+    if (!mouseDown)return;
+    mouseDown=false; syncFiring();
+  } else if (button===2){        /* exit ADS, keep firing if left held */
+    if (!rightDown)return;
+    rightDown=false; syncAds();
+  }
+}
+function syncMouseButtons(buttons){   /* e.buttons bitmask: 1=left, 2=right */
+  if (!!(buttons&1)!==mouseDown){
+    if (buttons&1)pressMouseButton(0); else releaseMouseButton(0);
+  }
+  if (!!(buttons&2)!==rightDown){
+    if (buttons&2)pressMouseButton(2); else releaseMouseButton(2);
+  }
+}
 var cvs=renderer.domElement;
 cvs.addEventListener('pointerdown',function(e){
   initAudio();
   if (game.mode!=='playing')return;
   if (e.pointerType==='mouse'){
-    if (e.button===2){           /* right button: hold to aim (ADS) */
-      e.preventDefault();
-      rightDown=true; setAds(true);
-    } else if (e.button===0){    /* left button: fire */
-      mouseDown=true; firing=true;
-      if(player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
-    } else return;
+    if (e.button!==0&&e.button!==2)return;
+    e.preventDefault();
+    pressMouseButton(e.button);
     if (document.pointerLockElement!==cvs && cvs.requestPointerLock){
       try{ var pr=cvs.requestPointerLock(); if(pr&&pr.catch)pr.catch(function(){}); }catch(err){}
     }
@@ -1488,20 +1645,32 @@ cvs.addEventListener('pointerdown',function(e){
     if (lookPointer===null){ lookPointer=e.pointerId; lastLX=e.clientX; lastLY=e.clientY; }
   }
 });
+/* mousedown/mouseup fire for every button, even while the other is held
+   (chorded), which is what makes right-hold ADS + left-hold fire work. */
+cvs.addEventListener('mousedown',function(e){
+  if (game.mode!=='playing')return;
+  if (e.button!==0&&e.button!==2)return;
+  /* ignore the compatibility mouse event a touch tap synthesises */
+  if (performance.now()-lastTouchEndAt<700)return;
+  e.preventDefault();
+  pressMouseButton(e.button);
+});
+window.addEventListener('mouseup',function(e){ releaseMouseButton(e.button); });
 window.addEventListener('pointerup',function(e){
-  if (e.pointerType==='mouse'){
-    if (e.button===0){ mouseDown=false; firing=false; }
-    if (e.button===2){ rightDown=false; setAds(false); }
-  }
+  if (e.pointerType==='mouse')releaseMouseButton(e.button);
   if (lookPointer===e.pointerId && !mouseDown && !rightDown)lookPointer=null;
 });
-window.addEventListener('blur',function(){ firing=false; mouseDown=false; clearAds(); keys={}; });
+window.addEventListener('touchend',function(){ lastTouchEndAt=performance.now(); },{passive:true});
+window.addEventListener('touchcancel',function(){ lastTouchEndAt=performance.now(); },{passive:true});
+window.addEventListener('blur',function(){ clearInputs(); keys={}; });
 window.addEventListener('pointercancel',function(e){
   if (lookPointer===e.pointerId)lookPointer=null;
-  firing=false;
 });
 window.addEventListener('pointermove',function(e){
   if (game.mode!=='playing')return;
+  /* chorded button change: pointermove with e.button set (plain moves
+     have e.button===-1); reconcile against the buttons bitmask */
+  if (e.pointerType==='mouse'&&(e.button===0||e.button===2))syncMouseButtons(e.buttons);
   var sensK=1-0.45*player.adsT;   /* slower turning while aiming */
   if (document.pointerLockElement===cvs && e.pointerType==='mouse'){
     player.yaw-=e.movementX*0.0021*sensK;
@@ -1570,9 +1739,9 @@ function bindHold(id,on,off){
 }
 bindHold('fireBtn',function(){
   if(game.mode!=='playing')return;
-  firing=true;
+  touchFiring=true; syncFiring();
   if(player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
-},function(){ firing=false; });
+},function(){ touchFiring=false; syncFiring(); });
 bindHold('jumpBtn',function(){ if(game.mode==='playing')tryJump(); });
 bindHold('reloadBtn',function(){ startReload(); });
 bindHold('swapBtn',function(){ switchWeapon(); });
@@ -1588,7 +1757,8 @@ function updatePlayer(dt){
   var mag=Math.sqrt(ix*ix+iz*iz);
   if (mag>1){ ix/=mag; iz/=mag; mag=1; }
   var sprint=(keys['ShiftLeft']||keys['ShiftRight'])&&iz>0.1&&player.adsT<0.3;
-  var speed=(sprint?8.2:5.6)*(1-0.42*player.adsT);
+  var wcfg=curCfg();
+  var speed=(sprint?8.2:5.6)*wcfg.moveMult*(1-(1-wcfg.adsMove)*player.adsT);
   var sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
   var wx=(ix*cos-iz*sin)*speed;
   var wz=(-ix*sin-iz*cos)*speed;
@@ -1607,7 +1777,9 @@ function updatePlayer(dt){
   if (player.boostT>0){ player.boostT-=dt; if(player.boostT<=0)updateHUD(); }
   player.fireCd-=dt;
   if (player.switchT>0)player.switchT-=dt;
-  if (firing&&player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
+  syncFiring();   /* held left button / touch fire, ADS or not */
+  if (!firing)player.semiLatch=false;
+  if (firing&&(curCfg().auto||!player.semiLatch)&&player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
   if (player.reloading>0){
     player.reloading-=dt;
     if (player.reloading<=0.45&&!player._reloadClick){ player._reloadClick=true; sfx.reload2(); }
@@ -1788,7 +1960,10 @@ function updateCamera(dt, move){
     camera.rotation.y=Math.sin(t*0.13)*0.24;
     camera.rotation.x=-0.045+Math.sin(t*0.17)*0.02;
     camera.rotation.z=0;
-    gun.position.set(gunBase.x,gunBase.y-0.03,gunBase.z);
+    var menuCfg=curCfg();
+    gun.position.set(menuCfg.hipX!==undefined?menuCfg.hipX:gunBase.x,
+      (menuCfg.hipY!==undefined?menuCfg.hipY:gunBase.y)-0.03,
+      menuCfg.hipZ!==undefined?menuCfg.hipZ:gunBase.z);
     gun.rotation.x=0.08; gun.rotation.y=0.32; gun.rotation.z=0;
     return;
   }
@@ -1827,12 +2002,16 @@ function updateCamera(dt, move){
   if (player.switchT>0)switchDip=Math.sin((1-player.switchT/0.3)*Math.PI)*0.22;
   var adsT=player.adsT, cfg=curCfg(), calm=1-adsT*0.85;
   var swayX=(move?clamp(-move.strafe*0.02,-0.03,0.03):0)*calm;
+  var hipX=cfg.hipX!==undefined?cfg.hipX:gunBase.x;
+  var hipY=cfg.hipY!==undefined?cfg.hipY:gunBase.y;
+  var hipZ=cfg.hipZ!==undefined?cfg.hipZ:gunBase.z;
   gun.position.set(
-    gunBase.x*(1-adsT)+swayX+Math.sin(player.bobT*0.5)*0.008*(move&&move.mag>0.1?1:0)*calm,
-    (gunBase.y*(1-adsT)+cfg.adsY*adsT)-reloadDip-switchDip
+    hipX*(1-adsT)+swayX+Math.sin(player.bobT*0.5)*0.008*(move&&move.mag>0.1?1:0)*calm,
+    (hipY*(1-adsT)+cfg.adsY*adsT)-reloadDip-switchDip
       +Math.abs(Math.cos(player.bobT))*0.012*(move&&move.mag>0.1?1:0)*calm,
-    (gunBase.z*(1-adsT)+cfg.adsZ*adsT)+recoil*0.075*(1-adsT*0.5)
+    (hipZ*(1-adsT)+cfg.adsZ*adsT)+recoil*0.075*(1-adsT*0.5)
   );
+  if (glockSlide)glockSlide.position.z=recoil*0.045;   /* slide cycles rearward per shot */
   gun.rotation.y=0.10*(1-adsT);
   gun.rotation.x=recoil*0.09*(1-adsT*0.45)+reloadTilt+switchDip*2.2;
   gun.rotation.z=reloadTilt*0.35;
@@ -1851,9 +2030,9 @@ function clearField(){
 }
 function resetPlayer(){
   player.pos.set(0,0,16); player.velY=0; player.yaw=0; player.pitch=0;
-  player.hp=100; player.weapon='ak'; player.ammoBy={ak:30,m4:30}; player.ammo=30;
+  player.hp=100; player.weapon='ak'; player.ammoBy={ak:30,m4:30,glock:15}; player.ammo=30; player.semiLatch=false;
   player.reloading=0; player.fireCd=0; player.switchT=0; applyWeaponVisual();
-  player.hurtT=9; player.boostT=0; firing=false; player.adsT=0; clearAds();
+  player.hurtT=9; player.boostT=0; player.adsT=0; clearInputs();
   game.score=0; game.kills=0; game.combo=0; game.comboT=0; game.spread=0.0015; game.shake=0;
 }
 function startGame(){
@@ -1870,7 +2049,7 @@ function startGame(){
 }
 function pauseGame(){
   if (game.mode!=='playing')return;
-  game.mode='paused'; firing=false; clearAds();
+  game.mode='paused'; clearInputs();
   if (document.exitPointerLock)document.exitPointerLock();
   $('pauseScreen').classList.remove('hidden');
 }

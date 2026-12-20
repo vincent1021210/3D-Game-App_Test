@@ -2,7 +2,8 @@
 
 在瀏覽器直接遊玩的 3D 第一人稱槍戰遊戲，繁體中文介面，手機與電腦都能玩。
 
-**線上遊玩：** https://vincent1021210.github.io/3D-Game-App_Test/
+**線上遊玩：** https://vincent1021210.github.io/3D-Game-App_Test/?openExternalBrowser=1
+（在 LINE 裡點開會自動改用外部瀏覽器；即使點的是沒有參數的連結，頁面也會偵測 LINE 並跳轉外部瀏覽器）
 
 ## 玩法
 

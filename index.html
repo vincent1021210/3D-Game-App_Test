@@ -113,6 +113,13 @@
     width:62px; height:62px; font-size:13px; }
   #swapBtn { right:138px; bottom:calc(172px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     width:62px; height:62px; font-size:13px; border-color:rgba(120,200,255,.7); }
+  #aimBtn { right:150px; bottom:calc(246px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:62px; height:62px; font-size:13px; border-color:rgba(255,210,62,.75); }
+  .tbtn.on { background:rgba(255,122,26,.65); border-color:#ffd23e; color:#fff; }
+  .gunNote { font-size:13px; color:#ffb066; font-weight:600; letter-spacing:.04em; margin:-6px 0 14px; }
+  .onlyTouch { display:none; }
+  body.touch .onlyTouch { display:grid; }
+  body.touch .onlyDesktop { display:none; }
   button.tbtn { font-family:inherit; padding:0; }
   body.touch #bottomLeft { bottom:calc(232px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
   body.touch #bottomRight { bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); right:20px; }
@@ -192,6 +199,7 @@
   <button type="button" class="tbtn" id="jumpBtn" aria-label="跳躍">跳躍</button>
   <button type="button" class="tbtn" id="reloadBtn" aria-label="換彈">換彈</button>
   <button type="button" class="tbtn" id="swapBtn" aria-label="換槍">換槍</button>
+  <button type="button" class="tbtn" id="aimBtn" aria-label="瞄準切換">瞄準</button>
 </div>
 
 <div class="overlay" id="startScreen">
@@ -199,16 +207,19 @@
     <div class="kicker">STEEL FRONTLINE</div>
     <h1>鋼鐵前線</h1>
     <p>機械軍團一波波攻進競技場。守住陣地、善用掩體，爆頭有雙倍傷害；撿拾掉落的醫療包與火力強化道具活下去——你能撐到第幾波？</p>
+    <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面</div>
     <div class="controls" id="ctrlDesktop">
-      <div><b>W A S D</b>移動</div><div><b>滑鼠</b>瞄準</div>
-      <div><b>左鍵</b>開火（可連發）</div><div><b>R</b>換彈匣</div>
-      <div><b>Shift</b>衝刺</div><div><b>空白鍵</b>跳躍</div>
-      <div><b>1 / 2 / Q</b>切換 AK-47／M4A1</div><div><b>M</b>音效開關</div>
+      <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
+      <div><b>左鍵</b>開火（可連發）</div><div><b>右鍵</b>按住瞄準</div>
+      <div><b>R</b>換彈匣</div><div><b>Shift</b>衝刺</div>
+      <div><b>空白鍵</b>跳躍</div><div><b>1 / 2 / Q</b>切換 AK-47／M4A1</div>
+      <div><b>P / Esc</b>暫停</div><div><b>M</b>音效開關</div>
     </div>
     <div class="controls" id="ctrlTouch" style="display:none">
-      <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>瞄準</div>
-      <div><b>開火</b>按住連發</div><div><b>換彈</b>補充彈匣</div>
-      <div><b>換槍</b>切換 AK-47／M4A1</div><div><b>跳躍</b>閃避攻擊</div>
+      <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
+      <div><b>開火</b>按住連發</div><div><b>瞄準</b>切換瞄準</div>
+      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>切換 AK-47／M4A1</div>
+      <div><b>跳躍</b>閃避攻擊</div><div><b>右上 ❚❚</b>暫停</div>
     </div>
     <button class="bigBtn" id="startBtn" disabled>載入中…</button>
     <div style="height:10px"></div>
@@ -220,6 +231,16 @@
   <div class="card">
     <h2>已暫停</h2>
     <p>戰況暫時凍結，準備好再繼續。</p>
+    <div class="controls onlyDesktop">
+      <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
+      <div><b>左鍵</b>開火（可連發）</div><div><b>右鍵</b>按住瞄準</div>
+      <div><b>R</b>換彈匣</div><div><b>1 / 2 / Q</b>切換 AK-47／M4A1</div>
+    </div>
+    <div class="controls onlyTouch">
+      <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
+      <div><b>開火</b>按住連發</div><div><b>瞄準</b>切換瞄準</div>
+      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>切換 AK-47／M4A1</div>
+    </div>
     <button class="bigBtn" id="resumeBtn">繼續戰鬥</button>
     <div style="height:10px"></div>
     <button class="bigBtn" id="restartBtn1" style="background:#2b3a52">重新開始</button>
@@ -577,12 +598,43 @@ for (var bi=0; bi<16; bi++){
 var gun = new THREE.Group();
 var GS = 0.175;          /* blender-unit -> view scale */
 var GZ = -0.22;         /* model z offset inside gun group */
+/* AK-47 classic: reddish-brown shellac birch wood (#8a4a22-#a85a28) with dark
+   grain + black blued metal. M4A1 classic military: matte black throughout
+   (#17191c-#26292e), polymer furniture, no wood anywhere. */
+var woodTex = canvasTex(256, function(g,sz){
+  g.fillStyle='#9a5526'; g.fillRect(0,0,sz,sz);
+  for (var i=0;i<46;i++){
+    var y=Math.random()*sz;
+    g.strokeStyle='rgba(84,42,16,'+(0.35+Math.random()*0.45)+')';
+    g.lineWidth=1+Math.random()*3.2;
+    g.beginPath(); g.moveTo(0,y);
+    for (var x=0;x<=sz;x+=32) g.lineTo(x, y+Math.sin(x*0.05+i)*3.5);
+    g.stroke();
+  }
+  for (var j=0;j<26;j++){
+    g.strokeStyle='rgba(205,128,62,'+(0.25+Math.random()*0.35)+')';
+    g.lineWidth=1+Math.random()*2;
+    var yy=Math.random()*sz;
+    g.beginPath(); g.moveTo(0,yy); g.lineTo(sz,yy+rand(-7,7)); g.stroke();
+  }
+  for (var k=0;k<7;k++){
+    g.fillStyle='rgba(70,34,12,0.55)';
+    g.beginPath(); g.ellipse(Math.random()*sz,Math.random()*sz,rand(5,13),rand(2,4),0,0,7); g.fill();
+  }
+}, 1);
 var gunMats = {
-  black:  new THREE.MeshStandardMaterial({ color:0x363b40, roughness:0.48, metalness:0.72 }),
-  edge:   new THREE.MeshStandardMaterial({ color:0x4d5257, roughness:0.50, metalness:0.62 }),
-  rubber: new THREE.MeshStandardMaterial({ color:0x232629, roughness:0.88, metalness:0.08 }),
-  polymer:new THREE.MeshStandardMaterial({ color:0x2e3338, roughness:0.78, metalness:0.25 }),
-  metal:  new THREE.MeshStandardMaterial({ color:0x4d5257, roughness:0.48, metalness:0.72 })
+  wood:   new THREE.MeshStandardMaterial({ map:woodTex, color:0xffffff, roughness:0.58, metalness:0.02 }),
+  woodDark:new THREE.MeshStandardMaterial({ map:woodTex, color:0xcfae94, roughness:0.66, metalness:0.02 }),
+  blued:  new THREE.MeshStandardMaterial({ color:0x1d2026, roughness:0.40, metalness:0.80 }),
+  bluedEdge:new THREE.MeshStandardMaterial({ color:0x2c3038, roughness:0.46, metalness:0.72 }),
+  m4Poly: new THREE.MeshStandardMaterial({ color:0x1b1e22, roughness:0.84, metalness:0.12 }),
+  m4Metal:new THREE.MeshStandardMaterial({ color:0x23262c, roughness:0.50, metalness:0.66 }),
+  m4Rubber:new THREE.MeshStandardMaterial({ color:0x141619, roughness:0.92, metalness:0.04 }),
+  black:  new THREE.MeshStandardMaterial({ color:0x1d2026, roughness:0.42, metalness:0.78 }),
+  edge:   new THREE.MeshStandardMaterial({ color:0x2c3038, roughness:0.48, metalness:0.68 }),
+  rubber: new THREE.MeshStandardMaterial({ color:0x17191c, roughness:0.90, metalness:0.05 }),
+  polymer:new THREE.MeshStandardMaterial({ color:0x1b1e22, roughness:0.84, metalness:0.12 }),
+  metal:  new THREE.MeshStandardMaterial({ color:0x23262c, roughness:0.50, metalness:0.66 })
 };
 function bBox(parent, x,y,z, sx,sy,sz, mat, rotX){
   var geo = THREE.RoundedBoxGeometry
@@ -600,86 +652,123 @@ function bCyl(parent, x,y,z, r, depth, mat, verts){
   parent.add(m); return m;
 }
 function buildAK47(){
+  /* AK-47: LONG rifle. Sloped solid WOOD stock, wood grip + wood handguard,
+     gas tube above the handguard, long barrel with tall front-sight post and
+     protective ears, and the signature long strongly-curved magazine.
+     Sight line z=0.62 (rear leaf notch -> front post tip). */
   var g = new THREE.Group(), M = gunMats;
-  /* stock (script 01-03) */
-  bBox(g,-2.05,0,0.02, 1.65,0.34,0.48, M.rubber);
-  bBox(g,-1.92,0,0.28, 0.88,0.37,0.12, M.edge);
-  bBox(g,-2.89,0,0.02, 0.12,0.38,0.52, M.edge);
-  /* receiver (04-07), side panels both sides for FPS view */
-  bBox(g,0,0,0, 1.72,0.48,0.62, M.black);
-  bBox(g,0.02,0,0.36, 1.56,0.46,0.16, M.edge);
+  /* sloped wooden stock (front high, butt low) + steel buttplate */
+  bBox(g,-2.02,0,0.02, 1.72,0.33,0.46, M.wood, 0.15);
+  bBox(g,-1.95,0,0.27, 0.92,0.36,0.13, M.woodDark, 0.10);
+  bBox(g,-2.90,0,-0.11, 0.13,0.38,0.56, M.bluedEdge, 0.15);
+  /* long receiver + top cover + side panels / selector / charging handle */
+  bBox(g,-0.05,0,0.02, 1.92,0.47,0.60, M.blued);
+  bBox(g,-0.03,0,0.37, 1.74,0.45,0.17, M.bluedEdge);
   [1,-1].forEach(function(side){
-    bBox(g,-0.02,side*0.252,0.02, 0.92,0.035,0.28, M.edge);
-    bBox(g,-0.02,side*0.275,0.02, 0.62,0.012,0.12, M.black);
-    [-0.55,-0.30,0.42].forEach(function(px){
-      var pin = new THREE.Mesh(new THREE.CylinderGeometry(0.035*GS,0.035*GS,0.03*GS,8), M.black);
+    bBox(g,-0.08,side*0.248,0.02, 1.05,0.035,0.30, M.bluedEdge);
+    bBox(g,-0.08,side*0.272,0.02, 0.70,0.014,0.13, M.blued);
+    [-0.62,-0.34,0.48].forEach(function(px){
+      var pin = new THREE.Mesh(new THREE.CylinderGeometry(0.035*GS,0.035*GS,0.03*GS,8), M.blued);
       pin.rotation.z = Math.PI/2;
-      pin.position.set(side*0.275*GS, 0.08*GS, -px*GS+GZ);
+      pin.position.set(side*0.275*GS, 0.09*GS, -px*GS+GZ);
       g.add(pin);
     });
   });
-  /* barrel tube + end cap (08-09), gas tube above handguard */
-  bCyl(g,1.38,0,0.12, 0.105,1.18, M.black, 10);
-  bCyl(g,1.99,0,0.12, 0.12,0.10, M.edge, 10);
-  bCyl(g,0.95,0,0.40, 0.055,0.95, M.edge, 8);
-  /* handguard + ribs (10) */
-  bBox(g,0.93,0,0.12, 0.92,0.43,0.36, M.rubber);
-  [0.63,0.82,1.01,1.20].forEach(function(rx){
-    [1,-1].forEach(function(side){ bBox(g,rx,side*0.222,0.12, 0.055,0.025,0.25, M.edge); });
+  bBox(g,-0.42,0.265,0.10, 0.55,0.03,0.09, M.bluedEdge, 0.5);   /* selector lever */
+  bBox(g,0.55,0.30,0.16, 0.16,0.14,0.09, M.bluedEdge);          /* charging handle */
+  /* wooden handguard: lower + upper (gas-tube cover), with finger grooves */
+  bBox(g,0.98,0,0.07, 1.02,0.43,0.35, M.wood);
+  bBox(g,0.98,0,0.35, 0.96,0.31,0.17, M.woodDark);
+  [0.66,0.86,1.06,1.26].forEach(function(rx){
+    [1,-1].forEach(function(side){ bBox(g,rx,side*0.222,0.07, 0.055,0.025,0.24, M.woodDark); });
   });
-  /* grip (11-12) */
-  bBox(g,-0.18,-0.01,-0.53, 0.34,0.34,0.72, M.rubber, -0.227);
-  bBox(g,-0.26,-0.01,-0.88, 0.39,0.37,0.10, M.edge);
-  /* trigger guard silhouette (13) */
-  bBox(g,-0.18,0,-0.40, 0.66,0.05,0.34, M.edge);
-  /* sights (14-16) */
-  bBox(g,0.63,0,0.53, 0.18,0.22,0.20, M.edge);
-  bBox(g,1.78,0,0.36, 0.13,0.20,0.24, M.edge);
-  bBox(g,1.78,0,0.50, 0.19,0.13,0.055, M.black);
-  /* curved magazine (recognizable AK silhouette) */
-  bBox(g,0.20,0,-0.52, 0.36,0.30,0.52, M.black, 0.10);
-  bBox(g,0.30,0,-0.92, 0.34,0.28,0.46, M.black, 0.28);
-  bBox(g,0.47,0,-1.24, 0.32,0.26,0.42, M.edge, 0.46);
+  bBox(g,1.52,0,0.16, 0.12,0.40,0.52, M.bluedEdge);             /* handguard retainer */
+  /* exposed gas tube above barrel, handguard -> front sight */
+  bCyl(g,1.92,0,0.36, 0.058,0.82, M.bluedEdge, 8);
+  bBox(g,1.62,0,0.28, 0.16,0.20,0.30, M.blued);                 /* gas block */
+  /* long barrel + cleaning rod + muzzle nut */
+  bCyl(g,2.02,0,0.12, 0.085,1.18, M.blued, 10);
+  bCyl(g,1.95,0,-0.035, 0.028,1.05, M.bluedEdge, 6);
+  bCyl(g,2.63,0,0.12, 0.115,0.16, M.bluedEdge, 10);
+  /* tall front sight: base, protective ears, centre post (tip z=0.62) */
+  bBox(g,2.34,0,0.30, 0.16,0.24,0.34, M.blued);
+  [1,-1].forEach(function(side){ bBox(g,2.34,side*0.105,0.52, 0.09,0.045,0.30, M.blued); });
+  bBox(g,2.34,0,0.53, 0.045,0.04,0.20, M.bluedEdge);
+  /* rear leaf sight with open notch (cheeks either side of sight line) */
+  bBox(g,0.58,0,0.47, 0.22,0.30,0.12, M.bluedEdge);
+  [1,-1].forEach(function(side){ bBox(g,0.58,side*0.115,0.56, 0.20,0.06,0.14, M.blued); });
+  /* wooden pistol grip */
+  bBox(g,-0.30,-0.01,-0.55, 0.34,0.33,0.74, M.wood, -0.24);
+  bBox(g,-0.40,-0.01,-0.90, 0.38,0.36,0.10, M.bluedEdge);
+  /* trigger guard */
+  bBox(g,-0.05,0,-0.40, 0.62,0.05,0.30, M.bluedEdge);
+  /* signature LONG curved magazine: 4 segments sweeping forward */
+  bBox(g,0.30,0,-0.58, 0.38,0.30,0.56, M.blued, 0.10);
+  bBox(g,0.42,0,-1.02, 0.36,0.29,0.50, M.blued, 0.30);
+  bBox(g,0.62,0,-1.38, 0.34,0.27,0.46, M.blued, 0.52);
+  bBox(g,0.90,0,-1.58, 0.33,0.26,0.40, M.bluedEdge, 0.74);
+  [[0.35,-0.82,0.20],[0.52,-1.22,0.42],[0.76,-1.52,0.64]].forEach(function(r){
+    bBox(g,r[0],0,r[1], 0.40,0.325,0.07, M.bluedEdge, r[2]);    /* mag ribs */
+  });
   return g;
 }
 function buildM4A1(){
+  /* M4A1: SHORT carbine, all matte black. Collapsible stock on a buffer tube,
+     carry handle with rear aperture on top, ROUND ribbed handguard, short
+     barrel with muzzle brake, and a short nearly-straight magazine.
+     Sight line z=0.72 (rear aperture -> front post tip). */
   var g = new THREE.Group(), M = gunMats;
-  /* fixed stock + cheek panel + end pad */
-  bBox(g,-2.05,0,0.15, 1.35,0.34,0.48, M.polymer);
-  [1,-1].forEach(function(side){ bBox(g,-2.05,side*0.185,0.20, 0.78,0.025,0.22, M.rubber); });
-  bBox(g,-2.72,0,0.15, 0.12,0.39,0.50, M.rubber);
-  /* receiver + upper block */
-  bBox(g,-0.45,0,0.05, 1.35,0.43,0.55, M.metal);
-  bBox(g,-0.48,0,0.36, 1.42,0.39,0.18, M.polymer);
-  /* magazine block (nudged forward/down so it reads apart from the grip) */
-  bBox(g,-0.28,0,-0.52, 0.42,0.32,0.72, M.polymer, 0.12);
-  bBox(g,-0.20,0,-0.90, 0.40,0.30,0.10, M.rubber, 0.12);
-  /* handguard + side accents both sides */
-  bBox(g,0.72,0,0.20, 1.18,0.40,0.42, M.polymer);
-  [1,-1].forEach(function(side){ bBox(g,0.72,side*0.207,0.20, 0.82,0.025,0.16, M.metal); });
-  for (var rx=0.32; rx<=1.15; rx+=0.21){
-    bBox(g,rx,0,0.435, 0.07,0.30,0.05, M.metal); /* top rail teeth */
-  }
-  /* barrel + end cap */
-  bCyl(g,1.70,0,0.20, 0.075,0.84, M.metal, 8);
-  bCyl(g,2.14,0,0.20, 0.105,0.08, M.polymer, 8);
-  /* carry-handle sight blocks (script) + front sight post */
-  bBox(g,-0.45,0,0.57, 0.42,0.24,0.13, M.polymer);
-  bBox(g,-1.02,0,0.53, 0.18,0.20,0.12, M.metal);
-  bBox(g,-0.72,0,0.50, 0.55,0.10,0.07, M.polymer);
-  bBox(g,1.22,0,0.52, 0.10,0.16,0.26, M.metal);
-  bBox(g,1.22,0,0.68, 0.05,0.05,0.10, M.polymer);
-  /* grip */
-  bBox(g,-0.62,0,-0.62, 0.30,0.30,0.72, M.rubber, -0.18);
-  /* decorative side studs */
-  [-0.85,-0.25].forEach(function(px){
-    [1,-1].forEach(function(side){
-      var stud = new THREE.Mesh(new THREE.SphereGeometry(0.055*GS,8,6), M.polymer);
+  /* collapsible stock: buffer tube + slim notched stock + buttplate */
+  bCyl(g,-1.62,0,0.30, 0.095,0.95, M.m4Metal, 10);
+  bBox(g,-2.18,0,0.24, 0.78,0.30,0.40, M.m4Poly);
+  bBox(g,-2.05,0,-0.02, 0.55,0.26,0.16, M.m4Poly, 0.42);        /* lower strut / notch */
+  bBox(g,-2.60,0,0.18, 0.12,0.34,0.56, M.m4Rubber);
+  bBox(g,-1.95,0,-0.10, 0.14,0.20,0.18, M.m4Metal);             /* adjustment lever */
+  /* compact receiver + upper block + side details */
+  bBox(g,-0.42,0,0.05, 1.38,0.43,0.54, M.m4Metal);
+  bBox(g,-0.44,0,0.37, 1.46,0.39,0.17, M.m4Poly);
+  [1,-1].forEach(function(side){
+    bBox(g,-0.42,side*0.228,0.06, 0.80,0.03,0.24, M.m4Poly);
+    [-0.82,-0.22].forEach(function(px){
+      var stud = new THREE.Mesh(new THREE.SphereGeometry(0.055*GS,8,6), M.m4Poly);
       stud.scale.set(0.4,1,1);
       stud.position.set(side*0.235*GS, 0.08*GS, -px*GS+GZ);
       g.add(stud);
     });
   });
+  bBox(g,0.18,0,0.05, 0.22,0.46,0.42, M.m4Metal);               /* mag well */
+  /* carry handle: two rails with open channel + posts + rear aperture */
+  [1,-1].forEach(function(side){
+    bBox(g,-0.48,side*0.075,0.79, 1.18,0.055,0.11, M.m4Poly);   /* handle rails */
+    bBox(g,-0.98,side*0.10,0.62, 0.14,0.05,0.30, M.m4Poly);     /* rear aperture cheeks */
+    bBox(g,0.02,side*0.075,0.60, 0.14,0.055,0.28, M.m4Poly);    /* front post legs */
+  });
+  bBox(g,-0.98,0,0.79, 0.16,0.26,0.11, M.m4Poly);               /* aperture top bridge */
+  bBox(g,-0.48,0,0.47, 1.24,0.30,0.06, M.m4Metal);              /* handle base */
+  /* ROUND ribbed handguard */
+  bCyl(g,0.78,0,0.20, 0.255,1.06, M.m4Poly, 16);
+  [0.38,0.62,0.86,1.10].forEach(function(rx){ bCyl(g,rx,0,0.20, 0.272,0.075, M.m4Rubber, 16); });
+  bCyl(g,0.24,0,0.20, 0.285,0.12, M.m4Metal, 16);               /* delta ring */
+  bCyl(g,1.33,0,0.20, 0.27,0.08, M.m4Metal, 16);                /* front cap */
+  /* short barrel + muzzle brake with slots */
+  bCyl(g,1.66,0,0.20, 0.072,0.62, M.m4Metal, 10);
+  bCyl(g,2.02,0,0.20, 0.105,0.24, M.m4Poly, 10);
+  [1.96,2.06].forEach(function(mx){
+    [1,-1].forEach(function(side){ bBox(g,mx,side*0.10,0.20, 0.05,0.03,0.10, M.m4Rubber); });
+  });
+  /* A-frame front sight: side plates + centre post (tip z=0.72) */
+  [1,-1].forEach(function(side){ bBox(g,1.42,side*0.105,0.52, 0.10,0.045,0.42, M.m4Metal); });
+  bBox(g,1.42,0,0.34, 0.16,0.26,0.16, M.m4Metal);
+  bBox(g,1.42,0,0.62, 0.045,0.04,0.22, M.m4Poly);
+  /* short, nearly straight magazine */
+  bBox(g,0.02,0,-0.62, 0.40,0.30,0.80, M.m4Poly, 0.10);
+  bBox(g,0.08,0,-1.04, 0.42,0.32,0.10, M.m4Rubber, 0.10);
+  [ -0.42,-0.66,-0.88 ].forEach(function(mz){
+    bBox(g,0.02+( -0.62-mz)*0.10,0,mz, 0.42,0.325,0.055, M.m4Metal, 0.10);
+  });
+  /* grip + trigger guard */
+  bBox(g,-0.68,0,-0.60, 0.30,0.30,0.72, M.m4Rubber, -0.20);
+  bBox(g,-0.28,0,-0.38, 0.52,0.05,0.26, M.m4Metal);
   return g;
 }
 var akModel = buildAK47(), m4Model = buildM4A1();
@@ -938,20 +1027,22 @@ function drawHpBar(bar, frac){
 /* ================= Game state ================= */
 var WEAPONS = {
   ak: { name:'AK-47', dmg:26, interval:0.148, mag:30, reload:1.6,
-        pitchKick:0.021, spreadAdd:0.011, kick:0.95, flashY:0.021, flashZ:-0.59 },
+        pitchKick:0.021, spreadAdd:0.011, kick:0.95, flashY:0.021, flashZ:-0.70,
+        adsZoom:17, adsY:-0.109, adsZ:-0.46 },
   m4: { name:'M4A1', dmg:17, interval:0.095, mag:30, reload:1.25,
-        pitchKick:0.010, spreadAdd:0.006, kick:0.5, flashY:0.035, flashZ:-0.62 }
+        pitchKick:0.010, spreadAdd:0.006, kick:0.5, flashY:0.035, flashZ:-0.60,
+        adsZoom:14, adsY:-0.126, adsZ:-0.40 }
 };
 function curCfg(){ return WEAPONS[player.weapon]; }
 var game = {
   mode:'menu', /* menu | playing | paused | over */
   wave:0, score:0, kills:0, combo:0, comboT:0,
-  spawnQueue:[], spawnT:0, betweenT:0, time:0, shake:0, spread:0
+  spawnQueue:[], spawnT:0, betweenT:0, time:0, shake:0, spread:0, baseFov:72
 };
 var player = {
   pos:new THREE.Vector3(0,0,16), velY:0, yaw:0, pitch:0,
   hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30}, switchT:0, reloadDur:1.6,
-  reloading:0, fireCd:0, hurtT:9, bobT:0, boostT:0, deadT:0
+  reloading:0, fireCd:0, hurtT:9, bobT:0, boostT:0, deadT:0, ads:false, adsT:0
 };
 var enemies = [], pickups = [];
 var keys = {};
@@ -1026,7 +1117,8 @@ function updateHUD(){
   hpBar.id='hpBar';
   $('lowHp').style.opacity = (game.mode==='playing' && hp<=30) ? (0.55+0.35*Math.sin(game.time*6)) : 0;
   ammoEl.innerHTML = player.ammo + '<small> / ∞</small>';
-  $('weaponName').textContent = curCfg().name + (document.body.classList.contains('touch') ? '' : '  [1/2/Q 換槍]');
+  $('weaponName').textContent = curCfg().name + (player.ads ? ' · 瞄準中' : '') +
+    (document.body.classList.contains('touch') ? '' : '  [1/2/Q 換槍]');
   ammoEl.className = 'num' + (player.ammo===0 ? ' empty' : '');
   $('reloadHint').textContent = player.reloading>0 ? '換彈中…' :
     (player.ammo===0 ? '按 R 換彈！' : (player.boostT>0 ? '火力強化 '+Math.ceil(player.boostT)+'s' : ''));
@@ -1051,7 +1143,7 @@ function showHitmark(kill){
 }
 function drawCrosshair(){
   var ch=$('crosshair');
-  var gap = 7 + game.spread*260 + (player.reloading>0?5:0);
+  var gap = Math.max(2.5,(7 + game.spread*260*(1-player.adsT*0.6))*(1-player.adsT*0.58)) + (player.reloading>0?5:0);
   var len=10, th=2.2, html='<div class="c dot"></div>';
   html+='<div class="c" style="width:'+th+'px;height:'+len+'px;left:'+(-th/2)+'px;top:'+(-gap-len)+'px"></div>';
   html+='<div class="c" style="width:'+th+'px;height:'+len+'px;left:'+(-th/2)+'px;top:'+gap+'px"></div>';
@@ -1175,11 +1267,12 @@ function shoot(){
   player.ammo--;
   var boosted=player.boostT>0, cfg=curCfg();
   player.fireCd = cfg.interval*(boosted?0.72:1);
-  game.spread=Math.min(0.04, game.spread+cfg.spreadAdd);
-  recoil=Math.min(1.15,recoil+cfg.kick);
-  player.pitch=clamp(player.pitch+cfg.pitchKick,-1.45,1.45);
-  player.yaw+=rand(-0.0022,0.0022);
-  if(!reducedMotion) game.shake=Math.min(0.35,game.shake+0.09);
+  var adsK=player.adsT;
+  game.spread=Math.min(0.04-0.026*adsK, game.spread+cfg.spreadAdd*(1-0.65*adsK));
+  recoil=Math.min(1.15,recoil+cfg.kick*(1-0.5*adsK));
+  player.pitch=clamp(player.pitch+cfg.pitchKick*(1-0.55*adsK),-1.45,1.45);
+  player.yaw+=rand(-0.0022,0.0022)*(1-0.6*adsK);
+  if(!reducedMotion) game.shake=Math.min(0.35,game.shake+0.09*(1-0.55*adsK));
   flashMat.opacity=0.95; flash.rotation.z=Math.random()*Math.PI;
   flash.scale.set(rand(0.8,1.25),rand(0.8,1.25),rand(2,3));
   flashLight.intensity=26;
@@ -1191,9 +1284,10 @@ function shoot(){
     Math.sin(player.pitch),
     -Math.cos(player.yaw)*Math.cos(player.pitch)
   );
-  dir.x+=rand(-1,1)*game.spread*0.55;
-  dir.y+=rand(-1,1)*game.spread*0.55;
-  dir.z+=rand(-1,1)*game.spread*0.55;
+  var effSpread=game.spread*(1-0.72*adsK);
+  dir.x+=rand(-1,1)*effSpread*0.55;
+  dir.y+=rand(-1,1)*effSpread*0.55;
+  dir.z+=rand(-1,1)*effSpread*0.55;
   dir.normalize();
 
   var bestT=140, hitEnemy=null, hitHead=false;
@@ -1305,7 +1399,7 @@ function hurtPlayer(dmg, fromPos){
   }
   updateHUD();
   if (player.hp<=0){
-    player.hp=0; game.mode='dying'; player.deadT=0; firing=false;
+    player.hp=0; game.mode='dying'; player.deadT=0; firing=false; clearAds();
     if (document.exitPointerLock)document.exitPointerLock();
   }
 }
@@ -1366,14 +1460,25 @@ function tryJump(){
   if (player.pos.y<=g+0.02 && player.velY<=0){ player.velY=5.4; sfx.jump(); }
 }
 
-var lookPointer=null, lastLX=0, lastLY=0, mouseDown=false;
+var lookPointer=null, lastLX=0, lastLY=0, mouseDown=false, rightDown=false;
+function setAds(on){
+  player.ads=!!on;
+  var b=$('aimBtn'); if (b) b.classList.toggle('on', player.ads);
+  updateHUD();
+}
+function clearAds(){ rightDown=false; if (player.ads) setAds(false); }
 var cvs=renderer.domElement;
 cvs.addEventListener('pointerdown',function(e){
   initAudio();
   if (game.mode!=='playing')return;
   if (e.pointerType==='mouse'){
-    mouseDown=true; firing=true;
-    if(player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
+    if (e.button===2){           /* right button: hold to aim (ADS) */
+      e.preventDefault();
+      rightDown=true; setAds(true);
+    } else if (e.button===0){    /* left button: fire */
+      mouseDown=true; firing=true;
+      if(player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
+    } else return;
     if (document.pointerLockElement!==cvs && cvs.requestPointerLock){
       try{ var pr=cvs.requestPointerLock(); if(pr&&pr.catch)pr.catch(function(){}); }catch(err){}
     }
@@ -1384,22 +1489,27 @@ cvs.addEventListener('pointerdown',function(e){
   }
 });
 window.addEventListener('pointerup',function(e){
-  if (e.pointerType==='mouse'){ mouseDown=false; firing=false; }
-  if (lookPointer===e.pointerId)lookPointer=null;
+  if (e.pointerType==='mouse'){
+    if (e.button===0){ mouseDown=false; firing=false; }
+    if (e.button===2){ rightDown=false; setAds(false); }
+  }
+  if (lookPointer===e.pointerId && !mouseDown && !rightDown)lookPointer=null;
 });
+window.addEventListener('blur',function(){ firing=false; mouseDown=false; clearAds(); keys={}; });
 window.addEventListener('pointercancel',function(e){
   if (lookPointer===e.pointerId)lookPointer=null;
   firing=false;
 });
 window.addEventListener('pointermove',function(e){
   if (game.mode!=='playing')return;
+  var sensK=1-0.45*player.adsT;   /* slower turning while aiming */
   if (document.pointerLockElement===cvs && e.pointerType==='mouse'){
-    player.yaw-=e.movementX*0.0021;
-    player.pitch=clamp(player.pitch-e.movementY*0.0021,-1.45,1.45);
+    player.yaw-=e.movementX*0.0021*sensK;
+    player.pitch=clamp(player.pitch-e.movementY*0.0021*sensK,-1.45,1.45);
   } else if (lookPointer===e.pointerId){
     var dx=e.clientX-lastLX, dy=e.clientY-lastLY;
     lastLX=e.clientX; lastLY=e.clientY;
-    var sens=e.pointerType==='mouse'?0.0032:0.0042;
+    var sens=(e.pointerType==='mouse'?0.0032:0.0042)*sensK;
     player.yaw-=dx*sens;
     player.pitch=clamp(player.pitch-dy*sens,-1.45,1.45);
   }
@@ -1412,6 +1522,9 @@ document.addEventListener('pointerlockchange',function(){
   if (document.pointerLockElement===cvs)game._wasLocked=true;
 });
 cvs.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+document.addEventListener('contextmenu',function(e){
+  if (game.mode==='playing'||game.mode==='paused')e.preventDefault();
+});
 
 /* touch controls */
 if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches){
@@ -1463,6 +1576,7 @@ bindHold('fireBtn',function(){
 bindHold('jumpBtn',function(){ if(game.mode==='playing')tryJump(); });
 bindHold('reloadBtn',function(){ startReload(); });
 bindHold('swapBtn',function(){ switchWeapon(); });
+bindHold('aimBtn',function(){ if(game.mode==='playing')setAds(!player.ads); });
 
 /* ================= Update ================= */
 function updatePlayer(dt){
@@ -1473,8 +1587,8 @@ function updatePlayer(dt){
   if (keys['ArrowRight'])player.yaw-=1.9*dt;
   var mag=Math.sqrt(ix*ix+iz*iz);
   if (mag>1){ ix/=mag; iz/=mag; mag=1; }
-  var sprint=(keys['ShiftLeft']||keys['ShiftRight'])&&iz>0.1;
-  var speed=sprint?8.2:5.6;
+  var sprint=(keys['ShiftLeft']||keys['ShiftRight'])&&iz>0.1&&player.adsT<0.3;
+  var speed=(sprint?8.2:5.6)*(1-0.42*player.adsT);
   var sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
   var wx=(ix*cos-iz*sin)*speed;
   var wz=(-ix*sin-iz*cos)*speed;
@@ -1501,7 +1615,7 @@ function updatePlayer(dt){
       player.ammo=curCfg().mag; player._reloadClick=false; updateHUD();
     }
   }
-  game.spread=Math.max(0.0015,game.spread-dt*0.055);
+  game.spread=Math.max(0.0015*(1-0.7*player.adsT),game.spread-dt*0.055*(1+player.adsT));
   /* combo decay */
   if (game.combo>0){
     game.comboT-=dt;
@@ -1660,6 +1774,12 @@ function updateWaves(dt){
 /* ================= Camera & gun feel ================= */
 var gunBase={x:0.15,y:-0.17,z:-0.55};
 function updateCamera(dt, move){
+  /* ADS blend + FOV zoom (per-weapon sight height keeps irons centred) */
+  var adsTarget=(game.mode==='playing'&&player.ads)?1:0;
+  player.adsT+=(adsTarget-player.adsT)*Math.min(1,dt*11);
+  if (Math.abs(adsTarget-player.adsT)<0.002)player.adsT=adsTarget;
+  var wantFov=game.baseFov-curCfg().adsZoom*player.adsT;
+  if (Math.abs(camera.fov-wantFov)>0.01){ camera.fov=wantFov; camera.updateProjectionMatrix(); }
   var bobY=0,bobX=0;
   if (game.mode==='menu'||game.mode==='over'){
     var t=game.time;
@@ -1669,7 +1789,7 @@ function updateCamera(dt, move){
     camera.rotation.x=-0.045+Math.sin(t*0.17)*0.02;
     camera.rotation.z=0;
     gun.position.set(gunBase.x,gunBase.y-0.03,gunBase.z);
-    gun.rotation.x=0.08;
+    gun.rotation.x=0.08; gun.rotation.y=0.32; gun.rotation.z=0;
     return;
   }
   if (game.mode==='dying'){
@@ -1705,13 +1825,16 @@ function updateCamera(dt, move){
   }
   var switchDip=0;
   if (player.switchT>0)switchDip=Math.sin((1-player.switchT/0.3)*Math.PI)*0.22;
-  var swayX=move?clamp(-move.strafe*0.02,-0.03,0.03):0;
+  var adsT=player.adsT, cfg=curCfg(), calm=1-adsT*0.85;
+  var swayX=(move?clamp(-move.strafe*0.02,-0.03,0.03):0)*calm;
   gun.position.set(
-    gunBase.x+swayX+Math.sin(player.bobT*0.5)*0.008*(move&&move.mag>0.1?1:0),
-    gunBase.y-reloadDip-switchDip+Math.abs(Math.cos(player.bobT))*0.012*(move&&move.mag>0.1?1:0),
-    gunBase.z+recoil*0.075
+    gunBase.x*(1-adsT)+swayX+Math.sin(player.bobT*0.5)*0.008*(move&&move.mag>0.1?1:0)*calm,
+    (gunBase.y*(1-adsT)+cfg.adsY*adsT)-reloadDip-switchDip
+      +Math.abs(Math.cos(player.bobT))*0.012*(move&&move.mag>0.1?1:0)*calm,
+    (gunBase.z*(1-adsT)+cfg.adsZ*adsT)+recoil*0.075*(1-adsT*0.5)
   );
-  gun.rotation.x=recoil*0.09+reloadTilt+switchDip*2.2;
+  gun.rotation.y=0.10*(1-adsT);
+  gun.rotation.x=recoil*0.09*(1-adsT*0.45)+reloadTilt+switchDip*2.2;
   gun.rotation.z=reloadTilt*0.35;
   flashMat.opacity=Math.max(0,flashMat.opacity-dt*16);
   flashLight.intensity=Math.max(0,flashLight.intensity-dt*260);
@@ -1730,7 +1853,7 @@ function resetPlayer(){
   player.pos.set(0,0,16); player.velY=0; player.yaw=0; player.pitch=0;
   player.hp=100; player.weapon='ak'; player.ammoBy={ak:30,m4:30}; player.ammo=30;
   player.reloading=0; player.fireCd=0; player.switchT=0; applyWeaponVisual();
-  player.hurtT=9; player.boostT=0; firing=false;
+  player.hurtT=9; player.boostT=0; firing=false; player.adsT=0; clearAds();
   game.score=0; game.kills=0; game.combo=0; game.comboT=0; game.spread=0.0015; game.shake=0;
 }
 function startGame(){
@@ -1747,7 +1870,7 @@ function startGame(){
 }
 function pauseGame(){
   if (game.mode!=='playing')return;
-  game.mode='paused'; firing=false;
+  game.mode='paused'; firing=false; clearAds();
   if (document.exitPointerLock)document.exitPointerLock();
   $('pauseScreen').classList.remove('hidden');
 }
@@ -1784,7 +1907,8 @@ enemies.forEach(function(e){ e.group.rotation.y=Math.atan2(0-e.group.position.x,
 function resize(){
   var w=window.innerWidth,h=window.innerHeight;
   camera.aspect=w/h;
-  camera.fov=(w<h)?80:72;
+  game.baseFov=(w<h)?80:72;
+  camera.fov=game.baseFov-curCfg().adsZoom*player.adsT;
   camera.updateProjectionMatrix();
   renderer.setSize(w,h);
   gunBase.x=(w<h)?0.115:0.15;

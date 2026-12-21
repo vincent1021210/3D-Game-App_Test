@@ -30,6 +30,9 @@
   }
   #game { position:fixed; inset:0; touch-action:none; }
   #game canvas { display:block; }
+  /* fade-in when moving between spaces (title / lobby hall / map) */
+  #sceneFade { position:fixed; inset:0; background:#05070b; opacity:0;
+    pointer-events:none; z-index:9; transition:opacity .55s ease; }
   .num { font-family:"Arial Narrow","PingFang TC","Microsoft JhengHei",sans-serif; font-variant-numeric:tabular-nums; }
 
   /* ---------- HUD ---------- */
@@ -192,7 +195,7 @@
   .secondaryBtn:hover, .secondaryBtn:active { background:#364863; }
   .secondaryBtn:disabled, .bigBtn:disabled { opacity:.48; cursor:not-allowed; }
   .buttonStack { display:flex; flex-direction:column; align-items:center; gap:10px; }
-  /* 3D waiting lobby: the arena renders behind, panel docks at the bottom */
+  /* 3D waiting lobby: a separate indoor command hall renders behind, panel docks at the bottom */
   #lobbyScreen { align-items:flex-end; cursor:grab; touch-action:none;
     background:linear-gradient(180deg, rgba(8,11,18,.04) 0%, rgba(8,11,18,.10) 34%, rgba(8,11,18,.62) 72%, rgba(8,11,18,.78) 100%); }
   #lobbyScreen.dragging { cursor:grabbing; }
@@ -323,6 +326,7 @@
 </head>
 <body>
 <div id="game"></div>
+<div id="sceneFade"></div>
 
 <div id="hud">
   <div id="topbar">
@@ -370,7 +374,7 @@
   <div class="card">
     <div class="kicker">STEEL FRONTLINE</div>
     <h1>鋼鐵前線</h1>
-    <p>按下開始遊戲進入 3D 大廳，在大廳選擇單人波次防衛，或和真人朋友連線對打／合作打怪物。</p>
+    <p>按下開始遊戲進入獨立的 3D 作戰大廳，在大廳選好單人／多人、地圖與模式後，才出發到戰場。</p>
     <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍</div>
     <div class="gunNote">後座力會抬高視角，停火後慢慢回正；下壓滑鼠／拖曳可主動壓槍</div>
     <div class="controls" id="ctrlDesktop">
@@ -394,12 +398,12 @@
 </div>
 
 <div class="overlay hidden" id="lobbyScreen">
-  <div id="lobbyDragHint">3D 等待大廳 · 拖曳旋轉視角</div>
+  <div id="lobbyDragHint">3D 作戰大廳 · 拖曳旋轉視角</div>
   <div class="card lobbyCard">
     <div class="lobbyHead">
-      <div class="kicker">TWO PLAYER LOBBY</div>
+      <div class="kicker">COMMAND LOBBY</div>
       <h2>遊戲大廳</h2>
-      <span class="lobbySub">兩位玩家站在訓練場展示台上，準備好就舉槍</span>
+      <span class="lobbySub">兩位玩家站在作戰大廳展示台上，準備好就舉槍；開始後才前往所選地圖</span>
     </div>
     <div class="lobbyNotice" id="connNotice"><strong>真人連線：</strong>建立房間後把代碼或邀請連結傳給朋友，對方在另一台裝置加入即可對打或合作。首次連線伺服器可能需要約一分鐘喚醒，請稍等。</div>
 
@@ -423,7 +427,7 @@
             </div>
           </div>
           <div>
-            <p style="text-align:left;margin:0 0 12px">在訓練場迎戰一波波敵人：步兵、突襲者、飛行無人機與重型單位，撐得越久越強。</p>
+            <p style="text-align:left;margin:0 0 12px">開始後離開大廳、前往訓練場迎戰一波波敵人：步兵、突襲者、飛行無人機與重型單位，撐得越久越強。</p>
             <button type="button" class="bigBtn lobbyAction" id="singleStartBtn">開始單人遊戲</button>
           </div>
         </div>
@@ -461,7 +465,7 @@
             <button type="button" class="compactBtn" id="joinRoomBtn">加入</button>
           </div>
           <p style="text-align:left;margin:14px 0 0">朋友建立房間後，把 6 碼代碼給你，或直接開啟朋友傳來的邀請連結，會自動進入大廳並帶入房間代碼、模式與地圖。</p>
-          <p style="text-align:left;margin:10px 0 0">加入後你的角色會出現在展示台上；雙方都準備好後，由房主開始遊戲，兩邊會同時進入戰場。</p>
+          <p style="text-align:left;margin:10px 0 0">加入後你的角色會出現在大廳展示台上；雙方都準備好後，由房主開始遊戲，兩邊會同時離開大廳、進入所選地圖。</p>
         </section>
       </div>
       </div>
@@ -2230,19 +2234,425 @@ function spawnPartner(mode, name){
 }
 
 /* ================= 3D waiting lobby =================
-   A presentation stage inside the training ground: both players stand on
-   lit podiums under a 訓練場 sign while the lobby panel docks below.
-   The host stands left (cyan), player 2 right (orange); an empty slot
-   shows a pulsing ring and a 等待加入 label. Ready = gun raised, ring /
-   spotlight / nameplate turn green. Dragging the backdrop orbits the
-   camera; it also sways slowly on its own. */
+   The lobby is its OWN space: an indoor command hall (作戰大廳) rendered
+   from a separate scene, completely apart from the outdoor dusk training
+   ground. Players wait here on lit podiums — host left (cyan), player 2
+   right (orange); an empty slot shows a pulsing ring and a 等待加入 label.
+   Ready = gun raised, ring / spotlight / nameplate turn green. Only when
+   the match starts does the view leave the hall and load the chosen map
+   (the arena scene); pause / result "回大廳" returns to this hall.
+   Dragging the backdrop orbits the camera; it also sways slowly. */
+var lobbyScene = new THREE.Scene();
+lobbyScene.background = new THREE.Color(0x0d1219);
+lobbyScene.fog = new THREE.Fog(0x11161f, 20, 46);
+if (scene.environment) lobbyScene.environment = scene.environment;
 var lobbyStage = new THREE.Group();
 lobbyStage.visible = false;
-scene.add(lobbyStage);
-var LOBBY_CENTER = new THREE.Vector3(0, 1.15, 5.5);
+/* stage parts below keep their original local layout (deck at z=5.5);
+   shifting the group puts the podiums at the hall's centre (z=0) */
+lobbyStage.position.set(0,0,-5.5);
+lobbyScene.add(lobbyStage);
+var LOBBY_CENTER = new THREE.Vector3(0, 1.15, 0);
 var lobbyDragYaw = 0, lobbyDragPitch = 0;
 var lobbySlots = [];
+var lobbyScreens = [];   /* screen materials, gently flickered */
+var lobbyBlinkers = [];  /* warning-light materials over the deploy gate */
+var lobbyDust = null;    /* floating dust motes in the hall light */
 (function buildLobbyStage(){
+  /* ---------- hall shell: floor, walls, ceiling ---------- */
+  var steelMat  = new THREE.MeshStandardMaterial({ color:0x2b3442, roughness:0.45, metalness:0.75 });
+  var darkSteel = new THREE.MeshStandardMaterial({ color:0x1a212c, roughness:0.55, metalness:0.7 });
+  var oliveMat  = new THREE.MeshStandardMaterial({ color:0x4c5a3c, roughness:0.7, metalness:0.25 });
+  var orangeGlow = new THREE.MeshStandardMaterial({ color:0xff7a1a, emissive:0xff6a00, emissiveIntensity:1.5 });
+  var cyanGlow   = new THREE.MeshStandardMaterial({ color:0x35c8d8, emissive:0x1a9db5, emissiveIntensity:1.5 });
+  var stripGlow  = new THREE.MeshStandardMaterial({ color:0xcfe4f2, emissive:0xdff2ff, emissiveIntensity:2.1 });
+
+  function lbox(w,h,d,mat,x,y,z,ry){
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+    m.position.set(x,y,z); if (ry) m.rotation.y = ry;
+    m.castShadow = true; m.receiveShadow = true; lobbyScene.add(m); return m;
+  }
+  function plainTex(w,h,draw){
+    var c = document.createElement('canvas'); c.width=w; c.height=h;
+    draw(c.getContext('2d'), w, h);
+    var t = new THREE.CanvasTexture(c);
+    t.anisotropy = 8;
+    if ('colorSpace' in t) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  var FONT = '"PingFang TC","Microsoft JhengHei",sans-serif';
+
+  /* polished concrete floor with a painted walkway to the stage */
+  var floorTex = plainTex(1024,1024,function(g,w,h){
+    g.fillStyle='#252c37'; g.fillRect(0,0,w,h);
+    for (var i=0;i<9000;i++){
+      var v=30+Math.random()*34;
+      g.fillStyle='rgba('+v+','+(v+5)+','+(v+12)+','+(0.2+Math.random()*0.35)+')';
+      g.fillRect(Math.random()*w, Math.random()*h, 2.4, 2.4);
+    }
+    g.strokeStyle='rgba(10,13,18,0.8)'; g.lineWidth=4;
+    for (var k=0;k<=8;k++){
+      g.beginPath(); g.moveTo(k*128,0); g.lineTo(k*128,h); g.stroke();
+      g.beginPath(); g.moveTo(0,k*128); g.lineTo(w,k*128); g.stroke();
+    }
+    /* walkway from the stage (canvas y≈310) toward the viewer */
+    g.fillStyle='rgba(52,64,80,0.85)'; g.fillRect(402,408,220,h-408);
+    g.fillStyle='#ff7a1a'; g.fillRect(394,408,7,h-408); g.fillRect(623,408,7,h-408);
+    g.fillStyle='rgba(53,200,216,0.8)';
+    for (var y=440;y<h-30;y+=72) g.fillRect(506,y,12,40);
+    /* emblem ring under / around the stage deck */
+    g.strokeStyle='rgba(53,200,216,0.55)'; g.lineWidth=10;
+    g.beginPath(); g.arc(512,310,196,0,7); g.stroke();
+    g.strokeStyle='rgba(255,122,26,0.75)'; g.lineWidth=6;
+    g.beginPath(); g.arc(512,310,222,0.4,2.2); g.stroke();
+    g.beginPath(); g.arc(512,310,222,Math.PI+0.4,Math.PI+2.2); g.stroke();
+    /* hazard border around the deck footprint */
+    g.save();
+    g.beginPath(); g.rect(292,190,440,240); g.clip();
+    g.fillStyle='rgba(255,170,40,0.9)';
+    for (var x=250;x<780;x+=44){ g.save(); g.translate(x,178); g.rotate(-0.6); g.fillRect(0,0,22,34); g.restore(); }
+    for (var x2=250;x2<780;x2+=44){ g.save(); g.translate(x2,418); g.rotate(-0.6); g.fillRect(0,0,22,34); g.restore(); }
+    g.restore();
+  });
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(22,21.5),
+    new THREE.MeshStandardMaterial({ map:floorTex, roughness:0.38, metalness:0.28 }));
+  floor.rotation.x = -Math.PI/2; floor.position.set(0,0,4.25);
+  floor.receiveShadow = true; lobbyScene.add(floor);
+
+  /* panelled walls */
+  var wallTexLobby = canvasTex(512, function(g,s){
+    g.fillStyle='#434e5d'; g.fillRect(0,0,s,s);
+    for (var i=0;i<5200;i++){
+      var v=58+Math.random()*36;
+      g.fillStyle='rgba('+v+','+(v+6)+','+(v+14)+','+(Math.random()*0.35)+')';
+      g.fillRect(Math.random()*s, Math.random()*s, 2.6, 2.6);
+    }
+    g.strokeStyle='rgba(16,20,28,0.85)'; g.lineWidth=5;
+    g.strokeRect(0,0,s,s);
+    g.beginPath(); g.moveTo(s/2,0); g.lineTo(s/2,s); g.stroke();
+    g.strokeStyle='rgba(255,255,255,0.07)'; g.lineWidth=2;
+    g.strokeRect(9,9,s-18,s-18);
+    g.fillStyle='#232b36';
+    [[26,26],[s/2-26,26],[s/2+26,26],[s-26,26],[26,s-26],[s/2-26,s-26],[s/2+26,s-26],[s-26,s-26]]
+      .forEach(function(p){ g.beginPath(); g.arc(p[0],p[1],6,0,7); g.fill(); });
+    var grad = g.createLinearGradient(0,s*0.72,0,s);
+    grad.addColorStop(0,'rgba(10,13,18,0)'); grad.addColorStop(1,'rgba(10,13,18,0.45)');
+    g.fillStyle=grad; g.fillRect(0,s*0.72,s,s*0.28);
+  });
+  wallTexLobby.repeat.set(6,1);
+  var hallWallMat = new THREE.MeshStandardMaterial({ map:wallTexLobby, roughness:0.82, metalness:0.18 });
+  lbox(22.8,7.2,0.4, hallWallMat, 0,3.6,-6.7);          /* back wall */
+  lbox(22.8,7.2,0.4, hallWallMat, 0,3.6,15.2);          /* front wall (behind camera) */
+  lbox(0.4,7.2,22.3, hallWallMat, -11.2,3.6,4.25);      /* side walls */
+  lbox(0.4,7.2,22.3, hallWallMat,  11.2,3.6,4.25);
+  /* dark wainscot + orange trim line around the room */
+  lbox(22,1.05,0.1, darkSteel, 0,0.52,-6.46);
+  lbox(22,0.09,0.12, orangeGlow, 0,1.1,-6.45);
+  [-1,1].forEach(function(side){
+    lbox(0.1,1.05,21.5, darkSteel, side*10.96,0.52,4.25);
+    lbox(0.12,0.09,21.5, orangeGlow, side*10.95,1.1,4.25);
+  });
+  /* ceiling, beams, light strips, skylight */
+  var ceil = lbox(22.8,0.3,22.3, new THREE.MeshStandardMaterial({ color:0x161d27, roughness:0.92, metalness:0.2 }), 0,7.35,4.25);
+  ceil.castShadow = false;
+  [-5,-2,1,4,7,10,13].forEach(function(z){ lbox(22,0.45,0.5, steelMat, 0,6.95,z); });
+  [-3.6,3.6].forEach(function(x){ lbox(0.18,0.06,19, stripGlow, x,7.08,4).castShadow=false; });
+  var skylight = new THREE.Mesh(new THREE.PlaneGeometry(2.6,19),
+    new THREE.MeshBasicMaterial({ color:0x9fc4de, transparent:true, opacity:0.5 }));
+  skylight.rotation.x = Math.PI/2; skylight.position.set(0,7.18,4); lobbyScene.add(skylight);
+  /* pendant lamps over the podiums */
+  [-1.65,1.65].forEach(function(x){
+    var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.1,8), darkSteel);
+    rod.position.set(x,6.65,0); lobbyScene.add(rod);
+    var shade = new THREE.Mesh(new THREE.ConeGeometry(0.55,0.5,20,1,true), steelMat);
+    shade.position.set(x,5.95,0); shade.castShadow=true; lobbyScene.add(shade);
+    var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14,12,10), stripGlow);
+    bulb.position.set(x,5.82,0); lobbyScene.add(bulb);
+  });
+  /* columns with glowing edge strips + ceiling pipes */
+  [-1,1].forEach(function(side){
+    [-4.5,-0.5,7.5,11.5].forEach(function(z,i){
+      lbox(0.8,7.2,0.9, steelMat, side*10.55,3.6,z);
+      lbox(0.06,5.6,0.15, i%2?orangeGlow:cyanGlow, side*10.12,3.4,z).castShadow=false;
+    });
+    [[6.5,0.15,steelMat],[6.22,0.09,orangeGlow]].forEach(function(pipe){
+      var p = new THREE.Mesh(new THREE.CylinderGeometry(pipe[1],pipe[1],21,10), pipe[2]);
+      p.rotation.x = Math.PI/2; p.position.set(side*10.35,pipe[0],4.25);
+      p.castShadow = true; lobbyScene.add(p);
+    });
+    /* wall vent */
+    lbox(0.1,1.0,2.4, darkSteel, side*10.94,5.5,2.2);
+    for (var vi=0;vi<4;vi++) lbox(0.06,0.09,2.2, steelMat, side*10.88,5.22+vi*0.2,2.2);
+  });
+
+  /* ---------- hall lighting (cool interior, unlike the dusk arena) ---------- */
+  lobbyScene.add(new THREE.HemisphereLight(0xbfd4e6, 0x2a2f38, 0.8));
+  var key = new THREE.DirectionalLight(0xeaf2ff, 1.7);
+  key.position.set(7,11,9); key.castShadow = true;
+  var lobbyShadowRes = Math.min(shadowRes, 1024); /* indoor hall: 1024 is plenty */
+  key.shadow.mapSize.set(lobbyShadowRes, lobbyShadowRes);
+  key.shadow.camera.left=-13; key.shadow.camera.right=13;
+  key.shadow.camera.top=13; key.shadow.camera.bottom=-13;
+  key.shadow.camera.near=2; key.shadow.camera.far=34;
+  key.shadow.bias = -0.0006;
+  lobbyScene.add(key);
+  key.target.position.set(0,0.8,0); lobbyScene.add(key.target);
+  var fill = new THREE.DirectionalLight(0x7fd4e8, 0.4);
+  fill.position.set(-8,6,-4); lobbyScene.add(fill);
+  var gateGlow = new THREE.PointLight(0xff8a30, 9, 13, 1.8);
+  gateGlow.position.set(0,3.4,-4.6); lobbyScene.add(gateGlow);
+
+  /* ---------- command screens on the back wall ---------- */
+  function screenTex(kind){
+    return plainTex(1024,512,function(g,w,h){
+      var grad = g.createLinearGradient(0,0,0,h);
+      grad.addColorStop(0,'#07242f'); grad.addColorStop(1,'#04141d');
+      g.fillStyle=grad; g.fillRect(0,0,w,h);
+      g.strokeStyle='rgba(53,200,216,0.16)'; g.lineWidth=2;
+      for (var x=0;x<=w;x+=64){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,h); g.stroke(); }
+      for (var y=0;y<=h;y+=64){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
+      g.strokeStyle='#35c8d8'; g.lineWidth=5; g.strokeRect(10,10,w-20,h-20);
+      g.textAlign='left'; g.textBaseline='middle';
+      if (kind==='map'){
+        g.fillStyle='#ffffff'; g.font='700 46px '+FONT;
+        g.fillText('作戰地圖',44,58);
+        g.fillStyle='#7fd4e8'; g.font='700 30px "Arial Narrow",sans-serif';
+        g.fillText('TACTICAL MAP · 訓練場 TRAINING GROUND',44,108);
+        /* top-down schematic of the training ground */
+        g.strokeStyle='#35c8d8'; g.lineWidth=6; g.strokeRect(120,160,520,300);
+        g.fillStyle='rgba(53,200,216,0.20)';
+        [[190,210,90,54],[430,196,120,60],[300,330,86,86],[520,350,80,64],[170,372,70,58]]
+          .forEach(function(r){ g.fillRect(r[0],r[1],r[2],r[3]); });
+        g.strokeStyle='#ff9a3d'; g.lineWidth=5; g.setLineDash([16,12]);
+        g.beginPath(); g.moveTo(380,446); g.lineTo(380,330); g.lineTo(500,262); g.stroke();
+        g.setLineDash([]);
+        [[380,446,'#35c8d8'],[500,262,'#ff9a3d'],[250,240,'#ff5a3d'],[560,390,'#ff5a3d']]
+          .forEach(function(b){
+            g.fillStyle=b[2]; g.beginPath(); g.arc(b[0],b[1],13,0,7); g.fill();
+            g.strokeStyle=b[2]; g.lineWidth=3;
+            g.beginPath(); g.arc(b[0],b[1],26,0,7); g.stroke();
+          });
+        g.fillStyle='#bfe9f4'; g.font='700 32px '+FONT;
+        g.fillText('出發口',700,196); g.fillText('集合點',700,262); g.fillText('敵情',700,328);
+        g.fillStyle='#35c8d8'; g.fillRect(830,178,130,26);
+        g.fillStyle='#ff9a3d'; g.fillRect(830,244,96,26);
+        g.fillStyle='#ff5a3d'; g.fillRect(830,310,112,26);
+        g.fillStyle='rgba(191,233,244,0.75)'; g.font='600 26px "Arial Narrow",sans-serif';
+        g.fillText('GRID 34 · DUSK · WIND NE',700,428);
+      } else if (kind==='squad'){
+        g.fillStyle='#ffffff'; g.font='700 46px '+FONT;
+        g.fillText('隊伍狀態',44,58);
+        g.fillStyle='#7fd4e8'; g.font='700 30px "Arial Narrow",sans-serif';
+        g.fillText('SQUAD STATUS',44,108);
+        [['#35c8d8','房主 HOST',0.92],['#ff9a3d','玩家 2 PLAYER 2',0.78]].forEach(function(row,i){
+          var y=196+i*104;
+          g.fillStyle=row[0]; g.beginPath(); g.arc(76,y,24,0,7); g.fill();
+          g.fillStyle='#e8f6fb'; g.font='700 34px '+FONT; g.fillText(row[1],126,y-24);
+          g.fillStyle='rgba(255,255,255,0.16)'; g.fillRect(126,y+8,760,26);
+          g.fillStyle=row[0]; g.fillRect(126,y+8,760*row[2],26);
+        });
+        g.strokeStyle='#2ee66b'; g.lineWidth=5; g.beginPath();
+        for (var x=44;x<=980;x+=16){
+          var yy=446+Math.sin(x*0.045)*16*(1+Math.sin(x*0.008));
+          if (x===44) g.moveTo(x,yy); else g.lineTo(x,yy);
+        }
+        g.stroke();
+      } else {
+        g.fillStyle='#ffffff'; g.font='700 46px '+FONT;
+        g.fillText('任務簡報',44,58);
+        g.fillStyle='#7fd4e8'; g.font='700 30px "Arial Narrow",sans-serif';
+        g.fillText('MISSION BRIEFING',44,108);
+        g.fillStyle='#ff9a3d'; g.font='800 150px "Arial Narrow",sans-serif';
+        g.fillText('01',60,300);
+        g.fillStyle='#e8f6fb'; g.font='700 38px '+FONT;
+        g.fillText('對打：先取得 10 次擊殺',360,206);
+        g.fillText('合作：守住波次攻勢',360,282);
+        g.fillText('單人：撐得越久越強',360,358);
+        g.fillStyle='rgba(191,233,244,0.75)'; g.font='600 28px '+FONT;
+        g.fillText('準備好後由房主開始，前往所選地圖',360,434);
+      }
+    });
+  }
+  function addScreen(kind,w,h,x,y){
+    lbox(w+0.3,h+0.3,0.12, darkSteel, x,y,-6.44);
+    var mat = new THREE.MeshBasicMaterial({ map:screenTex(kind) });
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(w,h), mat);
+    scr.position.set(x,y,-6.37); lobbyScene.add(scr);
+    lobbyScreens.push(mat);
+    var dot = new THREE.Mesh(new THREE.SphereGeometry(0.045,8,8), cyanGlow);
+    dot.position.set(x+w/2+0.02,y-h/2-0.02,-6.36); lobbyScene.add(dot);
+  }
+  addScreen('map', 9.6,2.2, 0,5.6);
+  addScreen('squad', 3.4,1.9, -7.7,3.95);
+  addScreen('brief', 3.4,1.9, 7.7,3.95);
+
+  /* ---------- deployment gate (出發口) behind the stage ---------- */
+  var doorTex = plainTex(1024,768,function(g,w,h){
+    g.fillStyle='#333d4a'; g.fillRect(0,0,w,h);
+    for (var y=0;y<h;y+=86){
+      g.fillStyle='rgba(255,255,255,0.07)'; g.fillRect(0,y,w,5);
+      g.fillStyle='rgba(8,11,16,0.75)'; g.fillRect(0,y+78,w,8);
+    }
+    for (var i=0;i<4200;i++){
+      var v=42+Math.random()*34;
+      g.fillStyle='rgba('+v+','+(v+6)+','+(v+13)+','+(Math.random()*0.35)+')';
+      g.fillRect(Math.random()*w, Math.random()*h, 3, 3);
+    }
+    g.fillStyle='rgba(8,11,16,0.9)'; g.fillRect(w/2-7,0,14,h);
+    g.textAlign='center'; g.textBaseline='middle';
+    g.fillStyle='#ffb066'; g.font='700 92px '+FONT;
+    g.fillText('出 發 口',w/2,118);
+    g.font='700 44px "Arial Narrow",sans-serif'; g.fillStyle='#b9c9dd';
+    g.fillText('DEPLOYMENT GATE',w/2,196);
+    /* hazard stripes along the bottom */
+    g.save(); g.beginPath(); g.rect(0,h-92,w,92); g.clip();
+    g.fillStyle='#141a22'; g.fillRect(0,h-92,w,92);
+    g.fillStyle='#ffaa28';
+    for (var x=-60;x<w+60;x+=96){ g.save(); g.translate(x,h-92); g.rotate(-0.6); g.fillRect(0,0,48,150); g.restore(); }
+    g.restore();
+  });
+  lbox(5.5,4.0,0.18, darkSteel, 0,2.0,-6.44);
+  var door = new THREE.Mesh(new THREE.BoxGeometry(4.9,3.6,0.1),
+    new THREE.MeshStandardMaterial({ map:doorTex, roughness:0.6, metalness:0.55 }));
+  door.position.set(0,1.8,-6.36); door.castShadow=true; door.receiveShadow=true; lobbyScene.add(door);
+  lbox(0.07,3.6,0.04, cyanGlow, 0,1.8,-6.29).castShadow=false;
+  lbox(5.5,0.12,0.1, orangeGlow, 0,4.08,-6.4).castShadow=false;
+  [-2.55,2.55].forEach(function(x){
+    var blinkMat = new THREE.MeshStandardMaterial({ color:0xff7a1a, emissive:0xff6a00, emissiveIntensity:1.6 });
+    var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.11,12,10), blinkMat);
+    lamp.position.set(x,4.32,-6.38); lobbyScene.add(lamp);
+    lobbyBlinkers.push(blinkMat);
+  });
+
+  /* ---------- lockers, wall signs, crates, barrels ---------- */
+  function wallSign(title,sub,color){
+    return plainTex(512,320,function(g,w,h){
+      g.fillStyle='#141b26'; g.fillRect(0,0,w,h);
+      g.strokeStyle=color; g.lineWidth=8; g.strokeRect(12,12,w-24,h-24);
+      g.textAlign='center'; g.textBaseline='middle';
+      g.fillStyle='#ffffff'; g.font='700 96px '+FONT; g.fillText(title,w/2,128);
+      g.fillStyle=color; g.font='700 44px "Arial Narrow",sans-serif'; g.fillText(sub,w/2,232);
+    });
+  }
+  [[-4.7,'裝備','EQUIPMENT','#ff9a3d'],[4.7,'醫療','MEDICAL','#2ee66b']].forEach(function(s){
+    var sign = new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.06),
+      new THREE.MeshBasicMaterial({ map:wallSign(s[1],s[2],s[3]) }));
+    sign.position.set(s[0],3.1,-6.47); lobbyScene.add(sign);
+  });
+  [-1,1].forEach(function(side){
+    [6.6,7.7,8.8].forEach(function(off,i){
+      var x = side*off;
+      lbox(1.0,2.5,0.55, i===1?oliveMat:steelMat, x,1.25,-6.18);
+      lbox(0.06,0.5,0.06, darkSteel, x+side*0.34,1.35,-5.88);
+      for (var vi=0;vi<3;vi++) lbox(0.6,0.05,0.04, darkSteel, x,2.18-vi*0.14,-5.89);
+      lbox(0.5,0.07,0.04, i===1?orangeGlow:cyanGlow, x,0.32,-5.89).castShadow=false;
+    });
+    /* ammo crates + barrels in the corners */
+    lbox(1.25,1.25,1.25, crateMat, side*9.3,0.63,-5.2, side*0.18);
+    lbox(0.95,0.95,0.95, crateMat, side*9.15,1.73,-5.3, -side*0.3);
+    lbox(1.0,1.0,1.0, metalMat, side*4.6,0.5,-5.85, side*0.12);
+    [[9.7,-3.7,oliveMat],[8.85,-3.45,new THREE.MeshStandardMaterial({ color:0xb35a1e, roughness:0.6, metalness:0.35 })]].forEach(function(b){
+      var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,1.15,18), b[2]);
+      barrel.position.set(side*b[0],0.58,b[1]);
+      barrel.castShadow=true; barrel.receiveShadow=true; lobbyScene.add(barrel);
+      [0.3,0.86].forEach(function(y){
+        var band = new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.44,0.09,18), darkSteel);
+        band.position.set(side*b[0],y,b[1]); lobbyScene.add(band);
+      });
+    });
+  });
+
+  /* ---------- weapon racks on the side walls ---------- */
+  var rackWood = new THREE.MeshStandardMaterial({ color:0x8a4a22, roughness:0.72, metalness:0.08 });
+  var rackBlack = new THREE.MeshStandardMaterial({ color:0x1c2129, roughness:0.48, metalness:0.65 });
+  function rackRifle(wood){
+    var g = new THREE.Group();
+    var furn = wood ? rackWood : rackBlack;
+    function part(w,h,d,mat,x,y,z,rx){
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+      m.position.set(x,y,z); if (rx) m.rotation.x=rx;
+      m.castShadow=true; g.add(m); return m;
+    }
+    part(0.1,0.8,0.17, rackBlack, 0,0.1,0);              /* receiver */
+    part(0.11,0.55,0.15, furn, 0,0.72,0);                /* handguard */
+    var barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.5,10), rackBlack);
+    barrel.position.set(0,1.22,0); barrel.castShadow=true; g.add(barrel);
+    part(0.09,0.55,0.16, furn, 0,-0.55,-0.04, 0.12);     /* stock */
+    part(0.08,0.42,0.13, rackBlack, 0,-0.08,0.17, wood?0.3:0.08); /* magazine */
+    part(0.07,0.16,0.1, rackBlack, 0,0.52,0.1);          /* sight */
+    return g;
+  }
+  [-1,1].forEach(function(side){
+    lbox(0.18,2.7,4.8, darkSteel, side*10.78,1.75,-2.8);
+    lbox(0.5,0.12,4.8, steelMat, side*10.6,3.16,-2.8);
+    lbox(0.5,0.12,4.8, steelMat, side*10.6,0.36,-2.8);
+    lbox(0.06,0.09,4.4, side<0?cyanGlow:orangeGlow, side*10.66,3.3,-2.8).castShadow=false;
+    for (var i=0;i<5;i++){
+      var rifle = rackRifle(i%2===0);
+      rifle.position.set(side*10.52,1.72,-4.55+i*0.88);
+      rifle.rotation.y = side<0 ? Math.PI/2 : -Math.PI/2;
+      lobbyScene.add(rifle);
+    }
+  });
+
+  /* ---------- hanging banners + console desks ---------- */
+  var bannerTex = plainTex(384,640,function(g,w,h){
+    g.fillStyle='#16202e'; g.fillRect(0,0,w,h);
+    g.fillStyle='#ff7a1a'; g.fillRect(0,0,w,26); g.fillRect(0,h-26,w,26);
+    g.strokeStyle='rgba(53,200,216,0.6)'; g.lineWidth=4; g.strokeRect(18,44,w-36,h-88);
+    g.textAlign='center'; g.textBaseline='middle';
+    g.fillStyle='#ffffff'; g.font='700 104px '+FONT;
+    '鋼鐵前線'.split('').forEach(function(ch,i){ g.fillText(ch,w/2,150+i*118); });
+  });
+  [-1,1].forEach(function(side){
+    var banner = new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.5),
+      new THREE.MeshStandardMaterial({ map:bannerTex, roughness:0.9, side:THREE.DoubleSide }));
+    banner.position.set(side*5.6,5.55,-3.4); banner.castShadow=true; lobbyScene.add(banner);
+    var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,1.8,8), darkSteel);
+    rod.rotation.z = Math.PI/2; rod.position.set(side*5.6,6.85,-3.4); lobbyScene.add(rod);
+
+    /* angled console desk facing the stage */
+    var desk = new THREE.Group();
+    var body = new THREE.Mesh(new THREE.BoxGeometry(2.3,0.95,0.85), steelMat);
+    body.position.y=0.48; body.castShadow=true; body.receiveShadow=true; desk.add(body);
+    var top = new THREE.Mesh(new THREE.BoxGeometry(2.3,0.08,0.95), darkSteel);
+    top.position.y=0.99; top.castShadow=true; desk.add(top);
+    var monMat = new THREE.MeshBasicMaterial({ map:screenTex(side<0?'squad':'brief') });
+    lobbyScreens.push(monMat);
+    var mon = new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.75), monMat);
+    mon.position.set(0,1.42,-0.18); mon.rotation.x=-0.22; desk.add(mon);
+    var monBack = new THREE.Mesh(new THREE.BoxGeometry(1.6,0.85,0.07), darkSteel);
+    monBack.position.set(0,1.42,-0.23); monBack.rotation.x=-0.22; monBack.castShadow=true; desk.add(monBack);
+    var keys = new THREE.Mesh(new THREE.BoxGeometry(1.3,0.04,0.4), darkSteel);
+    keys.position.set(0,1.05,0.22); desk.add(keys);
+    var glowStrip = new THREE.Mesh(new THREE.BoxGeometry(2.3,0.07,0.05), side<0?cyanGlow:orangeGlow);
+    glowStrip.position.set(0,0.78,0.45); desk.add(glowStrip);
+    desk.position.set(side*5.7,0,2.1);
+    desk.rotation.y = -side*0.42;
+    lobbyScene.add(desk);
+  });
+
+  /* walkway light strips leading to the stage */
+  [-2.7,2.7].forEach(function(x){
+    lbox(0.09,0.03,7.4, cyanGlow, x,0.02,5.9).castShadow=false;
+  });
+  lbox(5.5,0.03,0.09, orangeGlow, 0,0.02,9.6).castShadow=false;
+
+  /* dust motes drifting in the hall light */
+  var dustGeo = new THREE.BufferGeometry();
+  var dustPos = new Float32Array(220*3);
+  for (var di=0;di<220;di++){
+    dustPos[di*3]   = rand(-9,9);
+    dustPos[di*3+1] = rand(0.4,6.4);
+    dustPos[di*3+2] = rand(-5.5,10);
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos,3));
+  lobbyDust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+    color:0xcfe4f2, size:0.045, transparent:true, opacity:0.4,
+    blending:THREE.AdditiveBlending, depthWrite:false }));
+  lobbyScene.add(lobbyDust);
+
+  /* ---------- presentation stage (deck, arch, sign, podiums) ---------- */
   var deckMat = new THREE.MeshStandardMaterial({ color:0x232c3a, roughness:0.55, metalness:0.6 });
   var deck = new THREE.Mesh(new THREE.BoxGeometry(8.4,0.18,3.8), deckMat);
   deck.position.set(0,0.09,5.5); deck.receiveShadow=true; deck.castShadow=true; lobbyStage.add(deck);
@@ -2263,9 +2673,9 @@ var lobbySlots = [];
   sg.strokeStyle='#ff7a1a'; sg.lineWidth=6; sg.strokeRect(8,8,1008,160);
   sg.textAlign='center'; sg.textBaseline='middle';
   sg.fillStyle='#ffffff'; sg.font='700 84px "PingFang TC","Microsoft JhengHei",sans-serif';
-  sg.fillText('訓 練 場',512,72);
+  sg.fillText('作 戰 大 廳',512,72);
   sg.fillStyle='#ffb066'; sg.font='700 34px "Arial Narrow",sans-serif';
-  sg.fillText('TRAINING GROUND · 等待大廳',512,138);
+  sg.fillText('COMMAND LOBBY · 等待出發',512,138);
   var signTex = new THREE.CanvasTexture(signCanvas);
   if ('colorSpace' in signTex) signTex.colorSpace = THREE.SRGBColorSpace;
   var sign = new THREE.Mesh(new THREE.PlaneGeometry(5.6,0.96),
@@ -2329,9 +2739,8 @@ function syncLobbyStage(state){
   var active = lobbyActive();
   lobbyStage.visible = active;
   if (!active) return;
-  /* hide the menu showcase robots while the lobby stage is up */
-  enemies.forEach(function(e){ e.group.visible=false; });
-  pickups.forEach(function(pk){ pk.group.visible=false; });
+  /* the hall is a separate scene: the arena (and its showcase robots)
+     simply is not rendered while the lobby is up */
   state = state || GameNet.getState();
   for (var i=0;i<2;i++){
     var slot = lobbySlots[i];
@@ -2367,6 +2776,14 @@ var lobbyTmpColor = new THREE.Color();
 function updateLobbyStage(dt){
   if (!lobbyStage.visible) return;
   var t = game.time;
+  lobbyScreens.forEach(function(mat,i){
+    var v = 0.94 + 0.06*Math.sin(t*7 + i*2.4);
+    mat.color.setRGB(v,v,v);
+  });
+  lobbyBlinkers.forEach(function(mat,i){
+    mat.emissiveIntensity = Math.sin(t*3.2 + i*2.1) > 0.25 ? 2.6 : 0.25;
+  });
+  if (lobbyDust && !reducedMotion) lobbyDust.rotation.y = t*0.008;
   lobbySlots.forEach(function(slot){
     var target = slot.ready ? 1 : 0;
     slot.readyT += clamp(target-slot.readyT, -dt*2.6, dt*2.6);
@@ -3124,6 +3541,18 @@ function updateHUD(){
 }
 function comboMult(){ return Math.min(3, 1 + Math.floor(game.combo/5)*0.5); }
 var bannerT = 0;
+/* Moving between spaces (lobby hall <-> map) fades in from black so the
+   swap of 3D scenes reads as travelling, not a hard cut. No delay: the
+   new space is already live underneath while it fades in. */
+function fadeInScene(){
+  if (reducedMotion) return;
+  var el=$('sceneFade');
+  el.style.transition='none';
+  el.style.opacity=1;
+  void el.offsetWidth;
+  el.style.transition='';
+  requestAnimationFrame(function(){ el.style.opacity=0; });
+}
 function showBanner(big, sub, dur){
   $('bannerBig').textContent=big; $('bannerSub').textContent=sub||'';
   $('banner').style.opacity=1; bannerT=dur||2.2;
@@ -3213,7 +3642,7 @@ function startWave(w){
   game.spawnT=0.6; game.betweenT=0;
   var sub = game.playMode==='coop'
     ? ('與隊友一起守住陣地 · 共 '+game.spawnQueue.length+' 名敵人')
-    : (w===1?'敵人接近中 — 守住陣地！':(w%5===0?'重型單位逼近！':('共 '+game.spawnQueue.length+' 名敵人')));
+    : (w===1?(GameNet.mapName(game.mapId)+' · 敵人接近中 — 守住陣地！'):(w%5===0?'重型單位逼近！':('共 '+game.spawnQueue.length+' 名敵人')));
   showBanner('WAVE '+w, sub, 2.4);
   sfx.wave();
   updateHUD();
@@ -4341,6 +4770,8 @@ function startSingleGame(){
   GameNet.disconnect();
   game.netOnline=false; game.netHost=false; game.menuOpen=false; game.peerGone=false;
   game.playMode='single';
+  game.mapId=GameNet.cleanMap(selectedMap);
+  fadeInScene(); /* leave the hall, arrive on the chosen map */
   clearField(); resetPlayer();
   game.mode='playing';
   enterPlayUI();
@@ -4352,6 +4783,7 @@ function startDuoMatch(mode, netState){
   game.playMode=mode;
   game.mapId=GameNet.cleanMap(netState && netState.map);
   lobbyStage.visible=false;
+  fadeInScene(); /* leave the hall, arrive on the chosen map */
   clearField(); resetPlayer();
   netSendT=0; netSnapT=0;
   var online = !!(netState && netState.transport==='online');
@@ -4565,12 +4997,14 @@ function returnToMainMenu(){
   cleanupToMenu();
   hideAllOverlays();
   $('startScreen').classList.remove('hidden');
+  fadeInScene();
 }
 function returnToLobby(){
   var hadRoom=!!GameNet.getState().roomCode;
   cleanupToMenu();
   hideAllOverlays();
   $('lobbyScreen').classList.remove('hidden');
+  fadeInScene(); /* back inside the command hall */
   if (hadRoom) GameNet.returnToLobby();
   else renderLobby(GameNet.getState());
 }
@@ -4593,6 +5027,7 @@ function openLobby(){
   game.mode='menu';
   hideAllOverlays();
   $('lobbyScreen').classList.remove('hidden');
+  fadeInScene(); /* step into the command hall */
   renderLobby(GameNet.getState());
 }
 function restartCurrent(){
@@ -4721,6 +5156,7 @@ GameNet.onEvent(function(kind, data){
       cleanupToMenu();
       hideAllOverlays();
       $('lobbyScreen').classList.remove('hidden');
+      fadeInScene();
       renderLobby(GameNet.getState());
     }
   }
@@ -4902,7 +5338,7 @@ function frame(nowMs){
       }
     }
     if (steps===4)acc=0;
-    renderer.render(scene,camera);
+    renderer.render(lobbyActive() ? lobbyScene : scene, camera);
   }catch(err){
     errBox.style.display='block';
     errBox.textContent='發生錯誤：'+(err&&err.message?err.message:err);

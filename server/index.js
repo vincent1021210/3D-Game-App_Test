@@ -1,5 +1,5 @@
 // 鋼鐵前線 — 雙人連機伺服器
-// 功能：房間大廳（建立/加入/準備/模式/開始）+ 遊戲即時事件轉發
+// 功能：房間大廳（建立/加入/準備/模式/地圖/開始）+ 遊戲即時事件轉發
 // 部署：Render Web Service（Runtime: Node，Root Directory: server，
 //       Build Command: npm install，Start Command: npm start）
 const http = require('http');
@@ -21,7 +21,12 @@ const io = new Server(httpServer, {
   cors: { origin: '*', methods: ['GET', 'POST'] },
 });
 
-// code -> { code, mode: 'pvp'|'coop', state: 'lobby'|'playing', hostId, players: Map<socketId, player> }
+// code -> { code, mode: 'pvp'|'coop', map, state: 'lobby'|'playing', hostId, players: Map<socketId, player> }
+// 目前只有「訓練場」一張地圖；之後新增地圖時，把 id 加進 MAP_IDS 白名單即可。
+const MAP_IDS = ['training'];
+function cleanMap(map) {
+  return MAP_IDS.includes(map) ? map : 'training';
+}
 const rooms = new Map();
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -42,6 +47,7 @@ function roomSnapshot(room) {
   return {
     code: room.code,
     mode: room.mode,
+    map: room.map,
     state: room.state,
     hostId: room.hostId,
     players: [...room.players.values()].map((p) => ({
@@ -86,6 +92,7 @@ io.on('connection', (socket) => {
     const room = {
       code,
       mode: payload.mode === 'coop' ? 'coop' : 'pvp',
+      map: cleanMap(payload.map),
       state: 'lobby',
       hostId: socket.id,
       players: new Map(),
@@ -130,6 +137,16 @@ io.on('connection', (socket) => {
     broadcastRoom(room);
   });
 
+  socket.on('setMap', (payload = {}) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.hostId !== socket.id || room.state !== 'lobby') return;
+    const map = cleanMap(payload.map);
+    if (map === room.map) return;
+    room.map = map;
+    for (const p of room.players.values()) p.ready = false;
+    broadcastRoom(room);
+  });
+
   socket.on('setReady', (payload = {}) => {
     const room = rooms.get(socket.data.roomCode);
     if (!room) return;
@@ -147,7 +164,7 @@ io.on('connection', (socket) => {
     if (![...room.players.values()].every((p) => p.ready)) return fail('雙方都要先準備');
     room.state = 'playing';
     if (typeof ack === 'function') ack({ ok: true });
-    io.to(room.code).emit('gameStart', { mode: room.mode, room: roomSnapshot(room) });
+    io.to(room.code).emit('gameStart', { mode: room.mode, map: room.map, room: roomSnapshot(room) });
     broadcastRoom(room);
   });
 

@@ -192,8 +192,46 @@
   .secondaryBtn:hover, .secondaryBtn:active { background:#364863; }
   .secondaryBtn:disabled, .bigBtn:disabled { opacity:.48; cursor:not-allowed; }
   .buttonStack { display:flex; flex-direction:column; align-items:center; gap:10px; }
-  .lobbyCard { width:min(780px,96vw); text-align:left; }
-  .lobbyCard h2, .lobbyCard .kicker { text-align:center; }
+  /* 3D waiting lobby: the arena renders behind, panel docks at the bottom */
+  #lobbyScreen { align-items:flex-end; cursor:grab; touch-action:none;
+    background:linear-gradient(180deg, rgba(8,11,18,.04) 0%, rgba(8,11,18,.10) 34%, rgba(8,11,18,.62) 72%, rgba(8,11,18,.78) 100%); }
+  #lobbyScreen.dragging { cursor:grabbing; }
+  #lobbyDragHint { position:absolute; top:calc(12px + env(safe-area-inset-top,0px)); left:50%;
+    transform:translateX(-50%); z-index:2; pointer-events:none; white-space:nowrap;
+    background:rgba(10,14,22,.55); border:1px solid rgba(255,255,255,.22); color:#dbe7f5;
+    font-size:12.5px; font-weight:700; letter-spacing:.14em; padding:6px 14px; backdrop-filter:blur(4px); }
+  .lobbyCard { width:min(920px,98vw); text-align:left; cursor:auto; touch-action:auto;
+    max-height:min(58dvh, calc(100dvh - 96px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))));
+    background:rgba(11,16,26,.80); padding:14px 18px 12px; }
+  .lobbyHead { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  .lobbyHead h2 { font-size:30px; margin:0; }
+  .lobbyHead .kicker { font-size:11px; }
+  .lobbyHead .lobbySub { color:#b9c9dd; font-size:13px; }
+  .selectionGrid { display:grid; grid-template-columns:1fr 1.25fr; gap:16px; }
+  .selectionGrid .duoModeChoices, .selectionGrid .mapChoices { margin-bottom:0; }
+  .mapChoices { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:10px; margin:8px 0 14px; }
+  .mapBtn.locked { opacity:.55; border-style:dashed; cursor:not-allowed; }
+  .mapBtn.locked strong { color:#9fb0c8; }
+  .playerSlots.compact .playerSlot { min-height:0; padding:8px 12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .playerSlots.compact .playerSlot .pname { font-size:16px; margin:0; }
+  .playerSlots.compact .playerSlot.empty { justify-content:center; font-size:13px; }
+  .hubChoices { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:2px 0 14px; }
+  .hubBtn { min-height:78px; cursor:pointer; text-align:left; color:#dbe7f5; padding:13px 16px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.22); font-family:inherit; }
+  .hubBtn strong { display:block; font-size:23px; letter-spacing:.12em; margin-bottom:4px; }
+  .hubBtn span { display:block; font-size:13px; line-height:1.45; color:#aebfd4; }
+  .hubBtn.selected { background:rgba(255,122,26,.92); border-color:rgba(255,190,130,.8); color:#fff; }
+  .hubBtn.selected span { color:rgba(255,255,255,.88); }
+  .hubBtn.duo.selected { background:rgba(18,74,92,.95); border-color:rgba(93,211,232,.8); }
+  .hubBtn:hover, .hubBtn:active { filter:brightness(1.12); }
+  .singlePanel { display:grid; grid-template-columns:1.3fr 1fr; gap:16px; align-items:start; }
+  @media (max-width:560px){
+    .hubChoices { gap:8px; margin-bottom:10px; }
+    .hubBtn { min-height:68px; padding:10px 12px; }
+    .hubBtn strong { font-size:19px; }
+    .hubBtn span { font-size:11.5px; }
+    .singlePanel { grid-template-columns:1fr; gap:10px; }
+  }
   .lobbyNotice { border:1px solid rgba(255,190,80,.55); background:rgba(92,58,8,.38);
     color:#ffe0a6; padding:10px 13px; line-height:1.55; font-size:14px; margin:12px 0 16px; }
   .lobbyNotice.online { border-color:rgba(70,220,140,.55); background:rgba(10,70,40,.38); color:#c8f5da; }
@@ -262,7 +300,16 @@
     .playerSlots { grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
     .playerSlot { min-height:92px; padding:11px; }
     .playerSlot .pname { font-size:18px; }
-    .lobbyCard h2 { font-size:36px; }
+    .lobbyCard { max-height:min(62dvh, calc(100dvh - 84px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))));
+      padding:12px 13px 10px; }
+    .lobbyHead h2 { font-size:25px; }
+    .lobbyHead .lobbySub { display:none; }
+    .selectionGrid { grid-template-columns:1fr; gap:10px; }
+    .mapChoices { gap:8px; }
+    .playerSlots.compact { grid-template-columns:1fr 1fr; }
+    .playerSlots.compact .playerSlot { padding:7px 9px; gap:6px; }
+    .playerSlots.compact .playerSlot .pname { font-size:14px; }
+    #lobbyDragHint { font-size:11.5px; padding:5px 10px; }
     .lobbyNotice { font-size:13px; padding:9px 11px; margin:10px 0 12px; }
     .lobbyPanel { padding:13px; }
     .duoModeBtn { min-height:64px; padding:9px 10px; }
@@ -323,7 +370,7 @@
   <div class="card">
     <div class="kicker">STEEL FRONTLINE</div>
     <h1>鋼鐵前線</h1>
-    <p>選擇單人守住機械軍團的波次攻勢，或進入雙人大廳，和真人朋友連線對打或合作打怪物。</p>
+    <p>按下開始遊戲進入 3D 大廳，在大廳選擇單人波次防衛，或和真人朋友連線對打／合作打怪物。</p>
     <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍</div>
     <div class="gunNote">後座力會抬高視角，停火後慢慢回正；下壓滑鼠／拖曳可主動壓槍</div>
     <div class="controls" id="ctrlDesktop">
@@ -339,25 +386,49 @@
       <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換 AK-47／M4A1／Glock 19</div>
       <div><b>跳躍</b>閃避攻擊</div><div><b>右上 ❚❚</b>暫停</div>
     </div>
-    <div class="modeChoices" aria-label="選擇遊戲模式">
-      <button type="button" class="modeBtn" id="startBtn" disabled>
-        <strong>單人模式</strong><span>立即開始波次防衛，玩法與原本相同</span>
-      </button>
-      <button type="button" class="modeBtn duo" id="duoBtn" disabled>
-        <strong>雙人模式</strong><span>進入遊戲大廳，與真人朋友連線對打或合作打怪物</span>
-      </button>
+    <div class="buttonStack" style="margin-bottom:12px">
+      <button type="button" class="bigBtn" id="startBtn" disabled>開始遊戲</button>
     </div>
     <button id="soundBtnMenu" class="soundToggle menuSound" aria-label="音效開關">音效：開</button>
   </div>
 </div>
 
 <div class="overlay hidden" id="lobbyScreen">
+  <div id="lobbyDragHint">3D 等待大廳 · 拖曳旋轉視角</div>
   <div class="card lobbyCard">
-    <div class="kicker">TWO PLAYER LOBBY</div>
-    <h2>遊戲大廳</h2>
+    <div class="lobbyHead">
+      <div class="kicker">TWO PLAYER LOBBY</div>
+      <h2>遊戲大廳</h2>
+      <span class="lobbySub">兩位玩家站在訓練場展示台上，準備好就舉槍</span>
+    </div>
     <div class="lobbyNotice" id="connNotice"><strong>真人連線：</strong>建立房間後把代碼或邀請連結傳給朋友，對方在另一台裝置加入即可對打或合作。首次連線伺服器可能需要約一分鐘喚醒，請稍等。</div>
 
     <div id="lobbyEntry">
+      <div class="hubChoices" aria-label="選擇單人或多人">
+        <button type="button" class="hubBtn" id="hubSingleBtn">
+          <strong>單人模式</strong><span>一個人守住機械軍團的波次攻勢</span>
+        </button>
+        <button type="button" class="hubBtn duo selected" id="hubDuoBtn">
+          <strong>多人模式</strong><span>和真人朋友連線：對打模式／合作模式</span>
+        </button>
+      </div>
+      <div id="singlePanel" class="hiddenPanel">
+        <div class="singlePanel">
+          <div>
+            <span class="fieldLabel">選擇地圖</span>
+            <div class="mapChoices" id="singleMapChoices" style="margin-bottom:0">
+              <button type="button" class="duoModeBtn mapBtn selected" data-map="training"><strong>訓練場</strong><span>黃昏工業競技場</span></button>
+              <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
+              <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
+            </div>
+          </div>
+          <div>
+            <p style="text-align:left;margin:0 0 12px">在訓練場迎戰一波波敵人：步兵、突襲者、飛行無人機與重型單位，撐得越久越強。</p>
+            <button type="button" class="bigBtn lobbyAction" id="singleStartBtn">開始單人遊戲</button>
+          </div>
+        </div>
+      </div>
+      <div id="duoEntryPanel">
       <div class="aiFallbackRow hiddenPanel" id="aiFallbackRow">
         <p>連不上伺服器時，可以先改用電腦陪玩（不是真人連線）。</p>
         <button type="button" class="secondaryBtn" id="aiFallbackBtn">改用電腦陪玩</button>
@@ -367,11 +438,17 @@
           <h3 id="createRoomTitle">建立房間</h3>
           <label class="fieldLabel" for="playerNameInput">你的玩家名稱</label>
           <input class="textInput" id="playerNameInput" maxlength="12" autocomplete="nickname" value="玩家 1" />
-          <div style="height:14px"></div>
-          <span class="fieldLabel">雙人模式</span>
+          <div style="height:12px"></div>
+          <span class="fieldLabel">選擇模式</span>
           <div class="duoModeChoices" id="entryModeChoices">
-            <button type="button" class="duoModeBtn selected" data-duo-mode="pvp"><strong>雙人對打</strong><span>先取得 10 次擊殺，或在 3 分鐘內領先</span></button>
-            <button type="button" class="duoModeBtn" data-duo-mode="coop"><strong>合作打怪物</strong><span>兩人一起迎戰更密集的怪物波次</span></button>
+            <button type="button" class="duoModeBtn selected" data-duo-mode="pvp"><strong>對打模式</strong><span>真人對打，先取得 10 次擊殺獲勝</span></button>
+            <button type="button" class="duoModeBtn" data-duo-mode="coop"><strong>合作模式</strong><span>兩人一起迎戰怪物波次</span></button>
+          </div>
+          <span class="fieldLabel">選擇地圖</span>
+          <div class="mapChoices" id="entryMapChoices">
+            <button type="button" class="duoModeBtn mapBtn selected" data-map="training"><strong>訓練場</strong><span>黃昏工業競技場</span></button>
+            <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
+            <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
           </div>
           <button type="button" class="bigBtn lobbyAction" id="createRoomBtn">建立房間</button>
         </section>
@@ -383,9 +460,10 @@
             <input class="textInput codeInput" id="joinCodeInput" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" />
             <button type="button" class="compactBtn" id="joinRoomBtn">加入</button>
           </div>
-          <p style="text-align:left;margin:14px 0 0">朋友建立房間後，把 6 碼代碼給你，或直接開啟朋友傳來的邀請連結，會自動進入大廳並帶入房間代碼與模式。</p>
-          <p style="text-align:left;margin:10px 0 0">雙方都準備好後，由房主開始遊戲，兩邊會同時進入戰場。</p>
+          <p style="text-align:left;margin:14px 0 0">朋友建立房間後，把 6 碼代碼給你，或直接開啟朋友傳來的邀請連結，會自動進入大廳並帶入房間代碼、模式與地圖。</p>
+          <p style="text-align:left;margin:10px 0 0">加入後你的角色會出現在展示台上；雙方都準備好後，由房主開始遊戲，兩邊會同時進入戰場。</p>
         </section>
+      </div>
       </div>
     </div>
 
@@ -404,12 +482,24 @@
         </div>
       </div>
 
-      <div class="playerSlots" id="playerSlots" aria-live="polite"></div>
+      <div class="playerSlots compact" id="playerSlots" aria-live="polite"></div>
 
-      <span class="fieldLabel">選擇模式（房主可更改）</span>
-      <div class="duoModeChoices" id="roomModeChoices">
-        <button type="button" class="duoModeBtn selected" data-duo-mode="pvp"><strong>雙人對打</strong><span>競技場單挑，先到 10 分獲勝</span></button>
-        <button type="button" class="duoModeBtn" data-duo-mode="coop"><strong>合作打怪物</strong><span>互相掩護，倒下後可等待復活</span></button>
+      <div class="selectionGrid">
+        <div>
+          <span class="fieldLabel">選擇模式（房主可更改）</span>
+          <div class="duoModeChoices" id="roomModeChoices">
+            <button type="button" class="duoModeBtn selected" data-duo-mode="pvp"><strong>對打模式</strong><span>真人單挑，先到 10 分獲勝</span></button>
+            <button type="button" class="duoModeBtn" data-duo-mode="coop"><strong>合作模式</strong><span>互相掩護打怪物，倒下可復活</span></button>
+          </div>
+        </div>
+        <div>
+          <span class="fieldLabel">選擇地圖（房主可更改）</span>
+          <div class="mapChoices" id="roomMapChoices">
+            <button type="button" class="duoModeBtn mapBtn selected" data-map="training"><strong>訓練場</strong><span>黃昏工業競技場</span></button>
+            <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
+            <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
+          </div>
+        </div>
       </div>
 
       <div class="lobbyButtons">
@@ -423,7 +513,7 @@
 
     <div class="lobbyStatus" id="lobbyStatus" aria-live="polite">建立房間，或輸入代碼加入房間。</div>
     <div class="lobbyFooter">
-      <button type="button" class="textBtn" id="lobbyBackBtn">返回主選單</button>
+      <button type="button" class="textBtn" id="lobbyBackBtn">回標題畫面</button>
       <button id="soundBtnLobby" class="soundToggle menuSound" aria-label="音效開關">音效：開</button>
     </div>
   </div>
@@ -446,8 +536,8 @@
     <div class="buttonStack">
       <button class="bigBtn" id="resumeBtn">繼續戰鬥</button>
       <button class="secondaryBtn" id="restartBtn1">重新開始</button>
-      <button class="secondaryBtn hiddenPanel" id="pauseLobbyBtn">回遊戲大廳</button>
-      <button class="secondaryBtn" id="pauseMenuBtn">回主選單</button>
+      <button class="secondaryBtn hiddenPanel" id="pauseLobbyBtn">回 3D 大廳</button>
+      <button class="secondaryBtn" id="pauseMenuBtn">回標題畫面</button>
       <button id="soundBtnPause" class="soundToggle menuSound" aria-label="音效開關">音效：開</button>
     </div>
   </div>
@@ -465,8 +555,8 @@
     </div>
     <div class="buttonStack">
       <button class="bigBtn" id="restartBtn2">再戰一場</button>
-      <button class="secondaryBtn hiddenPanel" id="endLobbyBtn">回遊戲大廳</button>
-      <button class="secondaryBtn" id="endMenuBtn">回主選單</button>
+      <button class="secondaryBtn hiddenPanel" id="endLobbyBtn">回 3D 大廳</button>
+      <button class="secondaryBtn" id="endMenuBtn">回標題畫面</button>
     </div>
   </div>
 </div>
@@ -520,6 +610,22 @@ var GameNet = (function(){
      from the URL, or a crafted invite link could run attacker JS */
   var serverUrl = 'https://threed-game-app-test.onrender.com';
   var FORMAL_GAME_URL = 'https://vincent1021210.github.io/3D-Game-App_Test/';
+  /* Map registry: only the training ground exists today. Future maps get
+     an entry here (and on the server whitelist) and become selectable;
+     unknown ids always fall back to the training ground. */
+  var MAPS = [
+    { id:'training', name:'訓練場', available:true }
+  ];
+  function cleanMap(map){
+    for (var i=0;i<MAPS.length;i++){
+      if (MAPS[i].available && MAPS[i].id===map) return map;
+    }
+    return 'training';
+  }
+  function mapName(map){
+    for (var i=0;i<MAPS.length;i++) if (MAPS[i].id===map) return MAPS[i].name;
+    return '訓練場';
+  }
 
   var listeners = [];
   var eventListeners = [];
@@ -535,7 +641,7 @@ var GameNet = (function(){
   function freshState(){
     return {
       transport:'online', connected:false, connecting:false, canFallback:false,
-      error:null, phase:'idle', roomCode:null, mode:'pvp', selfId:null, hostId:null,
+      error:null, phase:'idle', roomCode:null, mode:'pvp', map:'training', selfId:null, hostId:null,
       players:[], startToken:0, status:'建立房間，或輸入代碼加入房間。'
     };
   }
@@ -543,7 +649,7 @@ var GameNet = (function(){
     return {
       transport:state.transport, connected:state.connected, connecting:state.connecting,
       canFallback:state.canFallback, error:state.error, phase:state.phase,
-      roomCode:state.roomCode, mode:state.mode, selfId:state.selfId, hostId:state.hostId,
+      roomCode:state.roomCode, mode:state.mode, map:state.map, selfId:state.selfId, hostId:state.hostId,
       players:state.players.map(function(p){
         return { id:p.id, name:p.name, ready:!!p.ready, isHost:!!p.isHost,
                  connected:p.connected!==false, isAI:!!p.isAI };
@@ -615,6 +721,7 @@ var GameNet = (function(){
     if (!room) return;
     state.roomCode = room.code;
     state.mode = room.mode==='coop' ? 'coop' : 'pvp';
+    state.map = cleanMap(room.map);
     state.hostId = room.hostId;
     state.players = (room.players || []).map(function(p){
       return { id:p.id, name:p.name, ready:!!p.ready, isHost:!!p.isHost,
@@ -662,6 +769,7 @@ var GameNet = (function(){
       if (socket!==s) return;
       if (payload && payload.room) applyRoom(payload.room);
       if (payload && payload.mode) state.mode = payload.mode==='coop' ? 'coop' : 'pvp';
+      if (payload && payload.map) state.map = cleanMap(payload.map);
       state.phase = 'starting';
       state.startToken++;
       state.status = '雙方已準備，開始遊戲！';
@@ -741,12 +849,13 @@ var GameNet = (function(){
     opts = opts || {};
     var seq = ++attemptSeq;
     clearTimers();
-    lastAttempt = { kind:kind, name:opts.name, mode:opts.mode, code:opts.code };
+    lastAttempt = { kind:kind, name:opts.name, mode:opts.mode, map:opts.map, code:opts.code };
     state = freshState();
     state.transport = 'online';
     state.phase = 'connecting';
     state.connecting = true;
     state.mode = opts.mode==='coop' ? 'coop' : 'pvp';
+    state.map = cleanMap(opts.map);
     state.connected = !!(socket && socket.connected);
     var startedAt = Date.now();
     state.status = '連線到伺服器中…（首次可能需要約一分鐘喚醒）';
@@ -772,7 +881,7 @@ var GameNet = (function(){
     connect(seq).then(function(s){
       if (seq!==attemptSeq) return;
       var payload = kind==='create'
-        ? { name:cleanName(opts.name,'玩家 1'), mode:state.mode }
+        ? { name:cleanName(opts.name,'玩家 1'), mode:state.mode, map:state.map }
         : { code:cleanCode(opts.code), name:cleanName(opts.name,'玩家 2') };
       s.timeout(20000).emit(kind==='create' ? 'createRoom' : 'joinRoom', payload,
         function(err, res){
@@ -840,6 +949,7 @@ var GameNet = (function(){
     state.transport = 'local-ai';
     state.phase = 'lobby';
     state.mode = opts.mode==='coop' ? 'coop' : 'pvp';
+    state.map = cleanMap(opts.map);
     if (kind==='join'){
       state.roomCode = cleanCode(opts.code) || makeCode();
       state.selfId = 'p2'; state.hostId = 'p1';
@@ -906,6 +1016,19 @@ var GameNet = (function(){
       state.mode = mode;
       var ai = aiPlayer(); if (ai) ai.name = aiName();
       state.status = '模式已切換為「'+(state.mode==='coop'?'合作打怪物':'雙人對打')+'」。';
+      emit(); return true;
+    },
+    setMap:function(map){
+      if (state.phase!=='lobby' || !isHost()) return false;
+      map = cleanMap(map);
+      if (map===state.map) return true;
+      if (isOnline()){
+        if (!socket || !socket.connected) return false;
+        socket.emit('setMap', { map:map });
+        return true;
+      }
+      state.map = map;
+      state.status = '地圖已切換為「'+mapName(state.map)+'」。';
       emit(); return true;
     },
     setReady:function(ready){
@@ -1025,13 +1148,17 @@ var GameNet = (function(){
     getInviteLink:function(){
       if (!state.roomCode) return '';
       return FORMAL_GAME_URL + '?openExternalBrowser=1&room=' +
-             encodeURIComponent(state.roomCode) + '&mode=' + encodeURIComponent(state.mode);
+             encodeURIComponent(state.roomCode) + '&mode=' + encodeURIComponent(state.mode) +
+             '&map=' + encodeURIComponent(state.map);
     },
     getInviteQuery:function(){
       if (!state.roomCode) return '';
-      return '?room='+encodeURIComponent(state.roomCode)+'&mode='+encodeURIComponent(state.mode);
+      return '?room='+encodeURIComponent(state.roomCode)+'&mode='+encodeURIComponent(state.mode)+'&map='+encodeURIComponent(state.map);
     },
-    cleanCode:cleanCode
+    cleanCode:cleanCode,
+    cleanMap:cleanMap,
+    mapName:mapName,
+    MAPS:MAPS
   };
 })();
 window.GameNet = GameNet;
@@ -2002,13 +2129,14 @@ function drawNameplate(plate, frac){
   g.fillRect(44,50,200*clamp(frac,0,1),11);
   plate.tex.needsUpdate=true;
 }
-function makeSoldier(rival){
+function makeSoldier(rival, scheme){
   var g=new THREE.Group();
+  var guest = scheme==='guest';
   var mats={
-    uniform:new THREE.MeshStandardMaterial({ color:rival?0x71352c:0x24566b, roughness:0.72, metalness:0.12 }),
-    vest:new THREE.MeshStandardMaterial({ color:rival?0x3c2a28:0x1e3542, roughness:0.62, metalness:0.25 }),
-    accent:new THREE.MeshStandardMaterial({ color:rival?0xff6a3d:0x35c8d8, roughness:0.45, metalness:0.3,
-      emissive:rival?0x5c1800:0x063d47, emissiveIntensity:0.7 }),
+    uniform:new THREE.MeshStandardMaterial({ color:guest?0x6e4a22:(rival?0x71352c:0x24566b), roughness:0.72, metalness:0.12 }),
+    vest:new THREE.MeshStandardMaterial({ color:guest?0x3a2e1e:(rival?0x3c2a28:0x1e3542), roughness:0.62, metalness:0.25 }),
+    accent:new THREE.MeshStandardMaterial({ color:guest?0xff9a3d:(rival?0xff6a3d:0x35c8d8), roughness:0.45, metalness:0.3,
+      emissive:guest?0x5c2e00:(rival?0x5c1800:0x063d47), emissiveIntensity:0.7 }),
     dark:new THREE.MeshStandardMaterial({ color:0x171d25, roughness:0.48, metalness:0.65 }),
     skin:new THREE.MeshStandardMaterial({ color:0xc99a76, roughness:0.8, metalness:0.02 })
   };
@@ -2100,6 +2228,197 @@ function spawnPartner(mode, name){
   updatePartnerHUD();
   return partner;
 }
+
+/* ================= 3D waiting lobby =================
+   A presentation stage inside the training ground: both players stand on
+   lit podiums under a 訓練場 sign while the lobby panel docks below.
+   The host stands left (cyan), player 2 right (orange); an empty slot
+   shows a pulsing ring and a 等待加入 label. Ready = gun raised, ring /
+   spotlight / nameplate turn green. Dragging the backdrop orbits the
+   camera; it also sways slowly on its own. */
+var lobbyStage = new THREE.Group();
+lobbyStage.visible = false;
+scene.add(lobbyStage);
+var LOBBY_CENTER = new THREE.Vector3(0, 1.15, 5.5);
+var lobbyDragYaw = 0, lobbyDragPitch = 0;
+var lobbySlots = [];
+(function buildLobbyStage(){
+  var deckMat = new THREE.MeshStandardMaterial({ color:0x232c3a, roughness:0.55, metalness:0.6 });
+  var deck = new THREE.Mesh(new THREE.BoxGeometry(8.4,0.18,3.8), deckMat);
+  deck.position.set(0,0.09,5.5); deck.receiveShadow=true; deck.castShadow=true; lobbyStage.add(deck);
+  var stripe = new THREE.Mesh(new THREE.BoxGeometry(8.4,0.05,0.12),
+    new THREE.MeshStandardMaterial({ color:0xff7a1a, emissive:0xcc5500, emissiveIntensity:0.9 }));
+  stripe.position.set(0,0.16,7.36); lobbyStage.add(stripe);
+  /* backdrop arch + sign */
+  var postMat = new THREE.MeshStandardMaterial({ color:0x2e3642, roughness:0.4, metalness:0.8 });
+  [-3.7,3.7].forEach(function(x){
+    var post = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,4.3,10), postMat);
+    post.position.set(x,2.15,3.1); post.castShadow=true; lobbyStage.add(post);
+  });
+  var beam = new THREE.Mesh(new THREE.BoxGeometry(7.9,0.16,0.16), postMat);
+  beam.position.set(0,4.32,3.1); lobbyStage.add(beam);
+  var signCanvas = document.createElement('canvas'); signCanvas.width=1024; signCanvas.height=176;
+  var sg = signCanvas.getContext('2d');
+  sg.fillStyle='rgba(9,13,21,0.92)'; sg.fillRect(0,0,1024,176);
+  sg.strokeStyle='#ff7a1a'; sg.lineWidth=6; sg.strokeRect(8,8,1008,160);
+  sg.textAlign='center'; sg.textBaseline='middle';
+  sg.fillStyle='#ffffff'; sg.font='700 84px "PingFang TC","Microsoft JhengHei",sans-serif';
+  sg.fillText('訓 練 場',512,72);
+  sg.fillStyle='#ffb066'; sg.font='700 34px "Arial Narrow",sans-serif';
+  sg.fillText('TRAINING GROUND · 等待大廳',512,138);
+  var signTex = new THREE.CanvasTexture(signCanvas);
+  if ('colorSpace' in signTex) signTex.colorSpace = THREE.SRGBColorSpace;
+  var sign = new THREE.Mesh(new THREE.PlaneGeometry(5.6,0.96),
+    new THREE.MeshBasicMaterial({ map:signTex, transparent:true }));
+  sign.position.set(0,3.72,3.14); lobbyStage.add(sign);
+  var signBack = new THREE.Mesh(new THREE.BoxGeometry(5.7,1.04,0.07), postMat);
+  signBack.position.set(0,3.72,3.08); lobbyStage.add(signBack);
+
+  [-1.65,1.65].forEach(function(x,i){
+    var slotColor = i===0 ? 0x35c8d8 : 0xff9a3d;
+    var podium = new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.14,0.2,36), deckMat);
+    podium.position.set(x,0.28,5.5); podium.castShadow=true; podium.receiveShadow=true; lobbyStage.add(podium);
+    var ringMat = new THREE.MeshStandardMaterial({ color:slotColor, emissive:slotColor, emissiveIntensity:0.85, roughness:0.4 });
+    var ringMesh = new THREE.Mesh(new THREE.TorusGeometry(1.04,0.035,10,48), ringMat);
+    ringMesh.rotation.x = Math.PI/2; ringMesh.position.set(x,0.39,5.5); lobbyStage.add(ringMesh);
+    /* spotlight cone from the arch beam */
+    var coneMat = new THREE.MeshBasicMaterial({ color:slotColor, transparent:true, opacity:0.07,
+      blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide });
+    var cone = new THREE.Mesh(new THREE.ConeGeometry(1.25,3.9,28,1,true), coneMat);
+    cone.position.set(x,2.32,4.55); cone.rotation.x = 0.24; lobbyStage.add(cone);
+    var lampMat = new THREE.MeshStandardMaterial({ color:0x222a36, emissive:slotColor, emissiveIntensity:1.8 });
+    var lamp = new THREE.Mesh(new THREE.BoxGeometry(0.34,0.18,0.3), lampMat);
+    lamp.position.set(x,4.24,3.28); lamp.rotation.x=0.5; lobbyStage.add(lamp);
+    var light = new THREE.PointLight(slotColor, 7, 8, 1.8);
+    light.position.set(x,3.1,6.1); lobbyStage.add(light);
+    /* nameplate sprite */
+    var c = document.createElement('canvas'); c.width=416; c.height=140;
+    var tex = new THREE.CanvasTexture(c);
+    if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+    var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthTest:false }));
+    spr.scale.set(2.5,0.84,1); spr.position.set(x,3.02,5.5); spr.renderOrder=19; lobbyStage.add(spr);
+    lobbySlots.push({
+      x:x, slotColor:new THREE.Color(slotColor), ringMat:ringMat, coneMat:coneMat,
+      lampMat:lampMat, light:light, labelCanvas:c, labelTex:tex, labelSprite:spr,
+      avatar:null, playerId:null, ready:false, readyT:0, labelKey:'', phase:i*2.1
+    });
+  });
+})();
+function drawLobbyLabel(slot, title, sub, ready, occupied){
+  var g = slot.labelCanvas.getContext('2d');
+  g.clearRect(0,0,416,140);
+  g.fillStyle='rgba(7,11,18,0.78)';
+  g.beginPath();
+  if (g.roundRect) g.roundRect(28,10,360,120,16); else g.rect(28,10,360,120);
+  g.fill();
+  g.strokeStyle = ready ? '#2ee66b' : (occupied ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.30)');
+  g.lineWidth=4; g.stroke();
+  g.textAlign='center'; g.textBaseline='middle';
+  g.fillStyle = occupied ? '#ffffff' : '#9fb0c8';
+  g.font='700 44px "PingFang TC","Microsoft JhengHei",sans-serif';
+  g.fillText(title,208,52,336);
+  g.fillStyle = ready ? '#5cf08a' : '#b9c9dd';
+  g.font='700 32px "PingFang TC","Microsoft JhengHei",sans-serif';
+  g.fillText(sub,208,102,336);
+  slot.labelTex.needsUpdate = true;
+}
+function lobbyActive(){
+  return game.mode==='menu' && !$('lobbyScreen').classList.contains('hidden');
+}
+function syncLobbyStage(state){
+  var active = lobbyActive();
+  lobbyStage.visible = active;
+  if (!active) return;
+  /* hide the menu showcase robots while the lobby stage is up */
+  enemies.forEach(function(e){ e.group.visible=false; });
+  pickups.forEach(function(pk){ pk.group.visible=false; });
+  state = state || GameNet.getState();
+  for (var i=0;i<2;i++){
+    var slot = lobbySlots[i];
+    var p = state.players[i] || null;
+    if (p && slot.playerId!==p.id){
+      if (slot.avatar) lobbyStage.remove(slot.avatar.group);
+      var built = makeSoldier(false, i===0 ? 'host' : 'guest');
+      built.group.position.set(slot.x,0.38,5.5);
+      built.group.rotation.y = i===0 ? 0.13 : -0.13;
+      lobbyStage.add(built.group);
+      slot.avatar = built; slot.playerId = p.id; slot.readyT = 0;
+    } else if (!p && slot.avatar){
+      lobbyStage.remove(slot.avatar.group);
+      slot.avatar = null; slot.playerId = null; slot.readyT = 0;
+    }
+    slot.ready = !!(p && p.ready);
+    var role = i===0 ? '房主' : '玩家 2';
+    var key = p ? (p.name+'|'+slot.ready+'|'+p.isAI+'|'+(p.id===state.selfId)) : 'empty';
+    if (key!==slot.labelKey){
+      slot.labelKey = key;
+      if (p){
+        drawLobbyLabel(slot, p.name+(p.id===state.selfId?'（你）':''),
+          role+(p.isAI?' · 電腦':'')+' · '+(slot.ready?'已準備 ✓':'未準備'), slot.ready, true);
+      } else {
+        drawLobbyLabel(slot, state.roomCode ? '等待朋友加入…' : role,
+          state.roomCode ? '把代碼或邀請連結傳給對方' : '建立或加入房間後站在這裡', false, false);
+      }
+    }
+  }
+}
+var lobbyGreen = new THREE.Color(0x2ee66b);
+var lobbyTmpColor = new THREE.Color();
+function updateLobbyStage(dt){
+  if (!lobbyStage.visible) return;
+  var t = game.time;
+  lobbySlots.forEach(function(slot){
+    var target = slot.ready ? 1 : 0;
+    slot.readyT += clamp(target-slot.readyT, -dt*2.6, dt*2.6);
+    var k = slot.readyT;
+    lobbyTmpColor.copy(slot.slotColor).lerp(lobbyGreen, k);
+    var pulse = slot.avatar ? 1 : (0.65+0.35*Math.sin(t*2.6+slot.phase));
+    slot.ringMat.color.copy(lobbyTmpColor);
+    slot.ringMat.emissive.copy(lobbyTmpColor);
+    slot.ringMat.emissiveIntensity = (0.7+1.5*k)*pulse;
+    slot.coneMat.color.copy(lobbyTmpColor);
+    slot.coneMat.opacity = (0.05+0.085*k)*pulse;
+    slot.lampMat.emissive.copy(lobbyTmpColor);
+    slot.light.color.copy(lobbyTmpColor);
+    slot.light.intensity = (5+10*k)*pulse;
+    slot.labelSprite.material.opacity = slot.avatar ? 1 : (0.75+0.25*Math.sin(t*2.6+slot.phase));
+    if (!slot.avatar) return;
+    var parts = slot.avatar.parts, grp = slot.avatar.group;
+    var breathe = reducedMotion ? 0 : Math.sin(t*1.9+slot.phase)*0.014;
+    grp.position.y = 0.38 + breathe + k*0.02;
+    grp.rotation.y = (slot.x<0?0.13:-0.13) + (reducedMotion?0:Math.sin(t*0.55+slot.phase)*0.045*(1-k*0.6));
+    /* not ready: rifle lowered; ready: raised to a ready carry */
+    parts.gun.rotation.x = 0.62 + (-0.68)*k;
+    parts.gun.position.y = 1.26 + 0.24*k + breathe*0.6;
+    parts.gun.position.z = 0.42 + 0.06*k;
+    parts.armL.rotation.x = 0.38*(1-k);
+    parts.armR.rotation.x = 0.38*(1-k);
+    parts.head.rotation.x = 0.13*(1-k) - 0.03*k;
+    parts.legL.rotation.x = 0.05*(1-k);
+    parts.legR.rotation.x = -0.05*(1-k);
+    parts.mats.accent.emissiveIntensity = 0.7 + 1.3*k;
+  });
+}
+/* drag the backdrop to orbit the lobby camera */
+(function(){
+  var el = $('lobbyScreen'), dragging=false, lastX=0, lastY=0;
+  el.addEventListener('pointerdown', function(e){
+    if (e.target!==el && e.target.id!=='lobbyDragHint') return;
+    dragging=true; lastX=e.clientX; lastY=e.clientY;
+    el.classList.add('dragging');
+    try { el.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  el.addEventListener('pointermove', function(e){
+    if (!dragging) return;
+    lobbyDragYaw = clamp(lobbyDragYaw + (e.clientX-lastX)*0.005, -0.9, 0.9);
+    lobbyDragPitch = clamp(lobbyDragPitch + (e.clientY-lastY)*0.003, -0.35, 0.5);
+    lastX=e.clientX; lastY=e.clientY;
+  });
+  function end(){ dragging=false; el.classList.remove('dragging'); }
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+})();
+
 function partnerSpawnPoint(){
   var points=[
     new THREE.Vector3(0,0,-18), new THREE.Vector3(-18,0,-12),
@@ -2672,7 +2991,7 @@ var game = {
   wave:0, score:0, kills:0, combo:0, comboT:0,
   spawnQueue:[], spawnT:0, betweenT:0, time:0, shake:0, spread:0, baseFov:72,
   partnerKills:0, timeLeft:180, targetScore:10, matchOver:false, lastTimerSecond:-1,
-  netOnline:false, netHost:false, menuOpen:false, peerGone:false
+  netOnline:false, netHost:false, menuOpen:false, peerGone:false, mapId:'training'
 };
 var player = {
   pos:new THREE.Vector3(0,0,16), velY:0, yaw:0, pitch:0,
@@ -3890,6 +4209,24 @@ function updateCamera(dt, move){
   var wantFov=game.baseFov-curCfg().adsZoom*player.adsT;
   if (Math.abs(camera.fov-wantFov)>0.01){ camera.fov=wantFov; camera.updateProjectionMatrix(); }
   var bobY=0,bobX=0;
+  if (game.mode==='menu' && lobbyActive()){
+    var lt=game.time;
+    var sway=reducedMotion?0:Math.sin(lt*0.14)*0.30;
+    var yawA=sway+lobbyDragYaw;
+    var portrait=window.innerWidth<window.innerHeight;
+    var radius=portrait?10.4:8.6;
+    var camY=2.9+lobbyDragPitch*3.2+(reducedMotion?0:Math.sin(lt*0.21)*0.12);
+    camera.position.set(
+      LOBBY_CENTER.x+Math.sin(yawA)*radius,
+      camY,
+      LOBBY_CENTER.z+Math.cos(yawA)*radius);
+    camera.rotation.order='YXZ';
+    /* aim low so the stage sits in the visible band above the panel */
+    camera.lookAt(LOBBY_CENTER.x, (portrait?-1.7:-0.95)-lobbyDragPitch*1.4, LOBBY_CENTER.z);
+    gun.visible=false;
+    return;
+  }
+  gun.visible=true;
   if (game.mode==='menu'||game.mode==='over'){
     var t=game.time;
     camera.position.set(Math.sin(t*0.11)*2.4,2.05+Math.sin(t*0.23)*0.14,16.5);
@@ -4000,6 +4337,7 @@ function enterPlayUI(){
 }
 function startSingleGame(){
   initAudio();
+  lobbyStage.visible=false;
   GameNet.disconnect();
   game.netOnline=false; game.netHost=false; game.menuOpen=false; game.peerGone=false;
   game.playMode='single';
@@ -4012,6 +4350,8 @@ function startDuoMatch(mode, netState){
   initAudio();
   mode=mode==='coop'?'coop':'pvp';
   game.playMode=mode;
+  game.mapId=GameNet.cleanMap(netState && netState.map);
+  lobbyStage.visible=false;
   clearField(); resetPlayer();
   netSendT=0; netSnapT=0;
   var online = !!(netState && netState.transport==='online');
@@ -4048,13 +4388,13 @@ function startDuoMatch(mode, netState){
   if (mode==='coop'){
     if (online && !game.netHost){
       game.wave=0;
-      showBanner('合作打怪物','與'+partner.name+'一起守住陣地',2.4);
+      showBanner('合作模式',GameNet.mapName(game.mapId)+' · 與'+partner.name+'一起守住陣地',2.4);
     } else {
       startWave(1);
-      showBanner('合作打怪物','與'+partner.name+'一起守住陣地',2.4);
+      showBanner('合作模式',GameNet.mapName(game.mapId)+' · 與'+partner.name+'一起守住陣地',2.4);
     }
   } else {
-    showBanner('雙人對打','先取得 '+game.targetScore+' 次擊殺 · 比賽時間 3:00',2.6);
+    showBanner('對打模式',GameNet.mapName(game.mapId)+' · 先取得 '+game.targetScore+' 次擊殺 · 比賽時間 3:00',2.6);
     sfx.wave();
   }
   updateHUD();
@@ -4113,8 +4453,7 @@ function pauseGame(){
   if (game.mode!=='playing')return;
   clearInputs(); keys={};
   if (document.exitPointerLock)document.exitPointerLock();
-  var hasRoom=!!GameNet.getState().roomCode;
-  $('pauseLobbyBtn').classList.toggle('hiddenPanel',!hasRoom);
+  $('pauseLobbyBtn').classList.remove('hiddenPanel');
   $('resumeBtn').classList.remove('hiddenPanel');
   $('restartBtn1').classList.remove('hiddenPanel');
   var modeText=game.playMode==='pvp'?'雙人對打':(game.playMode==='coop'?'合作打怪物':'單人模式');
@@ -4168,7 +4507,7 @@ function gameOver(){
     kicker:'MISSION OVER', title:'陣地失守',
     summary:'單人波次防衛結束。',
     stats:[[Math.max(1,game.wave),'撐到波次'],[game.kills,'擊殺'],[game.score,'分數']],
-    primaryText:'再戰一場', showLobby:false
+    primaryText:'再戰一場', showLobby:true
   });
 }
 function finishDuoMatch(){
@@ -4207,6 +4546,7 @@ function spawnShowcase(){
   });
 }
 function cleanupToMenu(){
+  lobbyStage.visible=false;
   clearInputs();
   if (document.exitPointerLock)document.exitPointerLock();
   game.mode='menu';
@@ -4234,6 +4574,17 @@ function returnToLobby(){
   if (hadRoom) GameNet.returnToLobby();
   else renderLobby(GameNet.getState());
 }
+function setHubChoice(which){
+  var single = which==='single';
+  $('hubSingleBtn').classList.toggle('selected',single);
+  $('hubDuoBtn').classList.toggle('selected',!single);
+  $('singlePanel').classList.toggle('hiddenPanel',!single);
+  $('duoEntryPanel').classList.toggle('hiddenPanel',single);
+  $('connNotice').style.display = single ? 'none' : '';
+  $('lobbyStatus').textContent = single
+    ? '單人模式：選好地圖後按下「開始單人遊戲」。'
+    : '多人模式：建立房間，或輸入代碼加入朋友的房間。';
+}
 function openLobby(){
   initAudio();
   if (game.mode==='playing' || game.mode==='paused' || game.mode==='dying'){
@@ -4259,6 +4610,7 @@ function restartCurrent(){
 
 /* ================= Lobby UI ================= */
 var selectedDuoMode='pvp';
+var selectedMap='training';
 var handledStartToken=0;
 function setSelectedDuoMode(mode){
   selectedDuoMode=mode==='coop'?'coop':'pvp';
@@ -4266,13 +4618,21 @@ function setSelectedDuoMode(mode){
     btn.classList.toggle('selected',btn.getAttribute('data-duo-mode')===selectedDuoMode);
   });
 }
+function setSelectedMap(map){
+  selectedMap=GameNet.cleanMap(map);
+  document.querySelectorAll('[data-map]').forEach(function(btn){
+    btn.classList.toggle('selected',btn.getAttribute('data-map')===selectedMap);
+  });
+}
 function renderLobby(state){
   state=state||GameNet.getState();
+  syncLobbyStage(state);
   var inRoom=!!state.roomCode;
   $('lobbyEntry').classList.toggle('hiddenPanel',inRoom);
   $('roomPanel').classList.toggle('hiddenPanel',!inRoom);
   $('lobbyStatus').textContent=state.status||'';
   var notice=$('connNotice');
+  if (inRoom) notice.style.display='';
   if (state.transport==='local-ai'){
     notice.className='lobbyNotice';
     notice.innerHTML='<strong>電腦陪玩模式：</strong>目前第二位玩家是電腦，不是真人連線。想和真人玩，請離開房間後重新建立／加入房間。';
@@ -4285,7 +4645,7 @@ function renderLobby(state){
     notice.appendChild(document.createTextNode(state.error+'可以再試一次，或改用電腦陪玩。'));
   } else if (inRoom){
     notice.className='lobbyNotice online';
-    notice.innerHTML='<strong>真人連線房間：</strong>把房間代碼或邀請連結傳給朋友，對方加入後雙方準備，房主即可開始。';
+    notice.innerHTML='<strong>真人連線房間：</strong>把房間代碼或邀請連結傳給朋友；房主選的模式與地圖會即時同步，雙方準備後房主即可開始。';
   } else {
     notice.className='lobbyNotice online';
     notice.innerHTML='<strong>真人連線：</strong>建立房間後把代碼或邀請連結傳給朋友，對方在另一台裝置加入即可對打或合作。首次連線伺服器可能需要約一分鐘喚醒，請稍等。';
@@ -4295,11 +4655,16 @@ function renderLobby(state){
   $('createRoomBtn').textContent=state.connecting?'連線中…':'建立房間';
   $('joinRoomBtn').disabled=!!state.connecting;
   $('joinRoomBtn').textContent=state.connecting?'連線中…':'加入';
+  document.querySelectorAll('#entryMapChoices [data-map="training"]').forEach(function(btn){
+    btn.disabled=!!state.connecting;
+  });
   if (!inRoom){
     setSelectedDuoMode(selectedDuoMode);
+    setSelectedMap(selectedMap);
     return;
   }
   setSelectedDuoMode(state.mode);
+  setSelectedMap(state.map);
   $('roomCodeText').textContent=state.roomCode;
   $('inviteQueryInput').value=GameNet.getInviteLink();
   var slots=$('playerSlots');
@@ -4335,6 +4700,9 @@ function renderLobby(state){
   document.querySelectorAll('#roomModeChoices [data-duo-mode]').forEach(function(btn){
     btn.disabled=!isHost || state.phase!=='lobby';
   });
+  document.querySelectorAll('#roomMapChoices [data-map="training"]').forEach(function(btn){
+    btn.disabled=!isHost || state.phase!=='lobby';
+  });
 }
 GameNet.onStateChange(function(state){
   renderLobby(state);
@@ -4367,9 +4735,19 @@ document.querySelectorAll('#roomModeChoices [data-duo-mode]').forEach(function(b
     }
   });
 });
+document.querySelectorAll('#entryMapChoices [data-map="training"]').forEach(function(btn){
+  btn.addEventListener('click',function(){ setSelectedMap(btn.getAttribute('data-map')); });
+});
+document.querySelectorAll('#roomMapChoices [data-map="training"]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    if (!GameNet.setMap(btn.getAttribute('data-map'))){
+      $('lobbyStatus').textContent='只有房主可以更改地圖。';
+    }
+  });
+});
 $('createRoomBtn').addEventListener('click',function(){
   initAudio();
-  GameNet.createRoom({ name:$('playerNameInput').value, mode:selectedDuoMode });
+  GameNet.createRoom({ name:$('playerNameInput').value, mode:selectedDuoMode, map:selectedMap });
 });
 $('joinRoomBtn').addEventListener('click',function(){
   initAudio();
@@ -4384,7 +4762,7 @@ $('joinRoomBtn').addEventListener('click',function(){
   if (!name || name==='玩家 1'){
     name='玩家 2'; $('playerNameInput').value=name;
   }
-  GameNet.joinRoom({ name:name, code:code, mode:selectedDuoMode });
+  GameNet.joinRoom({ name:name, code:code, mode:selectedDuoMode, map:selectedMap });
 });
 $('joinCodeInput').addEventListener('input',function(){
   this.value=GameNet.cleanCode(this.value);
@@ -4436,8 +4814,13 @@ $('copyInviteBtn').addEventListener('click',function(){
   }
 });
 
-$('startBtn').addEventListener('click',startSingleGame);
-$('duoBtn').addEventListener('click',openLobby);
+$('startBtn').addEventListener('click',openLobby);
+$('hubSingleBtn').addEventListener('click',function(){ setHubChoice('single'); });
+$('hubDuoBtn').addEventListener('click',function(){ setHubChoice('duo'); });
+$('singleStartBtn').addEventListener('click',startSingleGame);
+document.querySelectorAll('#singleMapChoices [data-map="training"]').forEach(function(btn){
+  btn.addEventListener('click',function(){ setSelectedMap(btn.getAttribute('data-map')); });
+});
 $('resumeBtn').addEventListener('click',resumeGame);
 $('restartBtn1').addEventListener('click',restartCurrent);
 $('restartBtn2').addEventListener('click',restartCurrent);
@@ -4450,14 +4833,17 @@ $('pauseBtn').addEventListener('click',function(e){ e.stopPropagation(); pauseGa
 /* showcase robots for the menu backdrop */
 spawnShowcase();
 
-/* Invite links: ?room=ABC123&mode=pvp|coop opens the lobby prefilled. */
+/* Invite links: ?room=ABC123&mode=pvp|coop&map=training opens the lobby prefilled. */
 try {
   var inviteParams=new URLSearchParams(window.location.search);
   var inviteMode=inviteParams.get('mode');
   if (inviteMode==='pvp' || inviteMode==='coop') setSelectedDuoMode(inviteMode);
+  var inviteMap=inviteParams.get('map');
+  if (inviteMap) setSelectedMap(inviteMap);
   var inviteRoom=GameNet.cleanCode(inviteParams.get('room')||'');
   if (inviteRoom){
     $('joinCodeInput').value=inviteRoom;
+    setHubChoice('duo');
     openLobby();
     $('lobbyStatus').textContent='已帶入邀請房間代碼 '+inviteRoom+'，請確認名稱後按「加入」，就能和朋友真人連線。';
   }
@@ -4494,6 +4880,7 @@ function frame(nowMs){
         var move=null;
         if (game.mode==='playing')move=updatePlayer(STEP);
         updatePartner(STEP);
+        updateLobbyStage(STEP);
         updateNetSync(STEP);
         updateDuo(STEP);
         updateEnemies(STEP);
@@ -4538,7 +4925,6 @@ engineScript.onload = function(){
     return;
   }
   document.getElementById('startBtn').disabled = false;
-  document.getElementById('duoBtn').disabled = false;
 };
 engineScript.onerror = function(){
   errBox.style.display='block'; errBox.textContent='3D 引擎載入失敗，請檢查網路後重新整理。';

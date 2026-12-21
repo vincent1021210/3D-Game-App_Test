@@ -60,6 +60,18 @@
     font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center;
   }
   #topRight { display:flex; align-items:flex-start; }
+  #partnerHud { position:absolute; top:calc(82px + env(safe-area-inset-top,0px)); left:16px;
+    width:min(270px,62vw); display:none; background:rgba(10,14,22,.58);
+    border:1px solid rgba(255,255,255,.16); border-left:4px solid #35c8d8; padding:8px 11px 9px;
+    backdrop-filter:blur(4px); }
+  #partnerHud.on { display:block; }
+  #partnerHud.rival { border-left-color:#ff4b33; }
+  #partnerHud .partnerTop { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+  #partnerName { font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #partnerStatus { color:#b9c9dd; font-size:12px; white-space:nowrap; }
+  #partnerHpWrap { height:8px; margin-top:6px; background:rgba(255,255,255,.14); overflow:hidden; }
+  #partnerHpBar { height:100%; width:100%; background:#35c8d8; transition:width .18s; }
+  #partnerHud.rival #partnerHpBar { background:#ff6a4d; }
 
   #crosshair { position:absolute; left:50%; top:50%; width:0; height:0; }
   #crosshair .c { position:absolute; background:#fff; box-shadow:0 0 3px rgba(0,0,0,.9); }
@@ -141,9 +153,12 @@
 
   /* ---------- Overlays ---------- */
   .overlay { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center;
-    padding:16px; background:linear-gradient(180deg, rgba(8,11,18,.18), rgba(8,11,18,.55)); }
+    padding:16px 16px calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:linear-gradient(180deg, rgba(8,11,18,.18), rgba(8,11,18,.55)); }
   .overlay.hidden { display:none; }
-  .card { width:min(520px,94vw); max-height:92dvh; overflow:auto; text-align:center;
+  .card { width:min(520px,94vw);
+    max-height:calc(100dvh - 32px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    overflow:auto; text-align:center;
     background:rgba(11,16,26,.82); border:1px solid rgba(255,255,255,.16); border-top:4px solid #ff7a1a;
     padding:26px 28px 24px; backdrop-filter:blur(8px); }
   .card .kicker { font-size:12px; letter-spacing:.42em; color:#ffb066; font-weight:700; }
@@ -163,6 +178,64 @@
   .stats { display:flex; justify-content:center; gap:34px; margin:12px 0 20px; }
   .stats .s .v { font-size:40px; font-weight:700; line-height:1; }
   .stats .s .l { font-size:11px; letter-spacing:.24em; color:#9fb0c8; font-weight:600; margin-top:3px; }
+  .modeChoices { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:520px; margin:4px auto 14px; }
+  .modeBtn { min-height:86px; cursor:pointer; text-align:left; color:#fff; padding:14px 16px;
+    background:rgba(255,122,26,.92); border:1px solid rgba(255,190,130,.75); font-family:inherit; }
+  .modeBtn.duo { background:rgba(18,74,92,.94); border-color:rgba(93,211,232,.75); }
+  .modeBtn strong { display:block; font-size:23px; letter-spacing:.12em; margin-bottom:4px; }
+  .modeBtn span { display:block; color:rgba(255,255,255,.86); font-size:13px; line-height:1.45; }
+  .modeBtn:disabled { opacity:.55; cursor:wait; }
+  .modeBtn:not(:disabled):hover, .modeBtn:not(:disabled):active { filter:brightness(1.14); }
+  .secondaryBtn { pointer-events:auto; cursor:pointer; width:100%; max-width:340px; min-height:52px;
+    background:#2b3a52; color:#fff; border:1px solid rgba(255,255,255,.22);
+    font-size:17px; font-weight:700; letter-spacing:.14em; font-family:inherit; padding:11px 10px; }
+  .secondaryBtn:hover, .secondaryBtn:active { background:#364863; }
+  .secondaryBtn:disabled, .bigBtn:disabled { opacity:.48; cursor:not-allowed; }
+  .buttonStack { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .lobbyCard { width:min(780px,96vw); text-align:left; }
+  .lobbyCard h2, .lobbyCard .kicker { text-align:center; }
+  .lobbyNotice { border:1px solid rgba(255,190,80,.55); background:rgba(92,58,8,.38);
+    color:#ffe0a6; padding:10px 13px; line-height:1.55; font-size:14px; margin:12px 0 16px; }
+  .lobbyGrid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .lobbyPanel { background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.13); padding:16px; }
+  .lobbyPanel h3 { margin:0 0 12px; font-size:18px; letter-spacing:.08em; }
+  .fieldLabel { display:block; color:#b9c9dd; font-size:13px; font-weight:700; letter-spacing:.08em; margin:0 0 6px; }
+  .textInput { width:100%; min-height:48px; border:1px solid rgba(255,255,255,.28);
+    background:rgba(4,8,14,.72); color:#fff; padding:10px 12px; font:inherit; font-size:16px; border-radius:0; }
+  .textInput:focus { outline:2px solid #35c8d8; outline-offset:1px; }
+  .codeInput { text-transform:uppercase; letter-spacing:.28em; font-weight:700; text-align:center; }
+  .duoModeChoices { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0 14px; }
+  .duoModeBtn { min-height:72px; cursor:pointer; text-align:left; padding:11px 12px; color:#dbe7f5;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.2); font-family:inherit; }
+  .duoModeBtn strong { display:block; font-size:17px; margin-bottom:3px; }
+  .duoModeBtn span { display:block; font-size:12.5px; line-height:1.4; color:#aebfd4; }
+  .duoModeBtn.selected { background:rgba(255,122,26,.24); border-color:#ff9a45; color:#fff; }
+  .duoModeBtn.selected span { color:#ffd9ba; }
+  .duoModeBtn:disabled { opacity:.62; cursor:not-allowed; }
+  .lobbyAction { width:100%; max-width:none; }
+  .joinRow, .inviteRow { display:grid; grid-template-columns:1fr auto; gap:9px; align-items:stretch; }
+  .compactBtn { min-height:48px; cursor:pointer; border:1px solid rgba(255,255,255,.25);
+    background:#2b3a52; color:#fff; padding:0 16px; font:inherit; font-weight:700; letter-spacing:.06em; }
+  .compactBtn:hover, .compactBtn:active { background:#364863; }
+  .roomHead { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+  .roomCode { font-size:34px; font-weight:800; letter-spacing:.22em; color:#ffb066; line-height:1; }
+  .roomCodeLab { color:#9fb0c8; font-size:12px; letter-spacing:.2em; font-weight:700; margin-bottom:5px; }
+  .playerSlots { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
+  .playerSlot { min-height:104px; padding:14px; background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.14); }
+  .playerSlot.empty { border-style:dashed; color:#8a97ab; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .playerSlot .role { color:#9fb0c8; font-size:12px; letter-spacing:.16em; font-weight:700; }
+  .playerSlot .pname { font-size:21px; font-weight:800; margin:5px 0 8px; overflow-wrap:anywhere; }
+  .readyBadge { display:inline-block; padding:3px 9px; font-size:12px; font-weight:800; letter-spacing:.08em;
+    background:rgba(255,255,255,.1); color:#b9c9dd; border:1px solid rgba(255,255,255,.18); }
+  .readyBadge.ready { background:rgba(46,204,94,.2); color:#8ff0ae; border-color:rgba(46,204,94,.55); }
+  .lobbyStatus { min-height:24px; color:#cfe0f4; line-height:1.5; margin:12px 0; text-align:center; }
+  .lobbyButtons { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .lobbyButtons .bigBtn, .lobbyButtons .secondaryBtn { max-width:none; width:100%; }
+  .lobbyFooter { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .textBtn { min-height:44px; cursor:pointer; background:transparent; border:0; color:#b9c9dd;
+    font:inherit; font-weight:700; padding:8px 12px; text-decoration:underline; text-underline-offset:4px; }
+  .hiddenPanel { display:none !important; }
   #errBox { position:fixed; left:12px; right:12px; top:12px; z-index:50; display:none;
     background:#5c1408; color:#ffe2d9; border:1px solid #ff7a5c; padding:12px 14px; font-size:14px; }
   @media (max-width:560px){
@@ -170,8 +243,30 @@
     #topbar{padding-left:10px;padding-right:10px;}
     .soundToggle{padding:0 8px;font-size:12px;white-space:nowrap;margin-left:6px;}
     #pauseBtn{width:40px;margin-left:6px;}
-    .controls { grid-template-columns:1fr 1fr; gap:6px 10px; font-size:12.5px; } .card p{font-size:14px;}
-    .card { padding:20px 18px 18px; }
+    .overlay { padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    .controls { grid-template-columns:1fr 1fr; gap:5px 9px; font-size:11.5px; margin-bottom:12px; }
+    .card p{font-size:13.5px;margin:4px 0 10px;}
+    .card { padding:16px 16px 15px;
+      max-height:calc(100dvh - 20px - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    .card h1 { font-size:42px; }
+    .gunNote { font-size:12px; margin:-2px 0 8px; }
+    .modeChoices { grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+    .modeBtn { min-height:78px; padding:11px 12px; }
+    .modeBtn strong { font-size:19px; }
+    .modeBtn span { font-size:11.5px; }
+    .lobbyGrid { grid-template-columns:1fr; }
+    .playerSlots { grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
+    .playerSlot { min-height:92px; padding:11px; }
+    .playerSlot .pname { font-size:18px; }
+    .lobbyCard h2 { font-size:36px; }
+    .lobbyNotice { font-size:13px; padding:9px 11px; margin:10px 0 12px; }
+    .lobbyPanel { padding:13px; }
+    .duoModeBtn { min-height:64px; padding:9px 10px; }
+    .lobbyButtons { grid-template-columns:1fr 1fr; gap:8px; }
+    .lobbyButtons .bigBtn, .lobbyButtons .secondaryBtn { font-size:16px; letter-spacing:.08em; }
+    .roomCode { font-size:29px; }
+    #partnerHud { top:calc(86px + env(safe-area-inset-top,0px)); left:10px; }
+    .stats { gap:20px; } .stats .s .v { font-size:34px; }
   }
 </style>
 </head>
@@ -180,13 +275,17 @@
 
 <div id="hud">
   <div id="topbar">
-    <div class="plate"><div class="lab">擊殺 KILLS</div><div class="val num" id="killVal">0</div></div>
-    <div class="plate" id="wavePlate"><div class="lab">波次 WAVE</div><div class="val num" id="waveVal">1</div></div>
+    <div class="plate"><div class="lab" id="killLab">擊殺 KILLS</div><div class="val num" id="killVal">0</div></div>
+    <div class="plate" id="wavePlate"><div class="lab" id="waveLab">波次 WAVE</div><div class="val num" id="waveVal">1</div></div>
     <div id="topRight">
-      <div class="plate" id="scorePlate"><div class="lab">分數 SCORE</div><div class="val num" id="scoreVal">0</div><div id="combo"></div></div>
+      <div class="plate" id="scorePlate"><div class="lab" id="scoreLab">分數 SCORE</div><div class="val num" id="scoreVal">0</div><div id="combo"></div></div>
       <button id="soundBtnHud" class="soundToggle" aria-label="音效開關">音效開</button>
       <button id="pauseBtn" aria-label="暫停">❚❚</button>
     </div>
+  </div>
+  <div id="partnerHud" aria-live="polite">
+    <div class="partnerTop"><span id="partnerName">電腦隊友</span><span id="partnerStatus">存活</span></div>
+    <div id="partnerHpWrap"><div id="partnerHpBar"></div></div>
   </div>
   <div id="crosshair"><div class="c dot"></div></div>
   <div id="hitmark"><span></span><span></span><span></span><span></span></div>
@@ -220,7 +319,7 @@
   <div class="card">
     <div class="kicker">STEEL FRONTLINE</div>
     <h1>鋼鐵前線</h1>
-    <p>機械軍團一波波攻進競技場。守住陣地、善用掩體，爆頭有雙倍傷害；撿拾掉落的醫療包與火力強化道具活下去——你能撐到第幾波？</p>
+    <p>選擇單人守住機械軍團的波次攻勢，或進入雙人大廳，和第二位玩家進行對打或合作打怪物。</p>
     <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍</div>
     <div class="gunNote">後座力會抬高視角，停火後慢慢回正；下壓滑鼠／拖曳可主動壓槍</div>
     <div class="controls" id="ctrlDesktop">
@@ -236,9 +335,89 @@
       <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換 AK-47／M4A1／Glock 19</div>
       <div><b>跳躍</b>閃避攻擊</div><div><b>右上 ❚❚</b>暫停</div>
     </div>
-    <button class="bigBtn" id="startBtn" disabled>載入中…</button>
-    <div style="height:10px"></div>
+    <div class="modeChoices" aria-label="選擇遊戲模式">
+      <button type="button" class="modeBtn" id="startBtn" disabled>
+        <strong>單人模式</strong><span>立即開始波次防衛，玩法與原本相同</span>
+      </button>
+      <button type="button" class="modeBtn duo" id="duoBtn" disabled>
+        <strong>雙人模式</strong><span>先進入遊戲大廳，選擇對打或合作打怪物</span>
+      </button>
+    </div>
     <button id="soundBtnMenu" class="soundToggle menuSound" aria-label="音效開關">音效：開</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="lobbyScreen">
+  <div class="card lobbyCard">
+    <div class="kicker">TWO PLAYER LOBBY</div>
+    <h2>遊戲大廳</h2>
+    <div class="lobbyNotice"><strong>連線功能準備中：</strong>資料庫與即時連線尚未接上，目前第二位玩家由電腦隊友／對手陪玩，不會連到真人。房間代碼與邀請參數已先保留，之後可接上正式連線。</div>
+
+    <div id="lobbyEntry">
+      <div class="lobbyGrid">
+        <section class="lobbyPanel" aria-labelledby="createRoomTitle">
+          <h3 id="createRoomTitle">建立房間</h3>
+          <label class="fieldLabel" for="playerNameInput">你的玩家名稱</label>
+          <input class="textInput" id="playerNameInput" maxlength="12" autocomplete="nickname" value="玩家 1" />
+          <div style="height:14px"></div>
+          <span class="fieldLabel">雙人模式</span>
+          <div class="duoModeChoices" id="entryModeChoices">
+            <button type="button" class="duoModeBtn selected" data-duo-mode="pvp"><strong>雙人對打</strong><span>先取得 10 次擊殺，或在 3 分鐘內領先</span></button>
+            <button type="button" class="duoModeBtn" data-duo-mode="coop"><strong>合作打怪物</strong><span>兩人一起迎戰更密集的怪物波次</span></button>
+          </div>
+          <button type="button" class="bigBtn lobbyAction" id="createRoomBtn">建立房間</button>
+        </section>
+
+        <section class="lobbyPanel" aria-labelledby="joinRoomTitle">
+          <h3 id="joinRoomTitle">加入房間</h3>
+          <label class="fieldLabel" for="joinCodeInput">輸入 6 碼房間代碼</label>
+          <div class="joinRow">
+            <input class="textInput codeInput" id="joinCodeInput" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" />
+            <button type="button" class="compactBtn" id="joinRoomBtn">加入</button>
+          </div>
+          <p style="text-align:left;margin:14px 0 0">開啟帶有 <b>?room=代碼&amp;mode=pvp</b> 或 <b>mode=coop</b> 的邀請連結時，會自動進入大廳並帶入房間代碼與模式。</p>
+          <p style="text-align:left;margin:10px 0 0">目前加入的是本機模擬房間，電腦房主會在你準備後開始遊戲。</p>
+        </section>
+      </div>
+    </div>
+
+    <div id="roomPanel" class="hiddenPanel">
+      <div class="roomHead">
+        <div>
+          <div class="roomCodeLab">房間代碼</div>
+          <div class="roomCode num" id="roomCodeText">------</div>
+        </div>
+        <div style="flex:1;min-width:min(320px,100%)">
+          <label class="fieldLabel" for="inviteQueryInput">邀請連結參數（接在遊戲網址後）</label>
+          <div class="inviteRow">
+            <input class="textInput" id="inviteQueryInput" readonly value="" />
+            <button type="button" class="compactBtn" id="copyInviteBtn">複製</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="playerSlots" id="playerSlots" aria-live="polite"></div>
+
+      <span class="fieldLabel">選擇模式（房主可更改）</span>
+      <div class="duoModeChoices" id="roomModeChoices">
+        <button type="button" class="duoModeBtn selected" data-duo-mode="pvp"><strong>雙人對打</strong><span>競技場單挑，先到 10 分獲勝</span></button>
+        <button type="button" class="duoModeBtn" data-duo-mode="coop"><strong>合作打怪物</strong><span>互相掩護，倒下後可等待復活</span></button>
+      </div>
+
+      <div class="lobbyButtons">
+        <button type="button" class="secondaryBtn" id="readyBtn">我準備好了</button>
+        <button type="button" class="bigBtn" id="startDuoBtn" disabled>開始遊戲</button>
+      </div>
+      <div class="lobbyFooter">
+        <button type="button" class="textBtn" id="leaveRoomBtn">離開房間</button>
+      </div>
+    </div>
+
+    <div class="lobbyStatus" id="lobbyStatus" aria-live="polite">建立房間，或輸入代碼加入房間。</div>
+    <div class="lobbyFooter">
+      <button type="button" class="textBtn" id="lobbyBackBtn">返回主選單</button>
+      <button id="soundBtnLobby" class="soundToggle menuSound" aria-label="音效開關">音效：開</button>
+    </div>
   </div>
 </div>
 
@@ -256,24 +435,31 @@
       <div><b>開火</b>步槍連發／手槍連點</div><div><b>瞄準</b>切換瞄準</div>
       <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換 AK-47／M4A1／Glock 19</div>
     </div>
-    <button class="bigBtn" id="resumeBtn">繼續戰鬥</button>
-    <div style="height:10px"></div>
-    <button class="bigBtn" id="restartBtn1" style="background:#2b3a52">重新開始</button>
-    <div style="height:10px"></div>
-    <button id="soundBtnPause" class="soundToggle menuSound" aria-label="音效開關">音效：開</button>
+    <div class="buttonStack">
+      <button class="bigBtn" id="resumeBtn">繼續戰鬥</button>
+      <button class="secondaryBtn" id="restartBtn1">重新開始</button>
+      <button class="secondaryBtn hiddenPanel" id="pauseLobbyBtn">回遊戲大廳</button>
+      <button class="secondaryBtn" id="pauseMenuBtn">回主選單</button>
+      <button id="soundBtnPause" class="soundToggle menuSound" aria-label="音效開關">音效：開</button>
+    </div>
   </div>
 </div>
 
 <div class="overlay hidden" id="endScreen">
   <div class="card">
-    <div class="kicker">MISSION OVER</div>
-    <h2>陣地失守</h2>
+    <div class="kicker" id="endKicker">MISSION OVER</div>
+    <h2 id="endTitle">陣地失守</h2>
+    <p id="endSummary"></p>
     <div class="stats">
-      <div class="s"><div class="v num" id="endWave">1</div><div class="l">撐到波次</div></div>
-      <div class="s"><div class="v num" id="endKills">0</div><div class="l">擊殺</div></div>
-      <div class="s"><div class="v num" id="endScore">0</div><div class="l">分數</div></div>
+      <div class="s"><div class="v num" id="endWave">1</div><div class="l" id="endWaveLab">撐到波次</div></div>
+      <div class="s"><div class="v num" id="endKills">0</div><div class="l" id="endKillsLab">擊殺</div></div>
+      <div class="s"><div class="v num" id="endScore">0</div><div class="l" id="endScoreLab">分數</div></div>
     </div>
-    <button class="bigBtn" id="restartBtn2">再戰一場</button>
+    <div class="buttonStack">
+      <button class="bigBtn" id="restartBtn2">再戰一場</button>
+      <button class="secondaryBtn hiddenPanel" id="endLobbyBtn">回遊戲大廳</button>
+      <button class="secondaryBtn" id="endMenuBtn">回主選單</button>
+    </div>
   </div>
 </div>
 
@@ -304,6 +490,8 @@ document.querySelectorAll('.soundToggle').forEach(function(b){
   });
 });
 window.addEventListener('keydown', function(e){
+  var tag = e.target && e.target.tagName;
+  if (tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT') return;
   if (e.code==='KeyM'){
     window.__soundOn = !window.__soundOn;
     refreshSoundLabels();
@@ -311,6 +499,227 @@ window.addEventListener('keydown', function(e){
   }
 });
 refreshSoundLabels();
+
+/* ================= GameNet / Lobby abstraction =================
+   TODO(連線): 資料庫與即時同步準備好後，只替換這一層的 transport：
+   createRoom/joinRoom 可改呼叫後端 API，setReady/setMode/startGame
+   可改送 WebSocket/WebRTC 訊息，onStateChange 接收房間狀態推播。
+   目前 transport='local-ai'：不連線、不假裝真人，第二位玩家由
+   本機 AI 加入並準備，讓大廳與兩種雙人玩法先完整可玩。 */
+var GameNet = (function(){
+  var listeners = [];
+  var timers = [];
+  var state = freshState();
+
+  function freshState(){
+    return {
+      transport:'local-ai', connected:false, phase:'idle',
+      roomCode:null, mode:'pvp', selfId:null, hostId:null,
+      players:[], startToken:0, status:'建立房間，或輸入代碼加入房間。'
+    };
+  }
+  function cloneState(){
+    return {
+      transport:state.transport, connected:state.connected, phase:state.phase,
+      roomCode:state.roomCode, mode:state.mode, selfId:state.selfId, hostId:state.hostId,
+      players:state.players.map(function(p){
+        return { id:p.id, name:p.name, role:p.role, ready:!!p.ready,
+                 connected:!!p.connected, isAI:!!p.isAI };
+      }),
+      startToken:state.startToken, status:state.status
+    };
+  }
+  function emit(){
+    var snapshot = cloneState();
+    listeners.slice().forEach(function(cb){ cb(snapshot); });
+    return snapshot;
+  }
+  function later(ms, fn){
+    var id = setTimeout(function(){
+      timers = timers.filter(function(t){ return t!==id; });
+      fn();
+    }, ms);
+    timers.push(id);
+    return id;
+  }
+  function clearTimers(){
+    timers.forEach(function(id){ clearTimeout(id); });
+    timers = [];
+  }
+  function cleanName(name, fallback){
+    var n = String(name || '').trim().replace(/\s+/g,' ').slice(0,12);
+    return n || fallback;
+  }
+  function cleanCode(code){
+    return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  }
+  function makeCode(){
+    var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out='';
+    for (var i=0;i<6;i++) out += chars[Math.floor(Math.random()*chars.length)];
+    return out;
+  }
+  function aiName(){ return state.mode==='coop' ? '電腦隊友' : '電腦對手'; }
+  function selfPlayer(){
+    return state.players.filter(function(p){ return p.id===state.selfId; })[0] || null;
+  }
+  function aiPlayer(){
+    return state.players.filter(function(p){ return p.isAI; })[0] || null;
+  }
+  function bothReady(){
+    return state.players.length===2 && state.players.every(function(p){ return p.ready; });
+  }
+  function beginStart(status){
+    if (!state.roomCode || !bothReady()) return false;
+    state.phase='starting';
+    state.startToken++;
+    state.status=status || '雙方已準備，開始遊戲！';
+    emit();
+    return true;
+  }
+  function scheduleAiReady(delay){
+    later(delay || 1100, function(){
+      var ai=aiPlayer();
+      if (!ai || state.phase!=='lobby') return;
+      ai.name=aiName(); ai.ready=true;
+      var me=selfPlayer();
+      if (bothReady()){
+        state.status = state.selfId===state.hostId
+          ? '雙方都準備好了，房主可以開始遊戲。'
+          : '雙方已準備，電腦房主即將開始遊戲…';
+      } else {
+        state.status = state.selfId===state.hostId
+          ? ai.name+'已準備。按下「我準備好了」後即可開始。'
+          : '電腦房主已準備，等你按下「我準備好了」。';
+      }
+      if (me && me.ready && state.selfId!==state.hostId && bothReady()){
+        later(1100, function(){
+          if (state.phase==='lobby' && bothReady()) beginStart('電腦房主已開始遊戲！');
+        });
+      }
+      emit();
+    });
+  }
+
+  return {
+    getState:function(){ return cloneState(); },
+    onStateChange:function(cb){
+      listeners.push(cb);
+      cb(cloneState());
+      return function(){ listeners=listeners.filter(function(x){ return x!==cb; }); };
+    },
+    createRoom:function(opts){
+      opts=opts||{}; clearTimers(); state=freshState();
+      state.phase='lobby'; state.roomCode=makeCode();
+      state.mode=opts.mode==='coop'?'coop':'pvp';
+      state.selfId='p1'; state.hostId='p1';
+      state.players=[{ id:'p1', name:cleanName(opts.name,'玩家 1'), role:'host',
+                       ready:false, connected:true, isAI:false }];
+      state.status='房間已建立，等待第二位玩家加入…（目前由電腦陪玩）';
+      emit();
+      later(1500, function(){
+        if (state.phase!=='lobby' || state.players.length!==1) return;
+        state.players.push({ id:'p2', name:aiName(), role:'guest',
+                             ready:false, connected:true, isAI:true });
+        state.status=aiName()+'已加入房間，正在準備…';
+        emit(); scheduleAiReady(1150);
+      });
+      return cloneState();
+    },
+    joinRoom:function(opts){
+      opts=opts||{};
+      var code=cleanCode(opts.code);
+      if (code.length!==6) return null;
+      clearTimers(); state=freshState();
+      state.phase='lobby'; state.roomCode=code;
+      state.mode=opts.mode==='coop'?'coop':'pvp';
+      state.selfId='p2'; state.hostId='p1';
+      state.players=[
+        { id:'p1', name:aiName(), role:'host', ready:true, connected:true, isAI:true },
+        { id:'p2', name:cleanName(opts.name,'玩家 2'), role:'guest',
+          ready:false, connected:true, isAI:false }
+      ];
+      state.status='已加入房間。電腦房主已準備，按下「我準備好了」後開始。';
+      emit();
+      return cloneState();
+    },
+    setMode:function(mode){
+      if (state.phase!=='lobby' || state.selfId!==state.hostId) return false;
+      state.mode=mode==='coop'?'coop':'pvp';
+      var ai=aiPlayer(); if (ai) ai.name=aiName();
+      state.status='模式已切換為「'+(state.mode==='coop'?'合作打怪物':'雙人對打')+'」。';
+      emit(); return true;
+    },
+    setReady:function(ready){
+      var me=selfPlayer();
+      if (!me || state.phase!=='lobby') return false;
+      me.ready=!!ready;
+      if (!me.ready){
+        state.status='你已取消準備。';
+      } else if (bothReady() && state.selfId!==state.hostId){
+        state.status='雙方已準備，電腦房主即將開始遊戲…';
+        emit();
+        later(1100, function(){
+          if (state.phase==='lobby' && bothReady()) beginStart('電腦房主已開始遊戲！');
+        });
+        return true;
+      } else if (bothReady()){
+        state.status='雙方都準備好了，房主可以開始遊戲。';
+      } else {
+        state.status='你已準備，等待另一位玩家準備…';
+      }
+      emit(); return true;
+    },
+    startGame:function(){
+      if (state.phase!=='lobby' || state.selfId!==state.hostId) return false;
+      return beginStart('雙方已準備，開始遊戲！');
+    },
+    requestRematch:function(){
+      if (!state.roomCode || (state.phase!=='in-game' && state.phase!=='ended')) return false;
+      state.players.forEach(function(p){ p.ready=true; });
+      return beginStart('再來一局！');
+    },
+    markInGame:function(){
+      if (state.phase!=='starting') return;
+      state.phase='in-game'; state.status='遊戲進行中。'; emit();
+    },
+    markMatchEnded:function(){
+      if (!state.roomCode) return;
+      state.phase='ended';
+      state.players.forEach(function(p){ p.ready=false; });
+      state.status='本局已結束，可再來一局或回大廳。'; emit();
+    },
+    returnToLobby:function(){
+      if (!state.roomCode) return false;
+      clearTimers(); state.phase='lobby';
+      state.players.forEach(function(p){ p.ready=false; });
+      var ai=aiPlayer();
+      if (ai){
+        ai.name=aiName();
+        state.status='已回到大廳，'+ai.name+'正在重新準備…';
+        emit(); scheduleAiReady(900);
+      } else {
+        state.status='已回到大廳，等待第二位玩家加入…';
+        emit();
+        later(1300, function(){
+          if (state.phase!=='lobby' || state.players.length!==1) return;
+          state.players.push({ id:'p2', name:aiName(), role:'guest',
+                               ready:false, connected:true, isAI:true });
+          state.status=aiName()+'已加入房間，正在準備…'; emit(); scheduleAiReady(1000);
+        });
+      }
+      return true;
+    },
+    leaveRoom:function(){
+      clearTimers(); state=freshState(); emit(); return cloneState();
+    },
+    getInviteQuery:function(){
+      if (!state.roomCode) return '';
+      return '?room='+encodeURIComponent(state.roomCode)+'&mode='+encodeURIComponent(state.mode);
+    },
+    cleanCode:cleanCode
+  };
+})();
+window.GameNet = GameNet;
 
 function initGame(){
 
@@ -1242,6 +1651,324 @@ function drawHpBar(bar, frac){
   bar.tex.needsUpdate=true;
 }
 
+/* ================= Second player (AI until online transport lands) ================= */
+function makeNameplate(name, rival){
+  var c=document.createElement('canvas'); c.width=288; c.height=76;
+  var tex=new THREE.CanvasTexture(c);
+  if ('colorSpace' in tex) tex.colorSpace=THREE.SRGBColorSpace;
+  var spr=new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthTest:true }));
+  spr.scale.set(1.85,0.49,1); spr.position.y=2.38; spr.renderOrder=18;
+  return { sprite:spr, canvas:c, tex:tex, name:name, rival:!!rival, last:-1 };
+}
+function drawNameplate(plate, frac){
+  var v=Math.round(clamp(frac,0,1)*50);
+  if (v===plate.last) return;
+  plate.last=v;
+  var g=plate.canvas.getContext('2d');
+  g.clearRect(0,0,288,76);
+  g.fillStyle='rgba(7,11,18,0.72)'; g.fillRect(24,4,240,68);
+  g.strokeStyle=plate.rival?'rgba(255,106,77,0.9)':'rgba(53,200,216,0.9)';
+  g.lineWidth=3; g.strokeRect(25.5,5.5,237,65);
+  g.fillStyle='#ffffff'; g.font='700 27px "PingFang TC","Microsoft JhengHei",sans-serif';
+  g.textAlign='center'; g.textBaseline='middle';
+  g.fillText(plate.name,144,27,220);
+  g.fillStyle='rgba(255,255,255,0.18)'; g.fillRect(44,50,200,11);
+  g.fillStyle=frac>0.45?(plate.rival?'#ff8a5c':'#35c8d8'):(frac>0.22?'#ffb020':'#ff4b33');
+  g.fillRect(44,50,200*clamp(frac,0,1),11);
+  plate.tex.needsUpdate=true;
+}
+function makeSoldier(rival){
+  var g=new THREE.Group();
+  var mats={
+    uniform:new THREE.MeshStandardMaterial({ color:rival?0x71352c:0x24566b, roughness:0.72, metalness:0.12 }),
+    vest:new THREE.MeshStandardMaterial({ color:rival?0x3c2a28:0x1e3542, roughness:0.62, metalness:0.25 }),
+    accent:new THREE.MeshStandardMaterial({ color:rival?0xff6a3d:0x35c8d8, roughness:0.45, metalness:0.3,
+      emissive:rival?0x5c1800:0x063d47, emissiveIntensity:0.7 }),
+    dark:new THREE.MeshStandardMaterial({ color:0x171d25, roughness:0.48, metalness:0.65 }),
+    skin:new THREE.MeshStandardMaterial({ color:0xc99a76, roughness:0.8, metalness:0.02 })
+  };
+  var parts={ mats:mats };
+  ['legL','legR'].forEach(function(name,i){
+    var hip=new THREE.Group(); hip.position.set(i===0?-0.17:0.17,0.92,0);
+    var thigh=roundedBox(0.21,0.46,0.25,0.06,mats.uniform); thigh.position.y=-0.23; hip.add(thigh);
+    var shin=roundedBox(0.18,0.43,0.21,0.05,mats.vest); shin.position.y=-0.65; hip.add(shin);
+    var boot=roundedBox(0.21,0.11,0.36,0.03,mats.dark); boot.position.set(0,-0.88,0.06); hip.add(boot);
+    g.add(hip); parts[name]=hip;
+  });
+  var pelvis=roundedBox(0.52,0.27,0.35,0.06,mats.vest); pelvis.position.y=0.99; g.add(pelvis);
+  var torso=roundedBox(0.66,0.72,0.42,0.09,mats.uniform); torso.position.y=1.43; g.add(torso);
+  var vest=roundedBox(0.56,0.52,0.12,0.04,mats.vest); vest.position.set(0,1.45,0.25); g.add(vest);
+  [-0.16,0,0.16].forEach(function(x){
+    var pouch=roundedBox(0.13,0.18,0.06,0.02,mats.accent); pouch.position.set(x,1.3,0.34); g.add(pouch);
+  });
+  var pack=roundedBox(0.46,0.58,0.22,0.06,mats.vest); pack.position.set(0,1.46,-0.32); g.add(pack);
+  var stripe=roundedBox(0.48,0.07,0.04,0.01,mats.accent); stripe.position.set(0,1.68,-0.44); g.add(stripe);
+
+  var headG=new THREE.Group(); headG.position.y=1.92;
+  var head=new THREE.Mesh(new THREE.SphereGeometry(0.24,18,14),mats.skin);
+  head.scale.set(0.92,1.05,0.96); head.castShadow=true; headG.add(head);
+  var helmet=new THREE.Mesh(new THREE.SphereGeometry(0.29,18,10,0,Math.PI*2,0,Math.PI*0.58),mats.vest);
+  helmet.position.y=0.08; helmet.scale.set(1,0.82,1.05); helmet.castShadow=true; headG.add(helmet);
+  var brim=roundedBox(0.52,0.05,0.2,0.02,mats.vest); brim.position.set(0,0.12,0.25); headG.add(brim);
+  var goggles=roundedBox(0.38,0.11,0.05,0.02,mats.dark); goggles.position.set(0,0.02,0.23); headG.add(goggles);
+  var lens=roundedBox(0.32,0.055,0.02,0.01,mats.accent); lens.position.set(0,0.02,0.265); headG.add(lens);
+  g.add(headG); parts.head=headG;
+
+  [-1,1].forEach(function(side){
+    var pad=new THREE.Mesh(new THREE.SphereGeometry(0.21,14,12),mats.accent);
+    pad.scale.set(1,0.82,1); pad.position.set(side*0.44,1.72,0); pad.castShadow=true; g.add(pad);
+  });
+  var armL=new THREE.Group(); armL.position.set(-0.44,1.68,0);
+  var uaL=roundedBox(0.18,0.44,0.2,0.05,mats.uniform); uaL.position.set(0.1,-0.13,0.17); uaL.rotation.set(-1.05,0,-0.35); armL.add(uaL);
+  var faL=roundedBox(0.15,0.42,0.17,0.04,mats.vest); faL.position.set(0.28,-0.25,0.42); faL.rotation.set(-1.25,0,-0.2); armL.add(faL);
+  g.add(armL); parts.armL=armL;
+  var armR=new THREE.Group(); armR.position.set(0.44,1.68,0);
+  var uaR=roundedBox(0.18,0.44,0.2,0.05,mats.uniform); uaR.position.set(-0.05,-0.15,0.15); uaR.rotation.set(-0.95,0,0.18); armR.add(uaR);
+  var faR=roundedBox(0.15,0.4,0.17,0.04,mats.vest); faR.position.set(-0.18,-0.28,0.34); faR.rotation.set(-1.1,0,0.1); armR.add(faR);
+  g.add(armR); parts.armR=armR;
+
+  var gunG=new THREE.Group(); gunG.position.set(0.16,1.43,0.48); gunG.rotation.x=-0.03;
+  var receiver=roundedBox(0.1,0.16,0.68,0.025,mats.dark); gunG.add(receiver);
+  var handguard=roundedBox(0.11,0.13,0.42,0.025,mats.vest); handguard.position.set(0,0.01,0.5); gunG.add(handguard);
+  var barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.38,10),mats.dark);
+  barrel.rotation.x=Math.PI/2; barrel.position.set(0,0.035,0.86); barrel.castShadow=true; gunG.add(barrel);
+  var stock=roundedBox(0.09,0.18,0.34,0.025,mats.dark); stock.position.set(0,-0.02,-0.48); gunG.add(stock);
+  var mag=roundedBox(0.08,0.34,0.13,0.02,mats.dark); mag.position.set(0,-0.22,0.08); mag.rotation.x=0.18; gunG.add(mag);
+  var sight=roundedBox(0.07,0.13,0.2,0.02,mats.dark); sight.position.set(0,0.15,0.02); gunG.add(sight);
+  var dot=new THREE.Mesh(new THREE.SphereGeometry(0.025,8,8),mats.accent); dot.position.set(0,0.16,0.13); gunG.add(dot);
+  g.add(gunG); parts.gun=gunG;
+  parts.muzzle=new THREE.Object3D(); parts.muzzle.position.set(0,0.035,1.08); gunG.add(parts.muzzle);
+  return { group:g, parts:parts };
+}
+function removePartner(){
+  if (partner){
+    scene.remove(partner.group);
+    partner=null;
+  }
+  var box=document.getElementById('partnerHud');
+  if (box) box.className='';
+}
+function spawnPartner(mode, name){
+  removePartner();
+  var rival=mode==='pvp';
+  var built=makeSoldier(rival);
+  var plate=makeNameplate(name || (rival?'電腦對手':'電腦隊友'), rival);
+  built.group.add(plate.sprite);
+  if (rival) built.group.position.set(5,0,-15);
+  else built.group.position.set(0.2,0,9.5);
+  built.group.rotation.y=rival?Math.atan2(0-5,16-(-15)):Math.PI;
+  scene.add(built.group);
+  partner={
+    name:name || (rival?'電腦對手':'電腦隊友'), group:built.group, parts:built.parts, plate:plate,
+    hp:100, maxHp:100, state:'alive', walkT:0, shootT:1.1, burstLeft:0, burstT:0,
+    strafeDir:Math.random()<0.5?-1:1, strafeT:rand(1.4,2.6), flashT:0,
+    respawnT:0, hurtT:9, moving:false, targetEnemy:null, reactT:0.8
+  };
+  drawNameplate(plate,1);
+  updatePartnerHUD();
+  return partner;
+}
+function partnerSpawnPoint(){
+  var points=[
+    new THREE.Vector3(0,0,-18), new THREE.Vector3(-18,0,-12),
+    new THREE.Vector3(18,0,-12), new THREE.Vector3(-18,0,12),
+    new THREE.Vector3(18,0,12), new THREE.Vector3(0,0,20)
+  ];
+  points.sort(function(a,b){ return b.distanceTo(player.pos)-a.distanceTo(player.pos); });
+  return points[0];
+}
+function revivePartner(hp, nearPlayer){
+  if (!partner) return;
+  partner.hp=hp || partner.maxHp;
+  partner.state='alive'; partner.respawnT=0; partner.shootT=0.8; partner.reactT=0.7;
+  partner.group.visible=true; partner.group.rotation.set(0,partner.group.rotation.y,0);
+  partner.plate.sprite.visible=true;
+  if (nearPlayer){
+    partner.group.position.set(player.pos.x+2.6,0,player.pos.z+1.4);
+    collideCircle(partner.group.position,0.45,0);
+  }
+  partner.plate.last=-1; drawNameplate(partner.plate,partner.hp/partner.maxHp);
+  updateHUD();
+}
+function damagePartner(dmg, head, point, source){
+  if (!partner || partner.state!=='alive' || game.matchOver) return;
+  partner.hp-=dmg; partner.hurtT=0; partner.flashT=0.09;
+  partner.parts.mats.uniform.emissive.setHex(0xaa2211);
+  partner.parts.mats.uniform.emissiveIntensity=0.85;
+  if (point) burst(point.x,point.y,point.z,head?13:8,head?0xffd23e:0xff7a5c,3,0.42,6,1);
+  drawNameplate(partner.plate,Math.max(0,partner.hp)/partner.maxHp);
+  if (partner.hp>0){
+    if (source==='player'){ showHitmark(false); if (head)sfx.headshot(); else sfx.hit(); }
+    updateHUD(); return;
+  }
+  partner.hp=0;
+  partner.plate.sprite.visible=false;
+  burst(partner.group.position.x,1.25,partner.group.position.z,30,
+    game.playMode==='pvp'?0xff8a30:0x35c8d8,4.4,0.75,7,2);
+  if (game.playMode==='pvp'){
+    game.kills++; game.combo++; game.comboT=4; game.score+=head?250:200;
+    scorePop((head?'爆頭擊殺 ':'擊殺 ')+game.kills+' : '+game.partnerKills,head);
+    showHitmark(true); sfx.kill();
+    partner.state='respawn'; partner.respawnT=2.6;
+    partner.group.rotation.x=-Math.PI/2;
+    if (game.kills>=game.targetScore){
+      game.matchOver=true;
+      showBanner('勝利！','你先取得 '+game.targetScore+' 次擊殺',2.4);
+      setTimeout(function(){ if (game.playMode==='pvp' && game.matchOver) finishDuoMatch(); },900);
+    } else {
+      showBanner('擊殺對手',game.kills+' : '+game.partnerKills+' · 對手即將重生',1.5);
+    }
+  } else if (game.playMode==='coop'){
+    partner.state='down'; partner.respawnT=8;
+    partner.group.rotation.x=-Math.PI/2;
+    showBanner('隊友倒下','掩護戰場，隊友將在 8 秒後復活',2.2);
+    sfx.hurt();
+    if (game.mode==='dying'){
+      game.matchOver=true;
+      player.respawnDelay=Math.min(player.respawnDelay||1.5,player.deadT+1.2);
+      showBanner('兩人皆倒下','合作任務結束',2);
+    }
+  }
+  updateHUD();
+}
+function partnerShootAt(targetPos, damage, accuracy, tracerColor){
+  if (!partner || partner.state!=='alive') return false;
+  var from=new THREE.Vector3();
+  partner.parts.muzzle.getWorldPosition(from);
+  var target=targetPos.clone();
+  var willHit=Math.random()<accuracy;
+  if (!willHit){
+    target.x+=rand(-1.35,1.35); target.y+=rand(-0.45,1.0); target.z+=rand(-1.35,1.35);
+  }
+  if (losBlocked(from.x,from.y,from.z,target.x,target.y,target.z)){
+    var mid=from.clone().lerp(target,0.55);
+    tracer(from,mid,tracerColor);
+    burst(mid.x,mid.y,mid.z,6,0xffcf90,2,0.35,5,0.6);
+    sfx.enemyShoot();
+    return false;
+  }
+  tracer(from,target,tracerColor);
+  burst(from.x,from.y,from.z,5,0xffc060,1.3,0.18,0,0);
+  sfx.enemyShoot();
+  return willHit ? target : false;
+}
+function updatePartner(dt){
+  if (!partner || game.playMode==='single') return;
+  var p=partner.group.position;
+  if (partner.flashT>0){
+    partner.flashT-=dt;
+    if (partner.flashT<=0) partner.parts.mats.uniform.emissiveIntensity=0;
+  }
+  partner.hurtT+=dt;
+  if (partner.state==='respawn' || partner.state==='down'){
+    partner.respawnT-=dt;
+    if (partner.respawnT<=0){
+      if (game.playMode==='pvp'){
+        p.copy(partnerSpawnPoint());
+        partner.group.rotation.y=Math.atan2(player.pos.x-p.x,player.pos.z-p.z);
+        revivePartner(100,false);
+        showBanner('對手已重生',game.kills+' : '+game.partnerKills,1.2);
+      } else {
+        revivePartner(65,true);
+        showBanner('隊友已復活','繼續互相掩護！',1.6);
+        sfx.pickup();
+      }
+    }
+    updatePartnerHUD();
+    return;
+  }
+  if (game.mode!=='playing' && game.mode!=='dying') return;
+  if (partner.hp<partner.maxHp && partner.hurtT>6.5){
+    partner.hp=Math.min(partner.maxHp,partner.hp+4.5*dt);
+    drawNameplate(partner.plate,partner.hp/partner.maxHp);
+  }
+
+  var targetPos=null, desiredRange=14, speed=4.3, facePos=null;
+  var nearestEnemy=null, nearestDist=1e9;
+  if (game.playMode==='coop'){
+    enemies.forEach(function(e){
+      if (e.state!=='alive') return;
+      var d=p.distanceTo(e.group.position);
+      var blocked=losBlocked(p.x,1.45,p.z,e.group.position.x,e.group.position.y+1.2,e.group.position.z);
+      var score=d+(blocked?18:0);
+      if (score<nearestDist){ nearestDist=score; nearestEnemy=e; }
+    });
+    partner.targetEnemy=nearestEnemy;
+    if (nearestEnemy){
+      targetPos=nearestEnemy.group.position; facePos=targetPos; desiredRange=13; speed=4.8;
+    } else {
+      var sideX=Math.cos(player.yaw), sideZ=-Math.sin(player.yaw);
+      targetPos=new THREE.Vector3(player.pos.x+sideX*3.2,0,player.pos.z+sideZ*3.2+1.2);
+      facePos=new THREE.Vector3(player.pos.x-Math.sin(player.yaw)*12,0,player.pos.z-Math.cos(player.yaw)*12);
+      desiredRange=0.7; speed=5.4;
+    }
+  } else {
+    targetPos=player.pos; facePos=player.pos; desiredRange=15; speed=4.35;
+  }
+
+  var dx=targetPos.x-p.x, dz=targetPos.z-p.z;
+  var dist=Math.sqrt(dx*dx+dz*dz)||0.001;
+  var nx=dx/dist, nz=dz/dist;
+  var blockedToTarget=losBlocked(p.x,1.45,p.z,targetPos.x,(targetPos.y||0)+1.3,targetPos.z);
+  partner.strafeT-=dt;
+  if (partner.strafeT<=0){ partner.strafeT=rand(1.3,2.8); partner.strafeDir*=-1; }
+  var mx=0,mz=0;
+  if (dist>desiredRange+1.2 || blockedToTarget){ mx=nx; mz=nz; }
+  else if (dist<desiredRange-3.2){ mx=-nx*0.72; mz=-nz*0.72; }
+  if (game.playMode==='pvp' || nearestEnemy){
+    mx+=(-nz)*partner.strafeDir*0.62;
+    mz+=(nx)*partner.strafeDir*0.62;
+  }
+  var mm=Math.sqrt(mx*mx+mz*mz);
+  partner.moving=mm>0.08;
+  if (partner.moving){
+    mx/=Math.max(1,mm); mz/=Math.max(1,mm);
+    p.x+=mx*speed*dt; p.z+=mz*speed*dt;
+    collideCircle(p,0.45,0);
+    partner.walkT+=dt*speed*1.8;
+  }
+  var faceYaw=Math.atan2(facePos.x-p.x,facePos.z-p.z);
+  var dy=faceYaw-partner.group.rotation.y;
+  while(dy>Math.PI)dy-=Math.PI*2;
+  while(dy<-Math.PI)dy+=Math.PI*2;
+  partner.group.rotation.y+=dy*Math.min(1,dt*7);
+  var swing=Math.sin(partner.walkT)*(partner.moving?0.62:0.04);
+  partner.parts.legL.rotation.x=swing;
+  partner.parts.legR.rotation.x=-swing;
+  partner.parts.armL.rotation.x=swing*0.08;
+  partner.parts.armR.rotation.x=-swing*0.08;
+  partner.group.position.y=Math.abs(Math.cos(partner.walkT))*0.045*(partner.moving?1:0.25);
+  partner.parts.gun.position.y=1.43+Math.sin(game.time*2.2)*0.012;
+
+  partner.reactT=Math.max(0,partner.reactT-dt);
+  partner.shootT-=dt;
+  if (partner.shootT>0 || partner.reactT>0 || game.matchOver) { updatePartnerHUD(); return; }
+
+  if (game.playMode==='pvp'){
+    if (game.mode!=='playing' || dist>38 || blockedToTarget){
+      partner.shootT=0.35; return;
+    }
+    var playerMoving=moveInputMag();
+    var accuracy=clamp(0.5-dist*0.008-playerMoving*0.18-(player.adsT>0.5?0.05:0),0.16,0.5);
+    var hitPoint=partnerShootAt(new THREE.Vector3(player.pos.x,player.pos.y+1.35,player.pos.z),
+      8,accuracy,0xff5040);
+    if (hitPoint) hurtPlayer(rand(6.5,9.5),p);
+    partner.burstLeft--;
+    if (partner.burstLeft>0) partner.shootT=0.16;
+    else { partner.burstLeft=Math.floor(rand(2,5)); partner.shootT=rand(0.75,1.25); }
+  } else if (nearestEnemy && dist<38 && !blockedToTarget){
+    var ep=nearestEnemy.group.position;
+    var headShot=Math.random()<0.16;
+    var aimY=nearestEnemy.type==='drone'?ep.y:(ep.y+(headShot?1.98:1.32)*nearestEnemy.cfg.scale);
+    var hit=partnerShootAt(new THREE.Vector3(ep.x,aimY,ep.z),15,0.72,0x35c8d8);
+    if (hit) damageEnemy(nearestEnemy,rand(13,19)*(headShot?1.7:1),headShot,hit,'partner');
+    partner.shootT=rand(0.3,0.48);
+  } else {
+    partner.shootT=0.25;
+  }
+  updatePartnerHUD();
+}
+
 /* ================= Game state ================= */
 var WEAPONS = {
   /* Recoil (壓槍): pitchKick/yawKick are per-shot view offsets in radians,
@@ -1269,9 +1996,11 @@ var WEAPONS = {
 var WEAPON_ORDER = ['ak','m4','glock'];
 function curCfg(){ return WEAPONS[player.weapon]; }
 var game = {
-  mode:'menu', /* menu | playing | paused | over */
+  mode:'menu', /* menu | playing | paused | dying | over */
+  playMode:'single', /* single | pvp | coop */
   wave:0, score:0, kills:0, combo:0, comboT:0,
-  spawnQueue:[], spawnT:0, betweenT:0, time:0, shake:0, spread:0, baseFov:72
+  spawnQueue:[], spawnT:0, betweenT:0, time:0, shake:0, spread:0, baseFov:72,
+  partnerKills:0, timeLeft:180, targetScore:10, matchOver:false, lastTimerSecond:-1
 };
 var player = {
   pos:new THREE.Vector3(0,0,16), velY:0, yaw:0, pitch:0,
@@ -1279,6 +2008,7 @@ var player = {
   reloading:0, fireCd:0, hurtT:9, bobT:0, boostT:0, deadT:0, ads:false, adsT:0
 };
 var enemies = [], pickups = [];
+var partner = null; /* second player: AI-controlled until GameNet gets a real transport */
 var keys = {};
 var joyVec = { x:0, y:0 };
 var firing = false;
@@ -1338,12 +2068,51 @@ function losBlocked(ax,ay,az,bx,by,bz){
 
 /* ================= HUD ================= */
 var hudEl=$('hud'), hpBar=$('hpBar'), hpNum=$('hpNum'), ammoEl=$('ammo');
+function formatClock(seconds){
+  var s=Math.max(0,Math.ceil(seconds));
+  return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);
+}
+function updatePartnerHUD(){
+  var box=$('partnerHud');
+  if (!partner || game.playMode==='single'){
+    box.className=''; return;
+  }
+  box.className='on'+(game.playMode==='pvp'?' rival':'');
+  $('partnerName').textContent=partner.name;
+  $('partnerHpBar').style.width=clamp(partner.hp/partner.maxHp*100,0,100)+'%';
+  var status='生命 '+Math.max(0,Math.ceil(partner.hp));
+  if (partner.state==='down') status='倒下 · '+Math.ceil(partner.respawnT)+' 秒後復活';
+  else if (partner.state==='respawn') status='重生中 · '+Math.ceil(partner.respawnT)+' 秒';
+  else if (game.playMode==='coop') status='隊友生命 '+Math.max(0,Math.ceil(partner.hp));
+  $('partnerStatus').textContent=status;
+}
 function updateHUD(){
-  $('killVal').textContent = game.kills;
-  $('waveVal').textContent = Math.max(1,game.wave);
-  $('scoreVal').textContent = game.score;
-  var mult = comboMult();
-  $('combo').textContent = game.combo>=3 ? ('連殺 x'+game.combo+'  ·  分數 x'+mult.toFixed(1)) : '';
+  if (game.playMode==='pvp'){
+    $('killLab').textContent='你 YOU';
+    $('killVal').textContent=game.kills;
+    $('waveLab').textContent='剩餘時間 TIME';
+    $('waveVal').textContent=formatClock(game.timeLeft);
+    $('scoreLab').textContent='對手 RIVAL';
+    $('scoreVal').textContent=game.partnerKills;
+    $('combo').textContent='目標 '+game.targetScore+' 分';
+  } else if (game.playMode==='coop'){
+    $('killLab').textContent='你的擊殺';
+    $('killVal').textContent=game.kills;
+    $('waveLab').textContent='波次 WAVE';
+    $('waveVal').textContent=Math.max(1,game.wave);
+    $('scoreLab').textContent='隊友擊殺';
+    $('scoreVal').textContent=game.partnerKills;
+    $('combo').textContent='分數 '+game.score;
+  } else {
+    $('killLab').textContent='擊殺 KILLS';
+    $('killVal').textContent=game.kills;
+    $('waveLab').textContent='波次 WAVE';
+    $('waveVal').textContent=Math.max(1,game.wave);
+    $('scoreLab').textContent='分數 SCORE';
+    $('scoreVal').textContent=game.score;
+    var mult=comboMult();
+    $('combo').textContent=game.combo>=3 ? ('連殺 x'+game.combo+'  ·  分數 x'+mult.toFixed(1)) : '';
+  }
   var hp = Math.max(0, Math.ceil(player.hp));
   hpNum.textContent = hp;
   hpBar.style.width = hp+'%';
@@ -1356,6 +2125,7 @@ function updateHUD(){
   ammoEl.className = 'num' + (player.ammo===0 ? ' empty' : '');
   $('reloadHint').textContent = player.reloading>0 ? '換彈中…' :
     (player.ammo===0 ? '按 R 換彈！' : (player.boostT>0 ? '火力強化 '+Math.ceil(player.boostT)+'s' : ''));
+  updatePartnerHUD();
 }
 function comboMult(){ return Math.min(3, 1 + Math.floor(game.combo/5)*0.5); }
 var bannerT = 0;
@@ -1410,14 +2180,15 @@ function spawnEnemy(type, atPos, idle){
   bar.sprite.position.y = type==='drone' ? 0.95 : 2.62*cfg.scale;
   bar.sprite.visible = !idle;
   built.group.add(bar.sprite);
-  var hpScale = idle?1:(1+(game.wave-1)*0.13);
+  var hpScale = idle?1:(1+(game.wave-1)*0.13)*(game.playMode==='coop'?1.08:1);
   var e={
     type:type, cfg:cfg, group:built.group, parts:built.parts, bar:bar,
     hp:cfg.hp*hpScale, maxHp:cfg.hp*hpScale,
     speed:cfg.speed*rand(0.9,1.1)*(idle?1:1+Math.min(0.35,(game.wave-1)*0.03)),
     state: idle?'idle':'alive', walkT:rand(0,6), strafeDir:Math.random()<0.5?-1:1,
     strafeT:rand(1.5,3.5), shootT:rand(1.2,2.6), meleeT:0, flashT:0, dieT:0,
-    hoverSeed:rand(0,9)
+    hoverSeed:rand(0,9),
+    targetKind:(game.playMode==='coop' && partner && Math.random()<0.38)?'partner':'player'
   };
   drawHpBar(bar,1);
   enemies.push(e);
@@ -1429,6 +2200,11 @@ function waveComposition(w){
   if (w>=2){ n=1+w; for(i=0;i<n;i++)q.push('rusher'); }
   if (w>=3){ n=w-1; for(i=0;i<n;i++)q.push('drone'); }
   if (w>=4){ n=Math.floor((w-1)/2); for(i=0;i<n;i++)q.push('heavy'); }
+  if (game.playMode==='coop'){
+    var extra=Math.ceil(q.length*0.35);
+    for(i=0;i<extra;i++)q.push(w>=2 && i%3===2 ? 'rusher' : 'grunt');
+    if (w>=3)q.push('drone');
+  }
   for(i=q.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=q[i];q[i]=q[j];q[j]=t; }
   /* heavies not first */
   q.sort(function(a,b){ return (a==='heavy'?1:0)-(b==='heavy'?1:0); });
@@ -1438,7 +2214,9 @@ function startWave(w){
   game.wave=w;
   game.spawnQueue=waveComposition(w);
   game.spawnT=0.6; game.betweenT=0;
-  var sub = w===1?'敵人接近中 — 守住陣地！':(w%5===0?'重型單位逼近！':('共 '+game.spawnQueue.length+' 名敵人'));
+  var sub = game.playMode==='coop'
+    ? ('與隊友一起守住陣地 · 共 '+game.spawnQueue.length+' 名敵人')
+    : (w===1?'敵人接近中 — 守住陣地！':(w%5===0?'重型單位逼近！':('共 '+game.spawnQueue.length+' 名敵人')));
   showBanner('WAVE '+w, sub, 2.4);
   sfx.wave();
   updateHUD();
@@ -1622,6 +2400,14 @@ function shoot(){
       if (th>0&&th<bestT){bestT=th;hitEnemy=e;hitHead=true;}
     }
   });
+  var hitPartner=false;
+  if (game.playMode==='pvp' && partner && partner.state==='alive'){
+    var pp=partner.group.position;
+    var tb2=raySphere(origin,dir,_v1.set(pp.x,pp.y+1.32,pp.z),0.58);
+    if (tb2>0&&tb2<bestT){bestT=tb2;hitEnemy=null;hitPartner=true;hitHead=false;}
+    var th2=raySphere(origin,dir,_v2.set(pp.x,pp.y+1.92,pp.z),0.34);
+    if (th2>0&&th2<bestT){bestT=th2;hitEnemy=null;hitPartner=true;hitHead=true;}
+  }
   var wallT=140;
   colliders.forEach(function(c){
     var t=rayBox(origin,dir,c);
@@ -1637,16 +2423,18 @@ function shoot(){
   flash.getWorldPosition(muzzleWorld);
   tracer(muzzleWorld,end,boosted?0xffd23e:0xffb060);
 
-  if (hitEnemy && bestT<=wallT){
+  if ((hitEnemy || hitPartner) && bestT<=wallT){
     var dmg=cfg.dmg*(boosted?1.45:1)*(hitHead?2.15:1);
-    damageEnemy(hitEnemy,dmg,hitHead,end);
+    if (hitPartner) damagePartner(dmg,hitHead,end,'player');
+    else damageEnemy(hitEnemy,dmg,hitHead,end,'player');
   } else if (wallT<140){
     burst(end.x,end.y,end.z,7,0xffcf90,2.2,0.35,5,0.6);
     burst(end.x,end.y,end.z,5,0x9aa4b2,1.4,0.5,3.5,0.8);
   }
   updateHUD();
 }
-function damageEnemy(e,dmg,head,point){
+function damageEnemy(e,dmg,head,point,source){
+  source=source||'player';
   e.hp-=dmg; e.flashT=0.09;
   e.parts.mats.body.emissive.setHex(0xaa2211);
   e.parts.mats.body.emissiveIntensity=0.9;
@@ -1654,19 +2442,30 @@ function damageEnemy(e,dmg,head,point){
   if (e.hp<=0 && e.state==='alive'){
     e.state='dying'; e.dieT=0;
     e.bar.sprite.visible=false;
-    game.kills++; game.combo++; game.comboT=4;
-    var pts=Math.round(e.cfg.score*comboMult()*(head?1.5:1));
-    game.score+=pts;
-    scorePop((head?'爆頭 ':'')+'+'+pts, head);
-    showHitmark(true); sfx.kill();
+    var pts;
+    if (source==='partner'){
+      game.partnerKills++;
+      pts=Math.round(e.cfg.score*0.6*(head?1.5:1));
+      game.score+=pts;
+      if (Math.random()<0.35) scorePop('隊友擊殺 +'+pts,false);
+    } else {
+      game.kills++; game.combo++; game.comboT=4;
+      pts=Math.round(e.cfg.score*comboMult()*(head?1.5:1));
+      game.score+=pts;
+      scorePop((head?'爆頭 ':'')+'+'+pts, head);
+      showHitmark(true);
+    }
+    sfx.kill();
     burst(e.group.position.x,e.group.position.y+1.2*e.cfg.scale,e.group.position.z,
       34,0xff8a30,4.6,0.8,7,2);
     burst(e.group.position.x,e.group.position.y+1.2*e.cfg.scale,e.group.position.z,
       18,0xffe0a0,3,0.5,4,2.5);
     if (Math.random()<0.24) dropPickup(e.group.position.x,e.group.position.z);
   } else {
-    showHitmark(false);
-    if (head)sfx.headshot(); else sfx.hit();
+    if (source==='player'){
+      showHitmark(false);
+      if (head)sfx.headshot(); else sfx.hit();
+    }
     drawHpBar(e.bar, e.hp/e.maxHp);
   }
   updateHUD();
@@ -1718,16 +2517,49 @@ function hurtPlayer(dmg, fromPos){
   if (player.hp<=0){
     player.hp=0; game.mode='dying'; player.deadT=0; clearInputs();
     clearRecoil(); recoil=0;
+    if (game.playMode==='pvp'){
+      game.partnerKills++; game.combo=0;
+      player.respawnDelay=1.45;
+      if (game.partnerKills>=game.targetScore){
+        game.matchOver=true;
+        showBanner('對手獲勝',game.kills+' : '+game.partnerKills,2.2);
+      } else {
+        showBanner('你被擊殺',game.kills+' : '+game.partnerKills+' · 即將重生',1.6);
+      }
+    } else if (game.playMode==='coop'){
+      if (partner && partner.state==='alive'){
+        player.respawnDelay=4;
+        game.matchOver=false;
+        showBanner('你倒下了','隊友仍在戰鬥，4 秒後在隊友身邊復活',2.4);
+      } else {
+        player.respawnDelay=1.5;
+        game.matchOver=true;
+        showBanner('兩人皆倒下','合作任務結束',2);
+      }
+    } else {
+      player.respawnDelay=1.5;
+    }
+    updateHUD();
     if (document.exitPointerLock)document.exitPointerLock();
   }
+}
+function enemyTarget(e){
+  if (game.playMode==='coop' && partner && partner.state==='alive' &&
+      (e.targetKind==='partner' || game.mode==='dying')){
+    return { pos:partner.group.position, isPartner:true };
+  }
+  return { pos:player.pos, isPartner:false };
 }
 function enemyShoot(e){
   var from=new THREE.Vector3();
   e.parts.muzzle.getWorldPosition(from);
-  var chest=new THREE.Vector3(player.pos.x,player.pos.y+1.35,player.pos.z);
+  var tgt=enemyTarget(e);
+  var chest=new THREE.Vector3(tgt.pos.x,(tgt.pos.y||0)+1.35,tgt.pos.z);
   var dist=from.distanceTo(chest);
-  var moving=moveInputMag();
-  var hitChance=clamp(0.62-dist*0.014-moving*0.22-(player.pos.y>0.25?0.18:0),0.1,0.62);
+  var moving=tgt.isPartner ? (partner.moving?0.75:0.15) : moveInputMag();
+  var airborne=!tgt.isPartner && player.pos.y>0.25;
+  var hitChance=clamp(0.62-dist*0.014-moving*0.22-(airborne?0.18:0),0.1,0.62);
+  if (tgt.isPartner) hitChance*=0.82;
   var willHit=Math.random()<hitChance;
   var target=chest.clone();
   if (!willHit){
@@ -1747,7 +2579,8 @@ function enemyShoot(e){
   sfx.enemyShoot();
   if (willHit){
     var dmg=e.cfg.dmg*(1+(game.wave-1)*0.06)*clamp(1.15-dist*0.012,0.55,1.1);
-    hurtPlayer(dmg,e.group.position);
+    if (tgt.isPartner) damagePartner(dmg,false,chest,'enemy');
+    else hurtPlayer(dmg,e.group.position);
   } else {
     burst(target.x,target.y,target.z,4,0xffcf90,1.6,0.3,4,0.5);
   }
@@ -1760,6 +2593,8 @@ function moveInputMag(){
   return clamp(Math.sqrt(x*x+y*y),0,1);
 }
 window.addEventListener('keydown',function(e){
+  var tag=e.target && e.target.tagName;
+  if (tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT') return;
   keys[e.code]=true;
   if (['Space','ArrowUp','ArrowDown'].indexOf(e.code)>=0)e.preventDefault();
   if (game.mode==='playing'){
@@ -1771,7 +2606,8 @@ window.addEventListener('keydown',function(e){
     if (e.code==='Space')tryJump();
     if (e.code==='KeyP'||e.code==='Escape')pauseGame();
   } else if (game.mode==='paused' && (e.code==='KeyP'||e.code==='Escape'))resumeGame();
-  else if (game.mode==='menu' && (e.code==='Enter'||e.code==='Space'))startGame();
+  else if (game.mode==='menu' && !$('startScreen').classList.contains('hidden') &&
+           (e.code==='Enter'||e.code==='Space'))startSingleGame();
 });
 window.addEventListener('keyup',function(e){ keys[e.code]=false; });
 function tryJump(){
@@ -2018,8 +2854,9 @@ function updateEnemies(dt){
       e.flashT-=dt;
       if (e.flashT<=0)e.parts.mats.body.emissiveIntensity=0;
     }
-    /* face player */
-    var dx=player.pos.x-p.x, dz=player.pos.z-p.z;
+    /* face current target (player, or co-op partner for some monsters) */
+    var tgt=enemyTarget(e);
+    var dx=tgt.pos.x-p.x, dz=tgt.pos.z-p.z;
     var dist=Math.sqrt(dx*dx+dz*dz)||0.001;
     var targetYaw=Math.atan2(dx,dz);
     var dy=targetYaw-e.group.rotation.y;
@@ -2080,8 +2917,10 @@ function updateEnemies(dt){
       if (dist<1.85&&e.meleeT<=0){
         e.meleeT=0.95;
         e.parts.armL.rotation.x=-2.2;
-        hurtPlayer(e.cfg.dmg*(1+(game.wave-1)*0.06),p);
-        burst(player.pos.x,1.3,player.pos.z,8,0xff6a4d,2.4,0.35,5,1);
+        var meleeDmg=e.cfg.dmg*(1+(game.wave-1)*0.06);
+        if (tgt.isPartner) damagePartner(meleeDmg,false,new THREE.Vector3(tgt.pos.x,1.3,tgt.pos.z),'enemy');
+        else hurtPlayer(meleeDmg,p);
+        burst(tgt.pos.x,1.3,tgt.pos.z,8,0xff6a4d,2.4,0.35,5,1);
       }
     } else {
       e.shootT-=dt;
@@ -2090,7 +2929,7 @@ function updateEnemies(dt){
       else eye.emissiveIntensity=2.6;
       if (e.shootT<=0){
         e.shootT=e.cfg.fireEvery*rand(0.85,1.25);
-        if (dist<36&&game.mode==='playing')enemyShoot(e);
+        if (dist<36&&(game.mode==='playing'||game.mode==='dying'))enemyShoot(e);
       }
     }
   }
@@ -2125,8 +2964,8 @@ function updatePickups(dt){
   }
 }
 function updateWaves(dt){
-  if (game.mode!=='playing')return;
-  var cap=7+Math.min(6,game.wave);
+  if (game.mode!=='playing' || game.playMode==='pvp')return;
+  var cap=7+Math.min(6,game.wave)+(game.playMode==='coop'?2:0);
   if (game.spawnQueue.length>0){
     game.spawnT-=dt;
     if (game.spawnT<=0&&aliveCount()<cap){
@@ -2138,7 +2977,19 @@ function updateWaves(dt){
       var bonus=250+game.wave*50;
       game.score+=bonus;
       player.hp=Math.min(100,player.hp+18);
-      showBanner('WAVE '+game.wave+' 清除！','獎勵 +'+bonus+' · 生命 +18',2.6);
+      var partnerNote='';
+      if (game.playMode==='coop' && partner){
+        if (partner.state==='down'){
+          revivePartner(65,true);
+          partnerNote=' · 隊友已復活';
+        } else if (partner.state==='alive'){
+          partner.hp=Math.min(partner.maxHp,partner.hp+35);
+          partner.plate.last=-1;
+          drawNameplate(partner.plate,partner.hp/partner.maxHp);
+          partnerNote=' · 隊友生命 +35';
+        }
+      }
+      showBanner('WAVE '+game.wave+' 清除！','獎勵 +'+bonus+' · 生命 +18'+partnerNote,2.6);
       sfx.pickup(); updateHUD();
     }
     game.betweenT+=dt;
@@ -2309,7 +3160,18 @@ function updateCamera(dt, move){
     camera.rotation.y=player.yaw; camera.rotation.x=player.pitch+0.5*k;
     camera.rotation.z=0.85*k;
     gun.position.y=gunBase.y-0.5*k;
-    if (player.deadT>1.5)gameOver();
+    var delay=player.respawnDelay||1.5;
+    if (player.deadT>=delay){
+      if (game.playMode==='pvp'){
+        if (game.matchOver) finishDuoMatch();
+        else respawnPlayer();
+      } else if (game.playMode==='coop'){
+        if (game.matchOver || !partner || partner.state!=='alive') finishDuoMatch();
+        else respawnPlayer();
+      } else {
+        gameOver();
+      }
+    }
     return;
   }
   if (move&&move.mag>0.1){
@@ -2358,31 +3220,121 @@ function clearField(){
   pickups.length=0;
   tracers.forEach(function(t){ scene.remove(t.mesh); });
   tracers.length=0;
+  removePartner();
+  game.spawnQueue=[]; game.spawnT=0; game.betweenT=0;
 }
 function resetPlayer(){
   player.pos.set(0,0,16); player.velY=0; player.yaw=0; player.pitch=0;
   player.hp=100; player.weapon='ak'; player.ammoBy={ak:30,m4:30,glock:15}; player.ammo=30; player.semiLatch=false;
-  player.reloading=0; player.fireCd=0; player.switchT=0; clearRecoil(); recoil=0;
+  player.reloading=0; player.fireCd=0; player.switchT=0; player.deadT=0; player.respawnDelay=1.5;
+  clearRecoil(); recoil=0;
   resetReloadParts(); applyWeaponVisual();
   player.hurtT=9; player.boostT=0; player.adsT=0; clearInputs();
   game.score=0; game.kills=0; game.combo=0; game.comboT=0; game.spread=0.0015; game.shake=0;
+  game.partnerKills=0; game.timeLeft=180; game.targetScore=10;
+  game.matchOver=false; game.lastTimerSecond=-1; game.wave=0;
 }
-function startGame(){
-  initAudio();
-  clearField(); resetPlayer();
-  game.mode='playing';
+function hideAllOverlays(){
   $('startScreen').classList.add('hidden');
-  $('endScreen').classList.add('hidden');
+  $('lobbyScreen').classList.add('hidden');
   $('pauseScreen').classList.add('hidden');
+  $('endScreen').classList.add('hidden');
+}
+function enterPlayUI(){
+  hideAllOverlays();
   hudEl.classList.add('on');
   $('touchUI').classList.add('playing');
   updateHUD(); drawCrosshair();
+}
+function startSingleGame(){
+  initAudio();
+  if (GameNet.getState().roomCode) GameNet.leaveRoom();
+  game.playMode='single';
+  clearField(); resetPlayer();
+  game.mode='playing';
+  enterPlayUI();
   startWave(1);
+}
+function startDuoMatch(mode, netState){
+  initAudio();
+  mode=mode==='coop'?'coop':'pvp';
+  game.playMode=mode;
+  clearField(); resetPlayer();
+  if (mode==='coop') player.pos.set(-1.6,0,16);
+  else player.pos.set(0,0,16);
+  var ai=null;
+  if (netState && netState.players){
+    ai=netState.players.filter(function(p){ return p.isAI; })[0] || null;
+  }
+  spawnPartner(mode, ai?ai.name:null);
+  game.mode='playing';
+  enterPlayUI();
+  if (mode==='coop'){
+    startWave(1);
+    showBanner('合作打怪物','與'+partner.name+'一起守住陣地',2.4);
+  } else {
+    showBanner('雙人對打','先取得 '+game.targetScore+' 次擊殺 · 比賽時間 3:00',2.6);
+    sfx.wave();
+  }
+  updateHUD();
+  GameNet.markInGame();
+}
+function respawnPlayer(){
+  clearInputs(); clearRecoil(); recoil=0;
+  player.velY=0; player.pitch=0; player.reloading=0; player.switchT=0;
+  player.ammo=curCfg().mag; player.ammoBy[player.weapon]=player.ammo;
+  player.hurtT=9; player.adsT=0; player.deadT=0;
+  if (game.playMode==='pvp'){
+    var points=[
+      new THREE.Vector3(0,0,18), new THREE.Vector3(-18,0,12),
+      new THREE.Vector3(18,0,12), new THREE.Vector3(-18,0,-12),
+      new THREE.Vector3(18,0,-12), new THREE.Vector3(0,0,-18)
+    ];
+    if (partner) points.sort(function(a,b){
+      return b.distanceTo(partner.group.position)-a.distanceTo(partner.group.position);
+    });
+    player.pos.copy(points[0]); player.hp=100;
+    if (partner){
+      var dx=partner.group.position.x-player.pos.x;
+      var dz=partner.group.position.z-player.pos.z;
+      player.yaw=Math.atan2(-dx,-dz);
+    } else player.yaw=0;
+    showBanner('已重生',game.kills+' : '+game.partnerKills+' · 繼續戰鬥',1.4);
+  } else {
+    player.hp=65;
+    if (partner){
+      player.pos.set(partner.group.position.x-2.4,0,partner.group.position.z+1.2);
+      collideCircle(player.pos,0.45,0);
+    } else player.pos.set(0,0,16);
+    player.yaw=0;
+    showBanner('已在隊友身邊復活','生命 65 · 繼續掩護彼此',1.8);
+  }
+  game.mode='playing';
+  updateHUD(); drawCrosshair();
+}
+function updateDuo(dt){
+  if (game.playMode!=='pvp' || game.matchOver) return;
+  if (game.mode!=='playing' && game.mode!=='dying') return;
+  game.timeLeft=Math.max(0,game.timeLeft-dt);
+  var sec=Math.ceil(game.timeLeft);
+  if (sec!==game.lastTimerSecond){
+    game.lastTimerSecond=sec;
+    updateHUD();
+  }
+  if (game.timeLeft<=0){
+    game.matchOver=true;
+    showBanner('時間到',game.kills+' : '+game.partnerKills,1.6);
+    finishDuoMatch();
+  }
 }
 function pauseGame(){
   if (game.mode!=='playing')return;
   game.mode='paused'; clearInputs();
   if (document.exitPointerLock)document.exitPointerLock();
+  var hasRoom=!!GameNet.getState().roomCode;
+  $('pauseLobbyBtn').classList.toggle('hiddenPanel',!hasRoom);
+  var modeText=game.playMode==='pvp'?'雙人對打':(game.playMode==='coop'?'合作打怪物':'單人模式');
+  $('pauseScreen').querySelector('p').textContent=modeText+'已暫停，準備好再繼續。';
   $('pauseScreen').classList.remove('hidden');
 }
 function resumeGame(){
@@ -2391,28 +3343,280 @@ function resumeGame(){
   game.mode='playing';
   $('pauseScreen').classList.add('hidden');
 }
-function gameOver(){
-  game.mode='over';
-  $('endWave').textContent=Math.max(1,game.wave);
-  $('endKills').textContent=game.kills;
-  $('endScore').textContent=game.score;
+function showEndScreen(opts){
+  game.mode='over'; clearInputs();
+  if (document.exitPointerLock)document.exitPointerLock();
+  $('endKicker').textContent=opts.kicker;
+  $('endTitle').textContent=opts.title;
+  $('endSummary').textContent=opts.summary||'';
+  $('endWave').textContent=opts.stats[0][0];
+  $('endWaveLab').textContent=opts.stats[0][1];
+  $('endKills').textContent=opts.stats[1][0];
+  $('endKillsLab').textContent=opts.stats[1][1];
+  $('endScore').textContent=opts.stats[2][0];
+  $('endScoreLab').textContent=opts.stats[2][1];
+  $('restartBtn2').textContent=opts.primaryText||'再戰一場';
+  $('endLobbyBtn').classList.toggle('hiddenPanel',!opts.showLobby);
+  hideAllOverlays();
   $('endScreen').classList.remove('hidden');
   hudEl.classList.remove('on');
   $('touchUI').classList.remove('playing');
   $('lowHp').style.opacity=0;
+  updatePartnerHUD();
 }
-$('startBtn').addEventListener('click',startGame);
+function gameOver(){
+  showEndScreen({
+    kicker:'MISSION OVER', title:'陣地失守',
+    summary:'單人波次防衛結束。',
+    stats:[[Math.max(1,game.wave),'撐到波次'],[game.kills,'擊殺'],[game.score,'分數']],
+    primaryText:'再戰一場', showLobby:false
+  });
+}
+function finishDuoMatch(){
+  if (game.mode==='over') return;
+  var mode=game.playMode;
+  GameNet.markMatchEnded();
+  if (mode==='pvp'){
+    var title=game.kills>game.partnerKills?'勝利！':(game.kills<game.partnerKills?'敗北':'平手');
+    var summary=game.kills>game.partnerKills
+      ? '你擊敗了'+(partner?partner.name:'電腦對手')+'。'
+      : (game.kills<game.partnerKills?'對手先取得領先，調整走位再來一局。':'雙方勢均力敵。');
+    showEndScreen({
+      kicker:'DUEL RESULT', title:title, summary:summary,
+      stats:[[game.kills,'你的擊殺'],[game.partnerKills,'對手擊殺'],
+             [formatClock(180-game.timeLeft),'比賽時間']],
+      primaryText:'再來一局', showLobby:true
+    });
+  } else {
+    showEndScreen({
+      kicker:'CO-OP RESULT', title:'合作任務結束',
+      summary:'兩人合計擊殺 '+(game.kills+game.partnerKills)+' 名怪物，總分 '+game.score+'。',
+      stats:[[Math.max(1,game.wave),'撐到波次'],[game.kills,'你的擊殺'],
+             [game.partnerKills,'隊友擊殺']],
+      primaryText:'再來一局', showLobby:true
+    });
+  }
+}
+function spawnShowcase(){
+  clearField();
+  spawnEnemy('grunt',new THREE.Vector3(-4.2,0,-7),true);
+  spawnEnemy('heavy',new THREE.Vector3(4.6,0,-12),true);
+  spawnEnemy('rusher',new THREE.Vector3(1.8,0,-4.5),true);
+  spawnEnemy('drone',new THREE.Vector3(-1.5,2.4,-15),true);
+  enemies.forEach(function(e){
+    e.group.rotation.y=Math.atan2(0-e.group.position.x,16-e.group.position.z);
+  });
+}
+function cleanupToMenu(){
+  clearInputs();
+  if (document.exitPointerLock)document.exitPointerLock();
+  game.mode='menu';
+  game.playMode='single';
+  resetPlayer();
+  spawnShowcase();
+  hudEl.classList.remove('on');
+  $('touchUI').classList.remove('playing');
+  $('lowHp').style.opacity=0;
+  $('dmgVin').style.opacity=0;
+  updateHUD();
+}
+function returnToMainMenu(){
+  if (GameNet.getState().roomCode) GameNet.leaveRoom();
+  cleanupToMenu();
+  hideAllOverlays();
+  $('startScreen').classList.remove('hidden');
+}
+function returnToLobby(){
+  var hadRoom=!!GameNet.getState().roomCode;
+  cleanupToMenu();
+  hideAllOverlays();
+  $('lobbyScreen').classList.remove('hidden');
+  if (hadRoom) GameNet.returnToLobby();
+  else renderLobby(GameNet.getState());
+}
+function openLobby(){
+  initAudio();
+  if (game.mode==='playing' || game.mode==='paused' || game.mode==='dying'){
+    returnToLobby(); return;
+  }
+  game.mode='menu';
+  hideAllOverlays();
+  $('lobbyScreen').classList.remove('hidden');
+  renderLobby(GameNet.getState());
+}
+function restartCurrent(){
+  if (game.playMode==='single'){
+    startSingleGame(); return;
+  }
+  if (!GameNet.requestRematch()){
+    startDuoMatch(game.playMode,GameNet.getState());
+  }
+}
+
+/* ================= Lobby UI ================= */
+var selectedDuoMode='pvp';
+var handledStartToken=0;
+function setSelectedDuoMode(mode){
+  selectedDuoMode=mode==='coop'?'coop':'pvp';
+  document.querySelectorAll('[data-duo-mode]').forEach(function(btn){
+    btn.classList.toggle('selected',btn.getAttribute('data-duo-mode')===selectedDuoMode);
+  });
+}
+function renderLobby(state){
+  state=state||GameNet.getState();
+  var inRoom=!!state.roomCode;
+  $('lobbyEntry').classList.toggle('hiddenPanel',inRoom);
+  $('roomPanel').classList.toggle('hiddenPanel',!inRoom);
+  $('lobbyStatus').textContent=state.status||'';
+  if (!inRoom){
+    setSelectedDuoMode(selectedDuoMode);
+    return;
+  }
+  setSelectedDuoMode(state.mode);
+  $('roomCodeText').textContent=state.roomCode;
+  $('inviteQueryInput').value=GameNet.getInviteQuery();
+  var slots=$('playerSlots');
+  slots.innerHTML='';
+  for (var i=0;i<2;i++){
+    var p=state.players[i];
+    var slot=document.createElement('div');
+    if (!p){
+      slot.className='playerSlot empty';
+      slot.textContent=i===0?'等待房主加入…':'等待第二位玩家加入…';
+    } else {
+      slot.className='playerSlot';
+      var role=document.createElement('div');
+      role.className='role';
+      role.textContent=(i===0?'房主 HOST':'玩家 2 PLAYER 2')+(p.isAI?' · 電腦':'');
+      var name=document.createElement('div');
+      name.className='pname';
+      name.textContent=p.name+(p.id===state.selfId?'（你）':'');
+      var badge=document.createElement('span');
+      badge.className='readyBadge'+(p.ready?' ready':'');
+      badge.textContent=p.ready?'已準備':'未準備';
+      slot.appendChild(role); slot.appendChild(name); slot.appendChild(badge);
+    }
+    slots.appendChild(slot);
+  }
+  var me=state.players.filter(function(p){ return p.id===state.selfId; })[0] || null;
+  var bothReady=state.players.length===2 && state.players.every(function(p){ return p.ready; });
+  var isHost=state.selfId===state.hostId;
+  $('readyBtn').textContent=me&&me.ready?'取消準備':'我準備好了';
+  $('readyBtn').disabled=state.phase!=='lobby';
+  $('startDuoBtn').textContent=isHost?'開始遊戲':'等待房主開始';
+  $('startDuoBtn').disabled=!isHost || !bothReady || state.phase!=='lobby';
+  document.querySelectorAll('#roomModeChoices [data-duo-mode]').forEach(function(btn){
+    btn.disabled=!isHost || state.phase!=='lobby';
+  });
+}
+GameNet.onStateChange(function(state){
+  renderLobby(state);
+  if (state.phase==='starting' && state.startToken!==handledStartToken){
+    handledStartToken=state.startToken;
+    startDuoMatch(state.mode,state);
+  }
+});
+document.querySelectorAll('#entryModeChoices [data-duo-mode]').forEach(function(btn){
+  btn.addEventListener('click',function(){ setSelectedDuoMode(btn.getAttribute('data-duo-mode')); });
+});
+document.querySelectorAll('#roomModeChoices [data-duo-mode]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    if (!GameNet.setMode(btn.getAttribute('data-duo-mode'))){
+      $('lobbyStatus').textContent='只有房主可以更改模式。';
+    }
+  });
+});
+$('createRoomBtn').addEventListener('click',function(){
+  initAudio();
+  GameNet.createRoom({ name:$('playerNameInput').value, mode:selectedDuoMode });
+});
+$('joinRoomBtn').addEventListener('click',function(){
+  initAudio();
+  var code=GameNet.cleanCode($('joinCodeInput').value);
+  $('joinCodeInput').value=code;
+  if (code.length!==6){
+    $('lobbyStatus').textContent='請輸入完整的 6 碼房間代碼。';
+    $('joinCodeInput').focus();
+    return;
+  }
+  var name=$('playerNameInput').value.trim();
+  if (!name || name==='玩家 1'){
+    name='玩家 2'; $('playerNameInput').value=name;
+  }
+  GameNet.joinRoom({ name:name, code:code, mode:selectedDuoMode });
+});
+$('joinCodeInput').addEventListener('input',function(){
+  this.value=GameNet.cleanCode(this.value);
+});
+$('joinCodeInput').addEventListener('keydown',function(e){
+  if (e.key==='Enter') $('joinRoomBtn').click();
+});
+$('playerNameInput').addEventListener('keydown',function(e){
+  if (e.key==='Enter' && !$('lobbyEntry').classList.contains('hiddenPanel')){
+    if (GameNet.cleanCode($('joinCodeInput').value).length===6) $('joinRoomBtn').click();
+    else $('createRoomBtn').click();
+  }
+});
+$('readyBtn').addEventListener('click',function(){
+  var state=GameNet.getState();
+  var me=state.players.filter(function(p){ return p.id===state.selfId; })[0];
+  GameNet.setReady(!(me&&me.ready));
+});
+$('startDuoBtn').addEventListener('click',function(){
+  if (!GameNet.startGame()){
+    $('lobbyStatus').textContent='需要兩位玩家都準備好，房主才能開始遊戲。';
+  }
+});
+$('leaveRoomBtn').addEventListener('click',function(){
+  GameNet.leaveRoom();
+  $('lobbyStatus').textContent='已離開房間。可建立新房間，或輸入代碼加入。';
+});
+$('lobbyBackBtn').addEventListener('click',returnToMainMenu);
+$('copyInviteBtn').addEventListener('click',function(){
+  var input=$('inviteQueryInput');
+  var text=input.value;
+  function done(){
+    $('copyInviteBtn').textContent='已複製';
+    $('lobbyStatus').textContent='邀請參數已複製，接在遊戲網址後即可帶入房間。';
+    setTimeout(function(){ $('copyInviteBtn').textContent='複製'; },1600);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){
+      input.focus(); input.select();
+      try { document.execCommand('copy'); done(); } catch(e) {}
+    });
+  } else {
+    input.focus(); input.select();
+    try { document.execCommand('copy'); done(); } catch(e) {}
+  }
+});
+
+$('startBtn').addEventListener('click',startSingleGame);
+$('duoBtn').addEventListener('click',openLobby);
 $('resumeBtn').addEventListener('click',resumeGame);
-$('restartBtn1').addEventListener('click',startGame);
-$('restartBtn2').addEventListener('click',startGame);
+$('restartBtn1').addEventListener('click',restartCurrent);
+$('restartBtn2').addEventListener('click',restartCurrent);
+$('pauseLobbyBtn').addEventListener('click',returnToLobby);
+$('endLobbyBtn').addEventListener('click',returnToLobby);
+$('pauseMenuBtn').addEventListener('click',returnToMainMenu);
+$('endMenuBtn').addEventListener('click',returnToMainMenu);
 $('pauseBtn').addEventListener('click',function(e){ e.stopPropagation(); pauseGame(); });
 
 /* showcase robots for the menu backdrop */
-spawnEnemy('grunt',new THREE.Vector3(-4.2,0,-7),true);
-spawnEnemy('heavy',new THREE.Vector3(4.6,0,-12),true);
-spawnEnemy('rusher',new THREE.Vector3(1.8,0,-4.5),true);
-spawnEnemy('drone',new THREE.Vector3(-1.5,2.4,-15),true);
-enemies.forEach(function(e){ e.group.rotation.y=Math.atan2(0-e.group.position.x,16-e.group.position.z); });
+spawnShowcase();
+
+/* Invite links: ?room=ABC123&mode=pvp|coop opens the lobby prefilled. */
+try {
+  var inviteParams=new URLSearchParams(window.location.search);
+  var inviteMode=inviteParams.get('mode');
+  if (inviteMode==='pvp' || inviteMode==='coop') setSelectedDuoMode(inviteMode);
+  var inviteRoom=GameNet.cleanCode(inviteParams.get('room')||'');
+  if (inviteRoom){
+    $('joinCodeInput').value=inviteRoom;
+    openLobby();
+    $('lobbyStatus').textContent='已帶入邀請房間代碼 '+inviteRoom+'，請確認名稱後按「加入」。目前由電腦房主陪玩。';
+  }
+} catch(e) { /* malformed query string: stay on the main menu */ }
 
 /* ================= Main loop (fixed step) ================= */
 function resize(){
@@ -2444,6 +3648,8 @@ function frame(nowMs){
         game.time+=STEP;
         var move=null;
         if (game.mode==='playing')move=updatePlayer(STEP);
+        updatePartner(STEP);
+        updateDuo(STEP);
         updateEnemies(STEP);
         updatePickups(STEP);
         updateWaves(STEP);
@@ -2485,8 +3691,8 @@ engineScript.onload = function(){
     errBox.textContent='發生錯誤：'+(err&&err.message?err.message:err);
     return;
   }
-  var btn = document.getElementById('startBtn');
-  btn.disabled = false; btn.textContent = '開始作戰';
+  document.getElementById('startBtn').disabled = false;
+  document.getElementById('duoBtn').disabled = false;
 };
 engineScript.onerror = function(){
   errBox.style.display='block'; errBox.textContent='3D 引擎載入失敗，請檢查網路後重新整理。';

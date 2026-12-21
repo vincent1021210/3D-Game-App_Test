@@ -222,6 +222,7 @@
     <h1>鋼鐵前線</h1>
     <p>機械軍團一波波攻進競技場。守住陣地、善用掩體，爆頭有雙倍傷害；撿拾掉落的醫療包與火力強化道具活下去——你能撐到第幾波？</p>
     <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍</div>
+    <div class="gunNote">後座力會抬高視角，停火後慢慢回正；下壓滑鼠／拖曳可主動壓槍</div>
     <div class="controls" id="ctrlDesktop">
       <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
       <div><b>左鍵</b>開火（步槍連發／手槍半自動）</div><div><b>右鍵</b>按住瞄準</div>
@@ -940,6 +941,49 @@ m4Model.visible = false; glockModel.visible = false;
 gun.position.set(0.15,-0.17,-0.55);
 gun.rotation.y = 0.10;
 camera.add(gun);
+/* Left support hand (low-poly glove + sleeve) that grips the magazine
+   during a reload: it pulls the old magazine out, carries it away, then
+   brings the fresh one up and seats it, so the extraction reads clearly.
+   It lives in gun space; applyReloadPose positions it on the magazine
+   every frame and hides it outside the magazine-handling phase. The palm
+   sits on the left of the magazine and the fingers wrap the far side, so
+   the magazine itself stays visible. */
+var reloadHand = (function(){
+  var glove = new THREE.MeshStandardMaterial({ color:0x77644a, roughness:0.92, metalness:0.02 });
+  var gloveDark = new THREE.MeshStandardMaterial({ color:0x5d4e38, roughness:0.95, metalness:0.02 });
+  var sleeve = new THREE.MeshStandardMaterial({ color:0x3d4a3a, roughness:0.95, metalness:0.02 });
+  var hand = new THREE.Group();
+  function hBox(x,y,z,sx,sy,sz,mat,rz,rx){
+    var m = new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz), mat);
+    m.position.set(x,y,z);
+    if (rz) m.rotation.z = rz;
+    if (rx) m.rotation.x = rx;
+    hand.add(m); return m;
+  }
+  /* palm against the left face of the magazine */
+  hBox(-0.052,-0.010,0.004, 0.034,0.105,0.072, glove, 0.18);
+  hBox(-0.058,-0.058,0.006, 0.038,0.045,0.068, gloveDark, 0.30);   /* heel of hand */
+  /* four fingers wrapping the far side, tips peeking past the right edge */
+  [0.034,0.010,-0.014,-0.038].forEach(function(fy,i){
+    hBox(0.002,fy,-0.040, 0.104-i*0.007,0.019,0.026, i%2?gloveDark:glove, 0.10);
+    hBox(0.052-i*0.004,fy-0.004,-0.020, 0.020,0.018,0.034, glove, 0.10); /* fingertip */
+  });
+  /* thumb across the near face, low so it does not cover the magazine */
+  hBox(-0.018,-0.052,0.042, 0.082,0.022,0.024, glove, -0.42);
+  /* wrist + forearm running down-left toward the shooter */
+  var wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.034,0.040,0.10,9), gloveDark);
+  wrist.position.set(-0.085,-0.105,0.030); wrist.rotation.z = 0.85; wrist.rotation.x = -0.35;
+  hand.add(wrist);
+  var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.047,0.058,0.42,9), sleeve);
+  arm.position.set(-0.205,-0.255,0.105); arm.rotation.z = 0.72; arm.rotation.x = -0.38;
+  hand.add(arm);
+  var cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.052,0.055,9), gloveDark);
+  cuff.position.set(-0.115,-0.145,0.048); cuff.rotation.z = 0.78; cuff.rotation.x = -0.36;
+  hand.add(cuff);
+  hand.visible = false;
+  gun.add(hand);
+  return hand;
+})();
 /* muzzle flash (repositioned per weapon on switch) */
 var flashMat = new THREE.MeshBasicMaterial({ color:0xffc860, transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false });
 var flash = new THREE.Mesh(new THREE.SphereGeometry(0.07,10,8), flashMat);
@@ -1200,18 +1244,25 @@ function drawHpBar(bar, frac){
 
 /* ================= Game state ================= */
 var WEAPONS = {
-  ak: { name:'AK-47', dmg:26, interval:0.148, mag:30, reload:1.6, auto:true,
-        pitchKick:0.021, spreadAdd:0.011, kick:0.95, flashY:0.021, flashZ:-0.70,
+  /* Recoil (壓槍): pitchKick/yawKick are per-shot view offsets in radians,
+     recoilCap bounds the accumulated climb, and after recoverDelay seconds
+     without firing the offset eases back to zero over recoverTime seconds.
+     AK kicks hardest and recovers slowest; M4 is softer and quicker. */
+  ak: { name:'AK-47', dmg:26, interval:0.148, mag:30, reload:1.9, auto:true,
+        pitchKick:0.021, yawKick:0.0032, recoilCap:0.45, recoverDelay:0.55, recoverTime:1.45,
+        spreadAdd:0.011, kick:0.95, flashY:0.021, flashZ:-0.70,
         adsZoom:17, adsY:-0.109, adsZ:-0.46, moveMult:1, adsMove:0.58 },
-  m4: { name:'M4A1', dmg:17, interval:0.095, mag:30, reload:1.35, auto:true,
-        pitchKick:0.010, spreadAdd:0.006, kick:0.5, flashY:0.035, flashZ:-0.60,
+  m4: { name:'M4A1', dmg:17, interval:0.095, mag:30, reload:1.6, auto:true,
+        pitchKick:0.010, yawKick:0.0020, recoilCap:0.27, recoverDelay:0.50, recoverTime:1.25,
+        spreadAdd:0.006, kick:0.5, flashY:0.035, flashZ:-0.60,
         adsZoom:14, adsY:-0.126, adsZ:-0.40, moveMult:1, adsMove:0.58 },
   /* Glock 19: semi-auto only, 15-round magazine, lower damage than both
      rifles, fastest reload, faster movement, mild ADS zoom. hip* keeps the
      short pistol closer to the camera than the rifles; adsY puts its
      z=0.60 sight line exactly on screen centre. */
-  glock: { name:'Glock 19', dmg:14, interval:0.15, mag:15, reload:1.1, auto:false,
-        pitchKick:0.014, spreadAdd:0.004, kick:0.55, flashY:0.053, flashZ:-0.385,
+  glock: { name:'Glock 19', dmg:14, interval:0.15, mag:15, reload:1.3, auto:false,
+        pitchKick:0.016, yawKick:0.0026, recoilCap:0.21, recoverDelay:0.45, recoverTime:1.15,
+        spreadAdd:0.004, kick:0.55, flashY:0.053, flashZ:-0.385,
         adsZoom:9, adsY:-0.105, adsZ:-0.34,
         hipX:0.14, hipY:-0.14, hipZ:-0.38, moveMult:1.16, adsMove:0.68 }
 };
@@ -1224,7 +1275,7 @@ var game = {
 };
 var player = {
   pos:new THREE.Vector3(0,0,16), velY:0, yaw:0, pitch:0,
-  hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30,glock:15}, switchT:0, reloadDur:1.6, semiLatch:false,
+  hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30,glock:15}, switchT:0, reloadDur:1.9, semiLatch:false,
   reloading:0, fireCd:0, hurtT:9, bobT:0, boostT:0, deadT:0, ads:false, adsT:0
 };
 var enemies = [], pickups = [];
@@ -1444,7 +1495,81 @@ function rayBox(o,d,c){
   }
   return tmin;
 }
-var recoil=0;
+var recoil=0;   /* gun-model kick animation only */
+/* ---- Recoil view offset (壓槍) ----
+   player.yaw/pitch are the aim the player controls with mouse/touch.
+   recoilPitch/recoilYaw are a separate offset the shots add on top: the
+   muzzle climbs while firing, then, after a short delay once firing
+   stops, the offset eases back to zero (fast at first, then slower) so
+   the view settles back to the pre-shot level instead of staying kicked
+   up. Player input that pushes against the offset (pulling the mouse
+   down to control the spray) cancels offset first, so manual
+   compensation and auto-recovery never double up and drag the view
+   below where the player started. */
+var recoilPitch=0, recoilYaw=0;
+var recoilDelayT=0;        /* seconds until recovery may start */
+var recoilRecoverT=-1;     /* -1 = not recovering, else elapsed seconds */
+var recoilFromPitch=0, recoilFromYaw=0, recoilRecoverDur=1.25;
+function clearRecoil(){
+  recoilPitch=0; recoilYaw=0; recoilDelayT=0; recoilRecoverT=-1;
+  recoilFromPitch=0; recoilFromYaw=0;
+}
+function effectivePitch(){ return clamp(player.pitch+recoilPitch,-1.45,1.45); }
+function effectiveYaw(){ return player.yaw+recoilYaw; }
+function recoilRemaining(){
+  if (recoilRecoverT<0) return 1;
+  var r=1-clamp(recoilRecoverT/recoilRecoverDur,0,1);
+  return r*r;   /* ease-out: remaining offset shrinks fast, then gently */
+}
+function resyncRecovery(){
+  /* after the player cancels part of the offset mid-recovery, rescale the
+     captured start values so the curve continues from the new offset */
+  if (recoilRecoverT<0) return;
+  var f=Math.max(recoilRemaining(),0.0001);
+  recoilFromPitch=recoilPitch/f;
+  recoilFromYaw=recoilYaw/f;
+}
+function applyLookInput(dYaw,dPitch){
+  if (dPitch<0 && recoilPitch>0){
+    var consumeP=Math.min(recoilPitch,-dPitch);
+    recoilPitch-=consumeP; dPitch+=consumeP;
+    resyncRecovery();
+  }
+  if (dYaw!==0 && recoilYaw!==0 && (dYaw<0)!==(recoilYaw<0)){
+    var sign=recoilYaw<0?-1:1;
+    var consumeY=Math.min(Math.abs(recoilYaw),Math.abs(dYaw));
+    recoilYaw-=sign*consumeY; dYaw+=sign*consumeY;
+    resyncRecovery();
+  }
+  player.yaw+=dYaw;
+  player.pitch=clamp(player.pitch+dPitch,-1.45,1.45);
+}
+function addRecoil(cfg,adsK){
+  var room=Math.max(0,1.45-player.pitch-recoilPitch);
+  var capRoom=Math.max(0,cfg.recoilCap-recoilPitch);
+  recoilPitch+=Math.min(cfg.pitchKick*(1-0.55*adsK),room,capRoom);
+  recoilYaw=clamp(recoilYaw+rand(-cfg.yawKick,cfg.yawKick)*(1-0.6*adsK),-0.08,0.08);
+  recoilDelayT=cfg.recoverDelay;   /* every shot postpones recovery */
+  recoilRecoverT=-1;
+}
+function updateRecoil(dt){
+  if (recoilPitch===0 && recoilYaw===0){ recoilRecoverT=-1; return; }
+  var step=dt;
+  if (recoilDelayT>0){
+    if (dt<recoilDelayT){ recoilDelayT-=dt; return; }
+    step=dt-recoilDelayT; recoilDelayT=0;
+  }
+  if (recoilRecoverT<0){
+    recoilRecoverT=0;
+    recoilFromPitch=recoilPitch; recoilFromYaw=recoilYaw;
+    recoilRecoverDur=curCfg().recoverTime;
+  }
+  recoilRecoverT+=step;
+  var remain=recoilRemaining();
+  recoilPitch=recoilFromPitch*remain;
+  recoilYaw=recoilFromYaw*remain;
+  if (recoilRecoverT>=recoilRecoverDur)clearRecoil();
+}
 function shoot(){
   player.semiLatch = true;   /* semi-auto: must release the trigger to fire again */
   if (player.ammo<=0){ sfx.empty(); startReload(); player.fireCd=0.3; return; }
@@ -1454,8 +1579,10 @@ function shoot(){
   var adsK=player.adsT;
   game.spread=Math.min(0.04-0.026*adsK, game.spread+cfg.spreadAdd*(1-0.65*adsK));
   recoil=Math.min(1.15,recoil+cfg.kick*(1-0.5*adsK));
-  player.pitch=clamp(player.pitch+cfg.pitchKick*(1-0.55*adsK),-1.45,1.45);
-  player.yaw+=rand(-0.0022,0.0022)*(1-0.6*adsK);
+  /* the bullet leaves along the current (already kicked) aim; this shot's
+     own kick is added afterwards and lifts the view for the next one */
+  var aimPitch=effectivePitch(), aimYaw=effectiveYaw();
+  addRecoil(cfg,adsK);
   if(!reducedMotion) game.shake=Math.min(0.35,game.shake+0.09*(1-0.55*adsK));
   flashMat.opacity=0.95; flash.rotation.z=Math.random()*Math.PI;
   flash.scale.set(rand(0.8,1.25),rand(0.8,1.25),rand(2,3));
@@ -1464,9 +1591,9 @@ function shoot(){
 
   var origin=camera.position.clone();
   var dir=new THREE.Vector3(
-    -Math.sin(player.yaw)*Math.cos(player.pitch),
-    Math.sin(player.pitch),
-    -Math.cos(player.yaw)*Math.cos(player.pitch)
+    -Math.sin(aimYaw)*Math.cos(aimPitch),
+    Math.sin(aimPitch),
+    -Math.cos(aimYaw)*Math.cos(aimPitch)
   );
   var effSpread=game.spread*(1-0.72*adsK);
   dir.x+=rand(-1,1)*effSpread*0.55;
@@ -1558,6 +1685,7 @@ function switchWeapon(id){
   player.weapon=next;
   player.ammo=player.ammoBy[next];
   player.reloading=0;   /* switching cancels the reload: no refill, parts reset */
+  clearRecoil(); recoil=0;   /* no recoil offset carries into the next gun */
   resetReloadParts();
   player.switchT=0.3; firing=false; player.semiLatch=true;
   applyWeaponVisual();
@@ -1570,6 +1698,7 @@ function startReload(){
   player.reloadDur=curCfg().reload;
   player.reloading=player.reloadDur;
   player.reloadEmpty=(player.ammo===0);  /* Glock: slide locked back, released at the end */
+  clearRecoil(); recoil=0;   /* view back to level for the reload */
   resetReloadParts();
   updateHUD();
 }
@@ -1581,13 +1710,14 @@ function hurtPlayer(dmg, fromPos){
   if(!reducedMotion)game.shake=Math.min(0.8,game.shake+0.4);
   if (fromPos){
     var ang=Math.atan2(-(fromPos.x-player.pos.x),-(fromPos.z-player.pos.z));
-    var rel=ang-player.yaw;
+    var rel=ang-effectiveYaw();
     $('hitDir').style.transform='rotate('+(-rel*180/Math.PI)+'deg)';
     $('hitDir').style.opacity=1; hitDirT=0.8;
   }
   updateHUD();
   if (player.hp<=0){
     player.hp=0; game.mode='dying'; player.deadT=0; clearInputs();
+    clearRecoil(); recoil=0;
     if (document.exitPointerLock)document.exitPointerLock();
   }
 }
@@ -1742,14 +1872,12 @@ window.addEventListener('pointermove',function(e){
   if (e.pointerType==='mouse'&&(e.button===0||e.button===2))syncMouseButtons(e.buttons);
   var sensK=1-0.45*player.adsT;   /* slower turning while aiming */
   if (document.pointerLockElement===cvs && e.pointerType==='mouse'){
-    player.yaw-=e.movementX*0.0021*sensK;
-    player.pitch=clamp(player.pitch-e.movementY*0.0021*sensK,-1.45,1.45);
+    applyLookInput(-e.movementX*0.0021*sensK,-e.movementY*0.0021*sensK);
   } else if (lookPointer===e.pointerId){
     var dx=e.clientX-lastLX, dy=e.clientY-lastLY;
     lastLX=e.clientX; lastLY=e.clientY;
     var sens=(e.pointerType==='mouse'?0.0032:0.0042)*sensK;
-    player.yaw-=dx*sens;
-    player.pitch=clamp(player.pitch-dy*sens,-1.45,1.45);
+    applyLookInput(-dx*sens,-dy*sens);
   }
 });
 document.addEventListener('pointerlockchange',function(){
@@ -1821,8 +1949,8 @@ function updatePlayer(dt){
   var ix=(keys['KeyD']?1:0)-(keys['KeyA']?1:0)+joyVec.x;
   var iz=(keys['KeyW']?1:0)-(keys['KeyS']?1:0)-joyVec.y;
   if (keys['ArrowUp'])iz+=1; if (keys['ArrowDown'])iz-=1;
-  if (keys['ArrowLeft'])player.yaw+=1.9*dt;
-  if (keys['ArrowRight'])player.yaw-=1.9*dt;
+  if (keys['ArrowLeft'])applyLookInput(1.9*dt,0);
+  if (keys['ArrowRight'])applyLookInput(-1.9*dt,0);
   var mag=Math.sqrt(ix*ix+iz*iz);
   if (mag>1){ ix/=mag; iz/=mag; mag=1; }
   var sprint=(keys['ShiftLeft']||keys['ShiftRight'])&&iz>0.1&&player.adsT<0.3;
@@ -1846,6 +1974,7 @@ function updatePlayer(dt){
   if (player.boostT>0){ player.boostT-=dt; if(player.boostT<=0)updateHUD(); }
   player.fireCd-=dt;
   if (player.switchT>0)player.switchT-=dt;
+  updateRecoil(dt);   /* after the post-shot delay, ease the view back to level */
   syncFiring();   /* held left button / touch fire, ADS or not */
   if (!firing)player.semiLatch=false;
   if (firing&&(curCfg().auto||!player.semiLatch)&&player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
@@ -2019,49 +2148,67 @@ function updateWaves(dt){
 
 /* ================= Reload animation =================
    Staged first-person reload per weapon, driven by progress p (0..1 of the
-   weapon's reload time): tilt in -> magazine out -> fresh magazine in and
-   seated -> charge (rack / slide release) -> return with a small settle.
+   weapon's reload time), built so the magazine extraction is clearly seen:
+   the gun first lifts toward screen centre and tilts (muzzle up, rolled so
+   the magazine well / grip base faces the player), the support hand rises
+   and grips the magazine, it loosens a little (release), then is pulled
+   out along its real path and held in the lower half of the screen,
+   separated from the gun, before being carried down out of frame. The
+   fresh magazine rises into view from below, is aligned with the well and
+   pushed home, then the charge beat (rack / slide release) and return.
    Magazine keyframes are [p, x,y,z, rotX] offsets from the part's home
    (view units; +z toward the shooter, rotX+ swings the mag bottom forward).
    Charge keyframes are [p, z] rearward travel of the charging handle /
-   Glock slide. Sound cues fire as p crosses each beat. */
+   Glock slide. pose.dip is subtracted from the hip height, so a negative
+   dip lifts the gun; pose.grip is where the hand holds the magazine,
+   relative to the magazine part's pivot. Sound cues fire on each beat. */
 var reloadSlideZ = 0;   /* Glock slide offset from reloading (added to recoil) */
 var RELOAD_ANIM = {
-  ak: { /* rock the curved mag out around its front lug, rock the new one in,
-           then rack the right-side charging handle */
-    pose:{ dip:0.115, roll:0.42, pitch:-0.14, yaw:0.16, x:-0.035, z:0.055, seat:0.68, charge:0.92, ret:0.90 },
-    mag:[[0,0,0,0,0],[0.06,0,0,0,0],[0.20,0,-0.035,-0.02,0.62],
-         [0.27,-0.10,-0.30,0.01,0.82],[0.34,-0.17,-0.55,0.04,0.95],
-         [0.44,-0.17,-0.55,0.04,0.95],[0.58,-0.02,-0.07,-0.015,0.58],
-         [0.68,0,0,0,-0.035],[0.73,0,0,0,0],[1,0,0,0,0]],
-    charge:[[0,0],[0.74,0],[0.86,0.095],[0.885,0.095],[0.90,0.02],[0.92,0],[1,0]],
-    cues:[[0.06,'magRelease'],[0.20,'magOut'],[0.58,'magIn'],[0.68,'magSeat'],
-          [0.74,'chargeBack'],[0.92,'chargeRelease']]
+  ak: { /* rock the curved mag out around its front lug, hold it clear of
+           the gun, rock the new one in, rack the right-side handle */
+    pose:{ dip:-0.065, roll:-0.34, pitch:0.13, yaw:0.20, x:-0.055, z:-0.045,
+           seat:0.80, charge:0.98, ret:0.92, grip:[0,-0.15,-0.28] },
+    mag:[[0,0,0,0,0],[0.06,0,0,0,0],[0.13,0,-0.018,-0.008,0.30],
+         [0.28,-0.03,-0.165,-0.03,0.78],[0.38,-0.10,-0.245,0.015,0.88],
+         [0.47,-0.15,-0.58,0.03,0.95],[0.52,-0.06,-0.64,0.02,0.40],
+         [0.64,-0.02,-0.21,-0.02,0.58],[0.74,0,-0.035,-0.01,0.20],
+         [0.80,0,0.004,0,-0.035],[0.84,0,0,0,0],[1,0,0,0,0]],
+    charge:[[0,0],[0.83,0],[0.92,0.095],[0.945,0.095],[0.965,0.018],[0.98,0],[1,0]],
+    cues:[[0.09,'magRelease'],[0.20,'magOut'],[0.74,'magIn'],[0.80,'magSeat'],
+          [0.83,'chargeBack'],[0.98,'chargeRelease']]
   },
-  m4: { /* straight mag drops free, fresh mag pushed straight up and tapped,
-           then the rear T charging handle is pulled and released */
-    pose:{ dip:0.105, roll:0.30, pitch:-0.12, yaw:0.12, x:-0.03, z:0.05, seat:0.57, charge:0.845, ret:0.86 },
-    mag:[[0,0,0,0,0],[0.06,0,0,0,0],[0.14,-0.02,-0.20,0.01,0.07],
-         [0.22,-0.06,-0.58,0.02,0.18],[0.36,-0.06,-0.58,0.02,0.18],
-         [0.52,0,-0.03,0,0.02],[0.57,0,0.010,0,0],[0.63,0,0,0,0],[1,0,0,0,0]],
-    charge:[[0,0],[0.66,0],[0.78,0.10],[0.80,0.10],[0.825,0.022],[0.845,0],[1,0]],
-    cues:[[0.05,'magRelease'],[0.12,'magOut'],[0.52,'magIn'],[0.57,'magSeat'],
-          [0.66,'chargeBack'],[0.845,'chargeRelease']]
+  m4: { /* straight mag is pulled straight down out of the well and held,
+           fresh mag rises and is pushed straight up and tapped, then the
+           rear T charging handle is pulled and released */
+    pose:{ dip:-0.06, roll:-0.30, pitch:0.11, yaw:0.17, x:-0.05, z:-0.04,
+           seat:0.79, charge:0.96, ret:0.92, grip:[0,-0.09,-0.22] },
+    mag:[[0,0,0,0,0],[0.06,0,0,0,0],[0.13,-0.005,-0.04,0.005,0.05],
+         [0.30,-0.025,-0.205,0.01,0.11],[0.40,-0.095,-0.27,0.03,0.16],
+         [0.48,-0.14,-0.60,0.04,0.20],[0.53,-0.05,-0.65,0.02,0.07],
+         [0.64,-0.015,-0.19,0.005,0.05],[0.74,0,-0.025,0,0.015],
+         [0.79,0,0.010,0,0],[0.83,0,0,0,0],[1,0,0,0,0]],
+    charge:[[0,0],[0.82,0],[0.905,0.10],[0.925,0.10],[0.945,0.02],[0.96,0],[1,0]],
+    cues:[[0.08,'magRelease'],[0.18,'magOut'],[0.72,'magIn'],[0.79,'magSeat'],
+          [0.82,'chargeBack'],[0.96,'chargeRelease']]
   },
-  glock: { /* mag slides out along the grip angle, fresh mag pushed home and
-              palm-tapped; empty gun = slide locked back then released,
-              tactical reload = slide racked by hand */
-    pose:{ dip:0.09, roll:0.36, pitch:0.10, yaw:0.14, x:-0.025, z:0.045, seat:0.66, charge:0.90, ret:0.90 },
-    mag:[[0,0,0,0,0],[0.07,0,0,0,0],[0.16,0,-0.13,0.046,0],
-         [0.24,0,-0.282,0.099,0],[0.35,-0.15,-0.62,0.13,0.10],
-         [0.45,-0.15,-0.62,0.13,0.10],[0.61,0,-0.019,0.007,0],
-         [0.66,0,0.009,-0.003,0],[0.71,0,0,0,0],[1,0,0,0,0]],
-    charge:[[0,0],[0.72,0],[0.84,0.09],[0.865,0.09],[0.885,0.018],[0.90,0],[1,0]],
-    chargeEmpty:[[0,0],[0.08,0.075],[0.74,0.075],[0.765,0.012],[0.785,0],[1,0]],
-    cues:[[0.06,'magRelease'],[0.14,'magOut'],[0.61,'magIn'],[0.66,'magSeat'],
-          [0.72,'chargeBack'],[0.90,'chargeRelease']],
-    cuesEmpty:[[0.06,'magRelease'],[0.14,'magOut'],[0.61,'magIn'],[0.66,'magSeat'],
-          [0.785,'chargeRelease']]
+  glock: { /* mag is pulled out along the grip angle and held below the
+              grip, fresh mag rises and is pushed home and palm-tapped;
+              empty gun = slide locked back then released, tactical
+              reload = slide racked by hand. The pistol is lifted higher
+              and pushed farther out so the grip base stays in frame. */
+    pose:{ dip:-0.13, roll:-0.30, pitch:0.17, yaw:0.18, x:-0.05, z:-0.15,
+           seat:0.86, charge:0.99, ret:0.93, grip:[0,0.005,-0.215] },
+    mag:[[0,0,0,0,0],[0.07,0,0,0,0],[0.15,0,-0.048,0.017,0],
+         [0.34,-0.02,-0.165,0.058,0.04],[0.44,-0.085,-0.215,0.085,0.09],
+         [0.54,-0.13,-0.56,0.10,0.12],[0.59,-0.04,-0.60,0.06,0.03],
+         [0.71,-0.01,-0.175,0.062,0.02],[0.81,0,-0.022,0.008,0],
+         [0.86,0,0.009,-0.003,0],[0.90,0,0,0,0],[1,0,0,0,0]],
+    charge:[[0,0],[0.87,0],[0.95,0.09],[0.962,0.09],[0.978,0.014],[0.99,0],[1,0]],
+    chargeEmpty:[[0,0],[0.08,0.075],[0.87,0.075],[0.89,0.012],[0.905,0],[1,0]],
+    cues:[[0.10,'magRelease'],[0.22,'magOut'],[0.79,'magIn'],[0.86,'magSeat'],
+          [0.87,'chargeBack'],[0.99,'chargeRelease']],
+    cuesEmpty:[[0.10,'magRelease'],[0.22,'magOut'],[0.79,'magIn'],[0.86,'magSeat'],
+          [0.905,'chargeRelease']]
   }
 };
 function reloadCues(weapon, empty){
@@ -2080,6 +2227,7 @@ function interpKeys(p, keys){
 }
 function resetReloadParts(){
   reloadSlideZ=0;
+  reloadHand.visible=false;
   for (var id in reloadParts){
     var parts=reloadParts[id];
     if (parts.mag){ parts.mag.grp.position.copy(parts.mag.home); parts.mag.grp.rotation.set(0,0,0); }
@@ -2096,10 +2244,24 @@ function applyReloadPose(p){
   var cz=interpKeys(p, chargeKeys)[0];
   if (player.weapon==='glock') reloadSlideZ=cz;
   else if (parts.charge) parts.charge.grp.position.z=parts.charge.home.z+cz;
-  /* gun envelope: tilt in, hold, return with a slight overshoot settle */
-  var ret=(player.reloadEmpty && player.weapon==='glock') ? 0.84 : pose.ret;
-  var chargeP=(player.reloadEmpty && player.weapon==='glock') ? 0.785 : pose.charge;
-  var env=smooth01(p/0.10);
+  /* support hand: rises from below to grip the magazine before the
+     release, carries it out and brings the fresh one up, then lets go
+     and drops away once the magazine is seated */
+  var grip=pose.grip, cr=Math.cos(m[3]), sr=Math.sin(m[3]);
+  var handOff=0;
+  if (p<0.11) handOff=-0.30*(1-smooth01((p-0.01)/0.10));
+  else if (p>pose.seat) handOff=-0.38*smooth01((p-pose.seat)/0.09);
+  reloadHand.visible=(p>0.01 && p<pose.seat+0.09);
+  reloadHand.position.set(
+    parts.mag.home.x+m[0]+grip[0],
+    parts.mag.home.y+m[1]+grip[1]*cr-grip[2]*sr+handOff,
+    parts.mag.home.z+m[2]+grip[1]*sr+grip[2]*cr-handOff*0.25
+  );
+  reloadHand.rotation.set(m[3]*0.85, 0.12, -0.08);
+  /* gun envelope: lift/tilt in, hold, return with a slight overshoot settle */
+  var ret=(player.reloadEmpty && player.weapon==='glock') ? 0.90 : pose.ret;
+  var chargeP=(player.reloadEmpty && player.weapon==='glock') ? 0.905 : pose.charge;
+  var env=smooth01(p/0.09);
   if (p>ret){
     var t=(p-ret)/(1-ret), c=1.35;
     env*=1-(1+ (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2)); /* easeOutBack, overshoots */
@@ -2159,8 +2321,8 @@ function updateCamera(dt, move){
   var shy=reducedMotion?0:(Math.random()-0.5)*game.shake*0.05;
   camera.position.set(player.pos.x+bobX*Math.cos(player.yaw),player.pos.y+1.65+bobY,player.pos.z-bobX*Math.sin(player.yaw));
   camera.rotation.order='YXZ';
-  camera.rotation.y=player.yaw+shx;
-  camera.rotation.x=player.pitch+shy;
+  camera.rotation.y=effectiveYaw()+shx;
+  camera.rotation.x=effectivePitch()+shy;
   camera.rotation.z=move?clamp(-move.strafe*0.014,-0.03,0.03):0;
   /* gun */
   recoil=Math.max(0,recoil-dt*7);
@@ -2200,7 +2362,8 @@ function clearField(){
 function resetPlayer(){
   player.pos.set(0,0,16); player.velY=0; player.yaw=0; player.pitch=0;
   player.hp=100; player.weapon='ak'; player.ammoBy={ak:30,m4:30,glock:15}; player.ammo=30; player.semiLatch=false;
-  player.reloading=0; player.fireCd=0; player.switchT=0; resetReloadParts(); applyWeaponVisual();
+  player.reloading=0; player.fireCd=0; player.switchT=0; clearRecoil(); recoil=0;
+  resetReloadParts(); applyWeaponVisual();
   player.hurtT=9; player.boostT=0; player.adsT=0; clearInputs();
   game.score=0; game.kills=0; game.combo=0; game.comboT=0; game.spread=0.0015; game.shake=0;
 }

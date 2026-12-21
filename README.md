@@ -5,6 +5,17 @@
 **線上遊玩：** https://vincent1021210.github.io/3D-Game-App_Test/?openExternalBrowser=1
 （在 LINE 裡點開會自動改用外部瀏覽器；即使點的是沒有參數的連結，頁面也會偵測 LINE 並跳轉外部瀏覽器）
 
+## 下載／安裝到主畫面（PWA）
+
+遊戲已用 PWA 包裝，可以像 App 一樣安裝到手機主畫面或電腦桌面，全螢幕開啟。開啟遊戲後，在標題畫面「開始遊戲」下方按「**下載遊戲（安裝到主畫面）**」即可：
+
+- **Android（Chrome）**：按下載按鈕會跳出安裝提示，確認後桌面出現「鋼鐵前線」圖示。若沒跳出提示，點 Chrome 右上角選單（⋮）→「安裝應用程式」或「加入主畫面」。
+- **iPhone / iPad（Safari）**：iOS 不支援一鍵安裝提示，按下載按鈕會顯示教學——用 Safari 開啟本頁 → 點下方「分享」→「加入主畫面」→「新增」。
+- **電腦（Chrome / Edge）**：按下載按鈕跳出安裝提示，或點網址列右側的安裝圖示，安裝後桌面會出現「鋼鐵前線」圖示。
+- 若在 LINE 裡開啟，請先改用外部瀏覽器（上面的連結會自動跳轉），再進行安裝。
+- 已安裝時，標題畫面的按鈕會顯示「已安裝到主畫面」。
+- 安裝後開啟會全螢幕遊玩；service worker 採 network-first，每次開啟先抓最新版，邀請連結與 LINE 跳轉不受快取影響，離線時也能開啟玩單人模式（多人連線仍需網路）。
+
 ## 玩法
 
 - **入口流程**：開啟遊戲先看到標題畫面，按下「開始遊戲」進入獨立的 3D 作戰大廳（與遊戲地圖完全分開的室內空間），在大廳裡選擇單人或多人、地圖與模式，按下開始才離開大廳、前往所選地圖。暫停／結算畫面回大廳，也是回到這個作戰大廳；也可以回標題畫面。
@@ -38,4 +49,4 @@
 
 ## 技術
 
-遊戲本體是單一靜態網頁（`index.html`，內含 Three.js），透過 GitHub Pages 發布；雙人真人連線另外連到 `server/` 的 Node + Socket.IO 伺服器（Render Web Service），Socket.IO client 由伺服器動態載入。單人模式不需連線。
+遊戲本體是單一靜態網頁（`index.html`，內含 Three.js），透過 GitHub Pages 發布，並以 PWA 包裝（`manifest.webmanifest`、`sw.js`、`icons/icon.svg`、`icons/icon.svg`），可安裝到主畫面全螢幕遊玩；雙人真人連線另外連到 `server/` 的 Node + Socket.IO 伺服器（Render Web Service），Socket.IO client 由伺服器動態載入。單人模式不需連線。

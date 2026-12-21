@@ -1,0 +1,25 @@
+{
+  "background_color": "#0b101a",
+  "description": "3D 第一人稱槍戰遊戲：單人打怪、雙人真人對打與合作，手機與電腦都能玩，可安裝到主畫面全螢幕遊玩。",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "zh-Hant",
+  "name": "鋼鐵前線 — 3D 槍戰遊戲",
+  "scope": "./",
+  "short_name": "鋼鐵前線",
+  "start_url": "./",
+  "theme_color": "#0b101a"
+}

@@ -5,7 +5,7 @@
      只有離線時才退回快取的 index.html，讓已安裝的遊戲能離線開啟（單人模式）。
    - 同源靜態檔案（圖示、manifest）stale-while-revalidate。
    - 跨源請求（連機伺服器 Socket.IO 等）完全不攔截、不快取。 */
-var CACHE_NAME = "steel-frontline-v5";
+var CACHE_NAME = "steel-frontline-v6";
 var PRECACHE = [
   "index.html",
   "manifest.webmanifest",

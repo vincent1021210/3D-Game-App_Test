@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#0b101a" />
-<meta name="description" content="鋼鐵前線 — 3D 第一人稱槍戰遊戲，單人打怪、AI組隊合作、雙人真人對打與合作，手機與電腦都能玩，可安裝到主畫面。" />
+<meta name="description" content="鋼鐵前線 — 3D 第一人稱槍戰遊戲，單人打怪、AI組隊合作、最多 10 人真人分隊對打與合作，手機與電腦都能玩，可安裝到主畫面。" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -455,6 +455,36 @@
   .roomCode { font-size:34px; font-weight:800; letter-spacing:.22em; color:#ffb066; line-height:1; }
   .roomCodeLab { color:#9fb0c8; font-size:12px; letter-spacing:.2em; font-weight:700; margin-bottom:5px; }
   .playerSlots { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
+  /* 人員分隊列表：每位玩家一列（名稱＋隊伍下拉＋準備狀態） */
+  .teamSummary { display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    font-size:14px; font-weight:700; color:#dbe7f5; margin:2px 0 8px; }
+  .teamSummary .vs { color:#8a97ab; font-weight:800; letter-spacing:.1em; }
+  .teamTagA { color:#5fd8ea; } .teamTagB { color:#ffa26b; }
+  .playerRows { display:flex; flex-direction:column; gap:7px; margin:0 0 14px;
+    max-height:238px; overflow-y:auto; padding-right:2px; }
+  .playerRow { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px;
+    align-items:center; padding:7px 10px 7px 13px;
+    background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.14);
+    border-left:4px solid #35c8d8; }
+  .playerRow.teamB { border-left-color:#ff8a3d; }
+  .playerRow .who { min-width:0; }
+  .playerRow .pname2 { font-size:16.5px; font-weight:800; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  .playerRow .prole { color:#9fb0c8; font-size:11.5px; letter-spacing:.1em; font-weight:700; }
+  .teamSelect { min-height:44px; min-width:104px; cursor:pointer;
+    background:rgba(4,8,14,.85); color:#fff; border:1px solid rgba(255,255,255,.32);
+    font:inherit; font-size:15px; font-weight:700; padding:6px 8px; border-radius:0; }
+  .teamSelect:focus { outline:2px solid #35c8d8; outline-offset:1px; }
+  .teamSelect:disabled { opacity:.55; cursor:not-allowed; }
+  .teamSelect.teamB { border-color:rgba(255,154,69,.75); color:#ffd9ba; }
+  .teamSelect.teamA { border-color:rgba(53,200,216,.75); color:#c8f2fa; }
+  .playerRow.emptyRow { border-left-color:rgba(255,255,255,.25); border-style:dashed;
+    color:#8a97ab; font-size:13px; justify-content:center; display:flex; padding:10px; }
+  .stepLabel { display:flex; align-items:center; gap:8px; margin:14px 0 4px; }
+  .stepLabel .stepNo { display:inline-flex; align-items:center; justify-content:center;
+    width:21px; height:21px; border-radius:50%; background:#ff7a1a; color:#fff;
+    font-size:12.5px; font-weight:800; flex:0 0 auto; }
+  .stepLabel .fieldLabel { margin:0; font-size:14px; color:#e8f0fa; }
   .playerSlot { min-height:104px; padding:14px; background:rgba(255,255,255,.055);
     border:1px solid rgba(255,255,255,.14); }
   .playerSlot.empty { border-style:dashed; color:#8a97ab; display:flex; align-items:center; justify-content:center; text-align:center; }
@@ -644,7 +674,7 @@
       <h2>遊戲大廳</h2>
       <span class="lobbySub">選單人、AI組隊或真人多人；隊友會站在展示台上，準備好就舉槍出發</span>
     </div>
-    <div class="lobbyNotice" id="connNotice"><strong>真人連線：</strong>建立房間後把代碼或邀請連結傳給朋友，對方在另一台裝置加入即可對打或合作。首次連線伺服器可能需要約一分鐘喚醒，請稍等。</div>
+    <div class="lobbyNotice" id="connNotice"><strong>真人連線：</strong>先建立房間，把代碼或邀請連結傳給朋友加入（最多 10 人）；房主再選對打／合作、大家用下拉選單分隊、選好地圖，全員準備後開始。首次連線伺服器可能需要約一分鐘喚醒，請稍等。</div>
 
     <div id="lobbyEntry">
       <div class="hubChoices" aria-label="選擇單人、多人或 AI 組隊">
@@ -652,7 +682,7 @@
           <strong>單人模式</strong><span>一個人守住機械軍團的波次攻勢</span>
         </button>
         <button type="button" class="hubBtn duo selected" id="hubDuoBtn">
-          <strong>多人模式</strong><span>和真人朋友連線：對打模式／合作模式</span>
+          <strong>多人模式</strong><span>先建立房間，再選對打／合作、用下拉分隊、選地圖（最多 10 人）</span>
         </button>
         <button type="button" class="hubBtn ai" id="hubAiBtn">
           <strong>AI組隊</strong><span>不用連線，電腦隊友陪你合作打怪物，點了直接開始</span>
@@ -684,18 +714,7 @@
           <h3 id="createRoomTitle">建立房間</h3>
           <label class="fieldLabel" for="playerNameInput">你的玩家名稱</label>
           <input class="textInput" id="playerNameInput" maxlength="12" autocomplete="nickname" value="玩家 1" />
-          <div style="height:12px"></div>
-          <span class="fieldLabel">選擇模式</span>
-          <div class="duoModeChoices" id="entryModeChoices">
-            <button type="button" class="duoModeBtn selected" data-duo-mode="pvp"><strong>對打模式</strong><span>真人對打，先取得 10 次擊殺獲勝</span></button>
-            <button type="button" class="duoModeBtn" data-duo-mode="coop"><strong>合作模式</strong><span>兩人一起迎戰怪物波次</span></button>
-          </div>
-          <span class="fieldLabel">選擇地圖</span>
-          <div class="mapChoices" id="entryMapChoices">
-            <button type="button" class="duoModeBtn mapBtn selected" data-map="training"><strong>訓練場</strong><span>黃昏工業競技場</span></button>
-            <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
-            <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
-          </div>
+          <p style="text-align:left;margin:12px 0">建立房間後依序設定：<strong>① 選對打還是合作 → ② 每位玩家用下拉選單分隊 → ③ 選地圖</strong>，全員準備後由房主開始。房間最多 10 人。</p>
           <button type="button" class="bigBtn lobbyAction" id="createRoomBtn">建立房間</button>
         </section>
 
@@ -706,8 +725,8 @@
             <input class="textInput codeInput" id="joinCodeInput" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" />
             <button type="button" class="compactBtn" id="joinRoomBtn">加入</button>
           </div>
-          <p style="text-align:left;margin:14px 0 0">朋友建立房間後，把 6 碼代碼給你，或直接開啟朋友傳來的邀請連結，會自動進入大廳並帶入房間代碼、模式與地圖。</p>
-          <p style="text-align:left;margin:10px 0 0">加入後你的角色會出現在大廳展示台上；雙方都準備好後，由房主開始遊戲，兩邊會同時離開大廳、進入所選地圖。</p>
+          <p style="text-align:left;margin:14px 0 0">朋友建立房間後，把 6 碼代碼給你，或直接開啟朋友傳來的邀請連結，會自動進入大廳並帶入房間代碼。</p>
+          <p style="text-align:left;margin:10px 0 0">加入後你的角色會出現在大廳展示台上（A 隊站左邊、B 隊站右邊）；在人員列表用下拉選單選你的隊伍，全員準備好後由房主開始，大家同時離開大廳、進入所選地圖。</p>
         </section>
       </div>
       </div>
@@ -728,24 +747,21 @@
         </div>
       </div>
 
-      <div class="playerSlots compact" id="playerSlots" aria-live="polite"></div>
+      <div class="stepLabel"><span class="stepNo">1</span><span class="fieldLabel">選擇對打還是合作（房主可更改）</span></div>
+      <div class="duoModeChoices" id="roomModeChoices" style="margin-bottom:2px">
+        <button type="button" class="duoModeBtn selected" data-duo-mode="pvp"><strong>對打模式</strong><span>A 隊 vs B 隊真人對打（人數可不對等），先取得 10 分的隊伍獲勝</span></button>
+        <button type="button" class="duoModeBtn" data-duo-mode="coop"><strong>合作模式</strong><span>一樣用下拉分小隊，但全體一起迎戰怪物波次、無友傷，倒下可復活</span></button>
+      </div>
 
-      <div class="selectionGrid">
-        <div>
-          <span class="fieldLabel">選擇模式（房主可更改）</span>
-          <div class="duoModeChoices" id="roomModeChoices">
-            <button type="button" class="duoModeBtn selected" data-duo-mode="pvp"><strong>對打模式</strong><span>真人單挑，先到 10 分獲勝</span></button>
-            <button type="button" class="duoModeBtn" data-duo-mode="coop"><strong>合作模式</strong><span>互相掩護打怪物，倒下可復活</span></button>
-          </div>
-        </div>
-        <div>
-          <span class="fieldLabel">選擇地圖（房主可更改）</span>
-          <div class="mapChoices" id="roomMapChoices">
-            <button type="button" class="duoModeBtn mapBtn selected" data-map="training"><strong>訓練場</strong><span>黃昏工業競技場</span></button>
-            <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
-            <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
-          </div>
-        </div>
+      <div class="stepLabel"><span class="stepNo">2</span><span class="fieldLabel" id="teamStepLabel">人員分隊（每人用下拉選單選隊伍）</span></div>
+      <div class="teamSummary" id="teamSummary" aria-live="polite"></div>
+      <div class="playerRows" id="playerSlots" aria-live="polite"></div>
+
+      <div class="stepLabel"><span class="stepNo">3</span><span class="fieldLabel">選擇地圖（房主可更改）</span></div>
+      <div class="mapChoices" id="roomMapChoices" style="margin-bottom:2px">
+        <button type="button" class="duoModeBtn mapBtn selected" data-map="training"><strong>訓練場</strong><span>黃昏工業競技場</span></button>
+        <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
+        <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
       </div>
 
       <div class="lobbyButtons">
@@ -872,8 +888,12 @@ refreshSoundLabels();
 
 /* ================= GameNet / Lobby =================
    真人連線：Socket.IO 連到 Render 上的連機伺服器（server/index.js）。
-   建立/加入房間、準備、模式、開始都走伺服器；遊戲中的即時事件
-   （位置、射擊、命中、怪物快照…）以 gameEvent 轉發給房間另一人。
+   流程：先建立房間（或用代碼/邀請連結加入，最多 10 人）→ 房主選
+   對打/合作 → 每位玩家用下拉選單分隊（對打 A隊 vs B隊，人數可不
+   對等；合作分 A/B 小隊、全體打怪物）→ 選地圖 → 全員準備、房主開始。
+   建立/加入、準備、模式、分隊、地圖、開始都走伺服器；遊戲中的即時
+   事件（位置、射擊、命中、怪物快照…）以 gameEvent 轉發給房間內
+   所有其他玩家。
    免費方案伺服器閒置會休眠，首次連線可能要約一分鐘喚醒，連線中
    會顯示等待狀態；連不上時使用者可改用電腦陪玩（local-ai），
    畫面會誠實標示目前是電腦陪玩、不是真人。 */
@@ -897,6 +917,13 @@ var GameNet = (function(){
   function mapName(map){
     for (var i=0;i<MAPS.length;i++) if (MAPS[i].id===map) return MAPS[i].name;
     return '訓練場';
+  }
+  var MAX_PLAYERS = 10;
+  function cleanTeam(team){ return team==='B' ? 'B' : 'A'; }
+  function teamCounts(players){
+    var counts = { A:0, B:0 };
+    (players || state.players).forEach(function(pl){ counts[cleanTeam(pl.team)]++; });
+    return counts;
   }
 
   var listeners = [];
@@ -924,6 +951,7 @@ var GameNet = (function(){
       roomCode:state.roomCode, mode:state.mode, map:state.map, selfId:state.selfId, hostId:state.hostId,
       players:state.players.map(function(p){
         return { id:p.id, name:p.name, ready:!!p.ready, isHost:!!p.isHost,
+                 team:cleanTeam(p.team),
                  connected:p.connected!==false, isAI:!!p.isAI };
       }),
       startToken:state.startToken, status:state.status, serverUrl:serverUrl
@@ -970,24 +998,40 @@ var GameNet = (function(){
     return state.players.filter(function(p){ return p.isAI; })[0] || null;
   }
   function aiName(){ return state.mode==='coop' ? 'AI 隊友' : '電腦對手'; }
-  function bothReady(){
-    return state.players.length===2 && state.players.every(function(p){ return p.ready; });
+  function allReady(){
+    return state.players.length>=2 && state.players.every(function(p){ return p.ready; });
+  }
+  /* 開始條件（與伺服器一致）：至少 2 人、全員準備；
+     對打模式兩隊都要至少 1 人。回傳 null 表示可以開始。 */
+  function startProblem(){
+    if (state.players.length<2) return '至少需要 2 位玩家才能開始（把代碼或邀請連結傳給朋友加入）';
+    if (!state.players.every(function(p){ return p.ready; })) return '全員都要先準備';
+    if (state.mode==='pvp'){
+      var counts = teamCounts();
+      if (!counts.A || !counts.B) return '對打模式兩隊都要至少 1 人，請先用下拉選單分隊';
+    }
+    return null;
   }
   function lobbyStatusText(){
     if (state.players.length<2){
       return isHost()
-        ? '房間已建立。把房間代碼或邀請連結傳給朋友，等對方加入…'
-        : '已加入房間，等待另一位玩家…';
+        ? '房間已建立。把房間代碼或邀請連結傳給朋友加入（最多 10 人），再選模式、分隊與地圖…'
+        : '已加入房間，等待其他玩家…';
     }
-    var other = state.players.filter(function(p){ return p.id!==state.selfId; })[0];
-    if (bothReady()){
-      return isHost() ? '雙方都準備好了，房主可以開始遊戲。'
-                      : '雙方都準備好了，等待房主開始遊戲…';
+    var problem = startProblem();
+    if (!problem){
+      return isHost() ? '全員都準備好了，房主可以開始遊戲。'
+                      : '全員都準備好了，等待房主開始遊戲…';
     }
-    var me = selfPlayer();
-    if (me && me.ready) return '你已準備，等待 '+(other?other.name:'對方')+' 準備…';
-    if (other && other.ready) return other.name+' 已準備，按下「我準備好了」。';
-    return '兩位玩家都到齊了，雙方按下「我準備好了」後由房主開始。';
+    if (state.mode==='pvp'){
+      var counts = teamCounts();
+      if (!counts.A || !counts.B)
+        return '目前 A 隊 '+counts.A+' 人、B 隊 '+counts.B+' 人；對打兩隊都要至少 1 人，請用下拉選單分隊。';
+    }
+    var waiting = state.players.filter(function(p){ return !p.ready; })
+      .map(function(p){ return p.id===state.selfId ? '你' : p.name; });
+    if (waiting.length) return '等待準備：'+waiting.join('、')+'（分好隊後按下「我準備好了」）';
+    return problem;
   }
   function applyRoom(room){
     if (!room) return;
@@ -997,7 +1041,7 @@ var GameNet = (function(){
     state.hostId = room.hostId;
     state.players = (room.players || []).map(function(p){
       return { id:p.id, name:p.name, ready:!!p.ready, isHost:!!p.isHost,
-               connected:true, isAI:false };
+               team:cleanTeam(p.team), connected:true, isAI:false };
     });
     if (room.state==='lobby' && state.phase!=='in-game' && state.phase!=='ended' &&
         state.phase!=='starting'){
@@ -1044,12 +1088,14 @@ var GameNet = (function(){
       if (payload && payload.map) state.map = cleanMap(payload.map);
       state.phase = 'starting';
       state.startToken++;
-      state.status = '雙方已準備，開始遊戲！';
+      state.status = '全員已準備，開始遊戲！';
       emit();
     });
     s.on('playerLeft', function(payload){
       if (socket!==s) return;
-      if (state.phase==='lobby') state.status = '對方已離開房間。';
+      if (state.phase==='lobby')
+        state.status = ((payload && payload.name) ? payload.name+' 已離開房間。' : '有玩家離開房間。')
+          + ' ' + lobbyStatusText();
       emit();
       emitEvent('peerLeft', payload || {});
     });
@@ -1057,7 +1103,7 @@ var GameNet = (function(){
       if (socket!==s) return;
       state.phase = 'lobby';
       state.players.forEach(function(p){ p.ready = false; });
-      state.status = '已回到大廳，雙方準備後由房主開始。';
+      state.status = '已回到大廳，全員準備後由房主開始。';
       emit();
       emitEvent('backToLobby', {});
     });
@@ -1183,10 +1229,10 @@ var GameNet = (function(){
 
   /* ---------- local AI fallback (only when the user chooses it) ---------- */
   function beginStartLocal(status){
-    if (!state.roomCode || !bothReady()) return false;
+    if (!state.roomCode || startProblem()) return false;
     state.phase = 'starting';
     state.startToken++;
-    state.status = status || '雙方已準備，開始遊戲！';
+    state.status = status || '全員已準備，開始遊戲！';
     emit();
     return true;
   }
@@ -1196,16 +1242,16 @@ var GameNet = (function(){
       if (!ai || state.phase!=='lobby') return;
       ai.name = aiName(); ai.ready = true;
       var me = selfPlayer();
-      if (bothReady()){
-        state.status = isHost() ? '雙方都準備好了，房主可以開始遊戲。'
-                                : '雙方已準備，電腦房主即將開始遊戲…';
+      if (!startProblem()){
+        state.status = isHost() ? '全員都準備好了，房主可以開始遊戲。'
+                                : '全員已準備，電腦房主即將開始遊戲…';
       } else {
         state.status = isHost() ? ai.name+'已準備。按下「我準備好了」後即可開始。'
                                 : '電腦房主已準備，等你按下「我準備好了」。';
       }
-      if (me && me.ready && !isHost() && bothReady()){
+      if (me && me.ready && !isHost() && !startProblem()){
         later(1100, function(){
-          if (state.phase==='lobby' && bothReady()) beginStartLocal('電腦房主已開始遊戲！');
+          if (state.phase==='lobby' && !startProblem()) beginStartLocal('電腦房主已開始遊戲！');
         });
       }
       emit();
@@ -1226,21 +1272,25 @@ var GameNet = (function(){
       state.roomCode = cleanCode(opts.code) || makeCode();
       state.selfId = 'p2'; state.hostId = 'p1';
       state.players = [
-        { id:'p1', name:aiName(), ready:true, isHost:true, connected:true, isAI:true },
-        { id:'p2', name:cleanName(opts.name,'玩家 2'), ready:false, isHost:false, connected:true, isAI:false }
+        { id:'p1', name:aiName(), ready:true, isHost:true, connected:true, isAI:true,
+          team: state.mode==='pvp' ? 'B' : 'A' },
+        { id:'p2', name:cleanName(opts.name,'玩家 2'), ready:false, isHost:false, connected:true, isAI:false,
+          team:'A' }
       ];
       state.status = '電腦陪玩：已加入本機房間。電腦房主已準備，按下「我準備好了」後開始。';
     } else {
       state.roomCode = makeCode();
       state.selfId = 'p1'; state.hostId = 'p1';
       state.players = [
-        { id:'p1', name:cleanName(opts.name,'玩家 1'), ready:false, isHost:true, connected:true, isAI:false }
+        { id:'p1', name:cleanName(opts.name,'玩家 1'), ready:false, isHost:true, connected:true, isAI:false,
+          team:'A' }
       ];
       state.status = '電腦陪玩：房間已建立，電腦玩家加入中…';
       emit();
       later(1200, function(){
         if (state.phase!=='lobby' || state.players.length!==1) return;
-        state.players.push({ id:'p2', name:aiName(), ready:false, isHost:false, connected:true, isAI:true });
+        state.players.push({ id:'p2', name:aiName(), ready:false, isHost:false, connected:true, isAI:true,
+          team: state.mode==='pvp' ? 'B' : 'A' });
         state.status = aiName()+'已加入房間，正在準備…';
         emit(); scheduleAiReady(1100);
       });
@@ -1274,7 +1324,7 @@ var GameNet = (function(){
       var a = lastAttempt || { kind:'create', name:'玩家 1', mode:state.mode };
       return startAiRoom(a.kind, a);
     },
-    /* AI組隊：不用連線，AI 隊友直接站上大廳展示台，雙方已準備，
+    /* AI組隊：不用連線，AI 隊友直接站上大廳展示台，全員已準備，
        短暫停留讓玩家看到隊友後自動出發合作打怪物。 */
     startAiTeam:function(opts){
       opts = opts || {};
@@ -1290,13 +1340,13 @@ var GameNet = (function(){
       state.roomCode = makeCode();
       state.selfId = 'p1'; state.hostId = 'p1';
       state.players = [
-        { id:'p1', name:cleanName(opts.name,'玩家 1'), ready:true, isHost:true, connected:true, isAI:false },
-        { id:'p2', name:'AI 隊友', ready:true, isHost:false, connected:true, isAI:true }
+        { id:'p1', name:cleanName(opts.name,'玩家 1'), ready:true, isHost:true, connected:true, isAI:false, team:'A' },
+        { id:'p2', name:'AI 隊友', ready:true, isHost:false, connected:true, isAI:true, team:'A' }
       ];
       state.status = 'AI組隊：AI 隊友已在展示台就位，馬上出發合作打怪物…';
       emit();
       later(1200, function(){
-        if (state.phase==='lobby' && state.transport==='local-ai' && state.mode==='coop' && bothReady()){
+        if (state.phase==='lobby' && state.transport==='local-ai' && state.mode==='coop' && !startProblem()){
           beginStartLocal('AI組隊開始！與 AI 隊友一起守住陣地。');
         }
       });
@@ -1314,8 +1364,9 @@ var GameNet = (function(){
         return true;
       }
       state.mode = mode;
-      var ai = aiPlayer(); if (ai) ai.name = aiName();
-      state.status = '模式已切換為「'+(state.mode==='coop'?'合作打怪物':'雙人對打')+'」。';
+      var ai = aiPlayer();
+      if (ai){ ai.name = aiName(); ai.team = mode==='pvp' ? 'B' : 'A'; }
+      state.status = '模式已切換為「'+(state.mode==='coop'?'合作打怪物':'分隊對打')+'」。'+lobbyStatusText();
       emit(); return true;
     },
     setMap:function(map){
@@ -1331,6 +1382,29 @@ var GameNet = (function(){
       state.status = '地圖已切換為「'+mapName(state.map)+'」。';
       emit(); return true;
     },
+    /* 分隊下拉：玩家改自己的隊，房主可改任何人的隊；改隊重置該玩家準備 */
+    setTeam:function(playerId, team){
+      if (state.phase!=='lobby') return false;
+      team = cleanTeam(team);
+      var target = state.players.filter(function(p){ return p.id===playerId; })[0];
+      if (!target) return false;
+      if (playerId!==state.selfId && !isHost()) return false;
+      if (cleanTeam(target.team)===team) return true;
+      if (isOnline()){
+        if (!socket || !socket.connected) return false;
+        socket.emit('setTeam', { playerId:playerId, team:team });
+        return true;
+      }
+      target.team = team;
+      target.ready = false;
+      state.status = target.name+' 已改到 '+team+' '+(state.mode==='coop'?'小隊':'隊')+'。'+lobbyStatusText();
+      emit();
+      if (target.isAI) scheduleAiReady(900);
+      return true;
+    },
+    startProblem:startProblem,
+    teamCounts:function(){ return teamCounts(); },
+    maxPlayers:MAX_PLAYERS,
     setReady:function(ready){
       var me = selfPlayer();
       if (!me || state.phase!=='lobby') return false;
@@ -1342,23 +1416,29 @@ var GameNet = (function(){
       me.ready = !!ready;
       if (!me.ready){
         state.status = '你已取消準備。';
-      } else if (bothReady() && !isHost()){
-        state.status = '雙方已準備，電腦房主即將開始遊戲…';
+      } else if (!startProblem() && !isHost()){
+        state.status = '全員已準備，電腦房主即將開始遊戲…';
         emit();
         later(1100, function(){
-          if (state.phase==='lobby' && bothReady()) beginStartLocal('電腦房主已開始遊戲！');
+          if (state.phase==='lobby' && !startProblem()) beginStartLocal('電腦房主已開始遊戲！');
         });
         return true;
-      } else if (bothReady()){
-        state.status = '雙方都準備好了，房主可以開始遊戲。';
+      } else if (!startProblem()){
+        state.status = '全員都準備好了，房主可以開始遊戲。';
       } else {
-        state.status = '你已準備，等待另一位玩家準備…';
+        state.status = '你已準備。'+lobbyStatusText();
       }
       emit(); return true;
     },
     startGame:function(){
       if (state.phase!=='lobby' || !isHost()) return false;
-      if (!isOnline()) return beginStartLocal('雙方已準備，開始遊戲！');
+      var problem = startProblem();
+      if (problem){
+        state.status = '還不能開始：'+problem+'。';
+        emit();
+        return false;
+      }
+      if (!isOnline()) return beginStartLocal('全員已準備，開始遊戲！');
       if (!socket || !socket.connected) return false;
       socket.timeout(10000).emit('startGame', {}, function(err, res){
         if (err || !res || !res.ok){
@@ -1391,7 +1471,7 @@ var GameNet = (function(){
           socket.emit('returnToLobby');
           state.phase = 'lobby';
           state.players.forEach(function(p){ p.ready = false; });
-          state.status = '已回到大廳，雙方準備後由房主開始。';
+          state.status = '已回到大廳，全員準備後由房主開始。';
           emit();
         } else {
           state = freshState();
@@ -1409,11 +1489,12 @@ var GameNet = (function(){
         state.status = '已回到大廳，'+ai.name+'正在重新準備…';
         emit(); scheduleAiReady(900);
       } else {
-        state.status = '已回到大廳，等待第二位玩家加入…';
+        state.status = '已回到大廳，等待電腦玩家加入…';
         emit();
         later(1300, function(){
           if (state.phase!=='lobby' || state.players.length!==1) return;
-          state.players.push({ id:'p2', name:aiName(), ready:false, isHost:false, connected:true, isAI:true });
+          state.players.push({ id:'p2', name:aiName(), ready:false, isHost:false, connected:true, isAI:true,
+            team: state.mode==='pvp' ? 'B' : 'A' });
           state.status = aiName()+'已加入房間，正在準備…'; emit(); scheduleAiReady(1000);
         });
       }
@@ -2404,13 +2485,19 @@ function drawHpBar(bar, frac){
 }
 
 /* ================= Second player (remote human or AI fallback) ================= */
-function makeNameplate(name, rival){
+/* 隊伍色：A 隊青藍、B 隊橘紅；合作模式 B 小隊改綠色（全體同陣營） */
+function teamPlateColor(team, mode){
+  if (team==='B') return mode==='coop' ? '#2ee66b' : '#ff6a4d';
+  return '#35c8d8';
+}
+function makeNameplate(name, rival, team, mode){
   var c=document.createElement('canvas'); c.width=288; c.height=76;
   var tex=new THREE.CanvasTexture(c);
   if ('colorSpace' in tex) tex.colorSpace=THREE.SRGBColorSpace;
   var spr=new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthTest:true }));
   spr.scale.set(1.85,0.49,1); spr.position.y=2.38; spr.renderOrder=18;
-  return { sprite:spr, canvas:c, tex:tex, name:name, rival:!!rival, last:-1 };
+  return { sprite:spr, canvas:c, tex:tex, name:name, rival:!!rival,
+           team:team||null, mode:mode||null, last:-1 };
 }
 function drawNameplate(plate, frac){
   var v=Math.round(clamp(frac,0,1)*50);
@@ -2419,24 +2506,29 @@ function drawNameplate(plate, frac){
   var g=plate.canvas.getContext('2d');
   g.clearRect(0,0,288,76);
   g.fillStyle='rgba(7,11,18,0.72)'; g.fillRect(24,4,240,68);
-  g.strokeStyle=plate.rival?'rgba(255,106,77,0.9)':'rgba(53,200,216,0.9)';
+  g.strokeStyle=plate.team ? teamPlateColor(plate.team, plate.mode)
+    : (plate.rival?'rgba(255,106,77,0.9)':'rgba(53,200,216,0.9)');
   g.lineWidth=3; g.strokeRect(25.5,5.5,237,65);
   g.fillStyle='#ffffff'; g.font='700 27px "PingFang TC","Microsoft JhengHei",sans-serif';
   g.textAlign='center'; g.textBaseline='middle';
-  g.fillText(plate.name,144,27,220);
+  var plateTitle = plate.team
+    ? plate.team+(plate.mode==='coop'?'小隊 · ':'隊 · ')+plate.name : plate.name;
+  g.fillText(plateTitle,144,27,220);
   g.fillStyle='rgba(255,255,255,0.18)'; g.fillRect(44,50,200,11);
-  g.fillStyle=frac>0.45?(plate.rival?'#ff8a5c':'#35c8d8'):(frac>0.22?'#ffb020':'#ff4b33');
+  g.fillStyle=frac>0.45?(plate.team?teamPlateColor(plate.team,plate.mode)
+    :(plate.rival?'#ff8a5c':'#35c8d8')):(frac>0.22?'#ffb020':'#ff4b33');
   g.fillRect(44,50,200*clamp(frac,0,1),11);
   plate.tex.needsUpdate=true;
 }
 function makeSoldier(rival, scheme){
   var g=new THREE.Group();
-  var guest = scheme==='guest';
+  var guest = scheme==='guest' || scheme==='teamB';
+  var squadB = scheme==='squadB';
   var mats={
-    uniform:new THREE.MeshStandardMaterial({ color:guest?0x6e4a22:(rival?0x71352c:0x24566b), roughness:0.72, metalness:0.12 }),
-    vest:new THREE.MeshStandardMaterial({ color:guest?0x3a2e1e:(rival?0x3c2a28:0x1e3542), roughness:0.62, metalness:0.25 }),
-    accent:new THREE.MeshStandardMaterial({ color:guest?0xff9a3d:(rival?0xff6a3d:0x35c8d8), roughness:0.45, metalness:0.3,
-      emissive:guest?0x5c2e00:(rival?0x5c1800:0x063d47), emissiveIntensity:0.7 }),
+    uniform:new THREE.MeshStandardMaterial({ color:squadB?0x2c5c38:(guest?0x6e4a22:(rival?0x71352c:0x24566b)), roughness:0.72, metalness:0.12 }),
+    vest:new THREE.MeshStandardMaterial({ color:squadB?0x1e3a28:(guest?0x3a2e1e:(rival?0x3c2a28:0x1e3542)), roughness:0.62, metalness:0.25 }),
+    accent:new THREE.MeshStandardMaterial({ color:squadB?0x2ee66b:(guest?0xff9a3d:(rival?0xff6a3d:0x35c8d8)), roughness:0.45, metalness:0.3,
+      emissive:squadB?0x0a4d22:(guest?0x5c2e00:(rival?0x5c1800:0x063d47)), emissiveIntensity:0.7 }),
     dark:new THREE.MeshStandardMaterial({ color:0x171d25, roughness:0.48, metalness:0.65 }),
     skin:new THREE.MeshStandardMaterial({ color:0xc99a76, roughness:0.8, metalness:0.02 })
   };
@@ -2500,24 +2592,77 @@ function makeSoldier(rival, scheme){
   return { group:g, parts:parts };
 }
 function removePartner(){
-  if (partner){
+  if (partner && !partner.remote){
     scene.remove(partner.group);
-    partner=null;
   }
+  partner=null;
   var box=document.getElementById('partnerHud');
   if (box) box.className='';
+}
+/* 線上其他玩家（最多 9 位）：id -> entity，remoteList 保持加入順序。
+   partner 指向第一位遠端玩家（或本機 AI），舊的單人/雙人邏輯照常運作。 */
+var remotes = {};
+var remoteList = [];
+function spawnRemotePlayer(info, mode){
+  if (remotes[info.id]) return remotes[info.id];
+  var team = info.team==='B' ? 'B' : 'A';
+  var rival = mode==='pvp' && team!==game.myTeam;
+  var scheme = team==='A' ? 'teamA' : (mode==='coop' ? 'squadB' : 'teamB');
+  var built = makeSoldier(rival, scheme);
+  var plate = makeNameplate(info.name, rival, team, mode);
+  built.group.add(plate.sprite);
+  scene.add(built.group);
+  var ent = {
+    id:info.id, name:info.name, team:team, group:built.group, parts:built.parts, plate:plate,
+    hp:100, maxHp:100, state:'alive', walkT:0, shootT:1.1, burstLeft:0, burstT:0,
+    strafeDir:1, strafeT:2, flashT:0, respawnT:0, hurtT:9, moving:false,
+    targetEnemy:null, reactT:0.8, remote:true, weapon:'ak', reloading:false,
+    netPos:null, netYaw:0, netPitch:0
+  };
+  remotes[info.id] = ent;
+  remoteList.push(ent);
+  drawNameplate(plate,1);
+  if (!partner) partner = ent;
+  return ent;
+}
+function removeRemotePlayer(id){
+  var ent = remotes[id];
+  if (!ent) return null;
+  scene.remove(ent.group);
+  delete remotes[id];
+  remoteList = remoteList.filter(function(r){ return r.id!==id; });
+  if (partner===ent) partner = remoteList[0] || null;
+  return ent;
+}
+function removeAllRemotes(){
+  remoteList.slice().forEach(function(ent){ scene.remove(ent.group); });
+  remotes = {}; remoteList = [];
+  if (partner && partner.remote) partner = null;
+}
+function aliveTeammates(){
+  /* 合作模式還站著的隊友（遠端真人或本機 AI） */
+  var list = remoteList.filter(function(r){ return r.state==='alive'; });
+  if (partner && !partner.remote && partner.state==='alive') list.push(partner);
+  return list;
+}
+function teamSpawnPoint(team, indexInTeam, teamSize, mode){
+  var spread = (indexInTeam - (teamSize-1)/2) * 2.4;
+  if (mode==='pvp' && team==='B')
+    return { pos:new THREE.Vector3(spread,0,-16), yaw:Math.PI };
+  return { pos:new THREE.Vector3(spread,0,16), yaw:0 };
 }
 function spawnPartner(mode, name){
   removePartner();
   var rival=mode==='pvp';
-  var built=makeSoldier(rival);
-  var plate=makeNameplate(name || (rival?'電腦對手':'AI 隊友'), rival);
+  var built=makeSoldier(rival, rival?'teamB':'teamA');
+  var plate=makeNameplate(name || (rival?'電腦對手':'AI 隊友'), rival, rival?'B':'A', mode);
   built.group.add(plate.sprite);
   if (rival) built.group.position.set(5,0,-15);
   else built.group.position.set(0.2,0,9.5);
   built.group.rotation.y=rival?Math.atan2(0-5,16-(-15)):Math.PI;
   scene.add(built.group);
   partner={
+    id:rival?'p2':'p2', team:rival?'B':'A',
     name:name || (rival?'電腦對手':'AI 隊友'), group:built.group, parts:built.parts, plate:plate,
     hp:100, maxHp:100, state:'alive', walkT:0, shootT:1.1, burstLeft:0, burstT:0,
     strafeDir:Math.random()<0.5?-1:1, strafeT:rand(1.4,2.6), flashT:0,
@@ -2532,8 +2677,10 @@ function spawnPartner(mode, name){
 /* ================= 3D waiting lobby =================
    The lobby is its OWN space: an indoor command hall (作戰大廳) rendered
    from a separate scene, completely apart from the outdoor dusk training
-   ground. Players wait here on lit podiums — host left (cyan), player 2
-   right (orange); an empty slot shows a pulsing ring and a 等待加入 label.
+   ground. Up to 10 players wait here on lit podiums — A 隊 on the left
+   (cyan), B 隊 on the right (orange), five spots per side; changing the
+   team dropdown moves your avatar across. An empty side shows a pulsing
+   ring and a 等待加入 label.
    Ready = gun raised, ring / spotlight / nameplate turn green. Only when
    the match starts does the view leave the hall and load the chosen map
    (the arena scene); pause / result "回大廳" returns to this hall.
@@ -2740,7 +2887,7 @@ var lobbyDust = null;    /* floating dust motes in the hall light */
         g.fillText('隊伍狀態',44,58);
         g.fillStyle='#7fd4e8'; g.font='700 30px "Arial Narrow",sans-serif';
         g.fillText('SQUAD STATUS',44,108);
-        [['#35c8d8','房主 HOST',0.92],['#ff9a3d','玩家 2 PLAYER 2',0.78]].forEach(function(row,i){
+        [['#35c8d8','A隊 TEAM A',0.92],['#ff9a3d','B隊 TEAM B',0.78]].forEach(function(row,i){
           var y=196+i*104;
           g.fillStyle=row[0]; g.beginPath(); g.arc(76,y,24,0,7); g.fill();
           g.fillStyle='#e8f6fb'; g.font='700 34px '+FONT; g.fillText(row[1],126,y-24);
@@ -2950,18 +3097,18 @@ var lobbyDust = null;    /* floating dust motes in the hall light */
 
   /* ---------- presentation stage (deck, arch, sign, podiums) ---------- */
   var deckMat = new THREE.MeshStandardMaterial({ color:0x232c3a, roughness:0.55, metalness:0.6 });
-  var deck = new THREE.Mesh(new THREE.BoxGeometry(8.4,0.18,3.8), deckMat);
+  var deck = new THREE.Mesh(new THREE.BoxGeometry(11.2,0.18,3.8), deckMat);
   deck.position.set(0,0.09,5.5); deck.receiveShadow=true; deck.castShadow=true; lobbyStage.add(deck);
-  var stripe = new THREE.Mesh(new THREE.BoxGeometry(8.4,0.05,0.12),
+  var stripe = new THREE.Mesh(new THREE.BoxGeometry(11.2,0.05,0.12),
     new THREE.MeshStandardMaterial({ color:0xff7a1a, emissive:0xcc5500, emissiveIntensity:0.9 }));
   stripe.position.set(0,0.16,7.36); lobbyStage.add(stripe);
   /* backdrop arch + sign */
   var postMat = new THREE.MeshStandardMaterial({ color:0x2e3642, roughness:0.4, metalness:0.8 });
-  [-3.7,3.7].forEach(function(x){
+  [-5.35,5.35].forEach(function(x){
     var post = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,4.3,10), postMat);
     post.position.set(x,2.15,3.1); post.castShadow=true; lobbyStage.add(post);
   });
-  var beam = new THREE.Mesh(new THREE.BoxGeometry(7.9,0.16,0.16), postMat);
+  var beam = new THREE.Mesh(new THREE.BoxGeometry(11.0,0.16,0.16), postMat);
   beam.position.set(0,4.32,3.1); lobbyStage.add(beam);
   var signCanvas = document.createElement('canvas'); signCanvas.width=1024; signCanvas.height=176;
   var sg = signCanvas.getContext('2d');
@@ -2980,44 +3127,56 @@ var lobbyDust = null;    /* floating dust motes in the hall light */
   var signBack = new THREE.Mesh(new THREE.BoxGeometry(5.7,1.04,0.07), postMat);
   signBack.position.set(0,3.72,3.08); lobbyStage.add(signBack);
 
-  [-1.65,1.65].forEach(function(x,i){
-    var slotColor = i===0 ? 0x35c8d8 : 0xff9a3d;
-    var podium = new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.14,0.2,36), deckMat);
+  [[-2.85,0x35c8d8],[2.85,0xff9a3d]].forEach(function(sideLight){
+    var pl = new THREE.PointLight(sideLight[1], 9, 11, 1.8);
+    pl.position.set(sideLight[0],3.2,6.4); lobbyStage.add(pl);
+  });
+  var slotXs = [];
+  for (var si=0;si<5;si++) slotXs.push({ x:-(0.95+si*0.95), team:'A', index:si });
+  for (var sj=0;sj<5;sj++) slotXs.push({ x:(0.95+sj*0.95), team:'B', index:sj });
+  slotXs.forEach(function(def,i){
+    var x = def.x;
+    var slotColor = def.team==='A' ? 0x35c8d8 : 0xff9a3d;
+    var podium = new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.48,0.2,28), deckMat);
     podium.position.set(x,0.28,5.5); podium.castShadow=true; podium.receiveShadow=true; lobbyStage.add(podium);
     var ringMat = new THREE.MeshStandardMaterial({ color:slotColor, emissive:slotColor, emissiveIntensity:0.85, roughness:0.4 });
-    var ringMesh = new THREE.Mesh(new THREE.TorusGeometry(1.04,0.035,10,48), ringMat);
+    var ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.44,0.028,10,40), ringMat);
     ringMesh.rotation.x = Math.PI/2; ringMesh.position.set(x,0.39,5.5); lobbyStage.add(ringMesh);
     /* spotlight cone from the arch beam */
     var coneMat = new THREE.MeshBasicMaterial({ color:slotColor, transparent:true, opacity:0.07,
       blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide });
-    var cone = new THREE.Mesh(new THREE.ConeGeometry(1.25,3.9,28,1,true), coneMat);
+    var cone = new THREE.Mesh(new THREE.ConeGeometry(0.62,3.9,24,1,true), coneMat);
     cone.position.set(x,2.32,4.55); cone.rotation.x = 0.24; lobbyStage.add(cone);
     var lampMat = new THREE.MeshStandardMaterial({ color:0x222a36, emissive:slotColor, emissiveIntensity:1.8 });
-    var lamp = new THREE.Mesh(new THREE.BoxGeometry(0.34,0.18,0.3), lampMat);
+    var lamp = new THREE.Mesh(new THREE.BoxGeometry(0.26,0.15,0.24), lampMat);
     lamp.position.set(x,4.24,3.28); lamp.rotation.x=0.5; lobbyStage.add(lamp);
-    var light = new THREE.PointLight(slotColor, 7, 8, 1.8);
-    light.position.set(x,3.1,6.1); lobbyStage.add(light);
-    /* nameplate sprite */
+    /* one real light per side (added below), not ten: forward-renderer cost.
+       slot.light is just the colour/intensity the animation lerps. */
+    var light = { color:new THREE.Color(slotColor), intensity:3.2 };
+    /* nameplate sprite (team colour border, name, ready state) */
     var c = document.createElement('canvas'); c.width=416; c.height=140;
     var tex = new THREE.CanvasTexture(c);
     if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
     var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthTest:false }));
-    spr.scale.set(2.5,0.84,1); spr.position.set(x,3.02,5.5); spr.renderOrder=19; lobbyStage.add(spr);
+    spr.scale.set(1.42,0.48,1); spr.position.set(x,2.62,5.5); spr.renderOrder=19; lobbyStage.add(spr);
     lobbySlots.push({
-      x:x, slotColor:new THREE.Color(slotColor), ringMat:ringMat, coneMat:coneMat,
+      x:x, team:def.team, index:def.index,
+      slotColor:new THREE.Color(slotColor), ringMat:ringMat, coneMat:coneMat,
       lampMat:lampMat, light:light, labelCanvas:c, labelTex:tex, labelSprite:spr,
-      avatar:null, playerId:null, ready:false, readyT:0, labelKey:'', phase:i*2.1
+      avatar:null, playerId:null, ready:false, readyT:0, labelKey:'', phase:i*1.37,
+      showEmptyLabel:def.index===0
     });
   });
 })();
-function drawLobbyLabel(slot, title, sub, ready, occupied){
+function drawLobbyLabel(slot, title, sub, ready, occupied, mode){
   var g = slot.labelCanvas.getContext('2d');
   g.clearRect(0,0,416,140);
   g.fillStyle='rgba(7,11,18,0.78)';
   g.beginPath();
   if (g.roundRect) g.roundRect(28,10,360,120,16); else g.rect(28,10,360,120);
   g.fill();
-  g.strokeStyle = ready ? '#2ee66b' : (occupied ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.30)');
+  g.strokeStyle = ready ? '#2ee66b'
+    : (occupied ? teamPlateColor(slot.team, mode) : 'rgba(255,255,255,0.30)');
   g.lineWidth=4; g.stroke();
   g.textAlign='center'; g.textBaseline='middle';
   g.fillStyle = occupied ? '#ffffff' : '#9fb0c8';
@@ -3038,14 +3197,18 @@ function syncLobbyStage(state){
   /* the hall is a separate scene: the arena (and its showcase robots)
      simply is not rendered while the lobby is up */
   state = state || GameNet.getState();
-  for (var i=0;i<2;i++){
-    var slot = lobbySlots[i];
-    var p = state.players[i] || null;
+  var byTeam = { A:[], B:[] };
+  state.players.forEach(function(pl){ byTeam[pl.team==='B'?'B':'A'].push(pl); });
+  lobbySlots.forEach(function(slot){
+    var p = byTeam[slot.team][slot.index] || null;
     if (p && slot.playerId!==p.id){
       if (slot.avatar) lobbyStage.remove(slot.avatar.group);
-      var built = makeSoldier(false, i===0 ? 'host' : 'guest');
+      var scheme = slot.team==='A' ? 'teamA'
+        : (state.mode==='coop' ? 'squadB' : 'teamB');
+      var built = makeSoldier(false, scheme);
+      built.group.scale.setScalar(0.82);
       built.group.position.set(slot.x,0.38,5.5);
-      built.group.rotation.y = i===0 ? 0.13 : -0.13;
+      built.group.rotation.y = slot.x<0 ? 0.13 : -0.13;
       lobbyStage.add(built.group);
       slot.avatar = built; slot.playerId = p.id; slot.readyT = 0;
     } else if (!p && slot.avatar){
@@ -3053,19 +3216,24 @@ function syncLobbyStage(state){
       slot.avatar = null; slot.playerId = null; slot.readyT = 0;
     }
     slot.ready = !!(p && p.ready);
-    var role = i===0 ? '房主' : '玩家 2';
-    var key = p ? (p.name+'|'+slot.ready+'|'+p.isAI+'|'+(p.id===state.selfId)) : 'empty';
+    var teamName = slot.team+(state.mode==='coop'?'小隊':'隊');
+    var key = p ? (p.name+'|'+slot.ready+'|'+p.isAI+'|'+p.isHost+'|'+state.mode+'|'+(p.id===state.selfId))
+                : ('empty|'+state.mode+'|'+!!state.roomCode+'|'+slot.showEmptyLabel);
     if (key!==slot.labelKey){
       slot.labelKey = key;
       if (p){
         drawLobbyLabel(slot, p.name+(p.id===state.selfId?'（你）':''),
-          role+(p.isAI?' · 電腦':'')+' · '+(slot.ready?'已準備 ✓':'未準備'), slot.ready, true);
-      } else {
-        drawLobbyLabel(slot, state.roomCode ? '等待朋友加入…' : role,
-          state.roomCode ? '把代碼或邀請連結傳給對方' : '建立或加入房間後站在這裡', false, false);
+          teamName+(p.isHost?' · 房主':'')+(p.isAI?' · 電腦':'')
+            +' · '+(slot.ready?'已準備 ✓':'未準備'),
+          slot.ready, true, state.mode);
+      } else if (slot.showEmptyLabel){
+        drawLobbyLabel(slot, state.roomCode ? '等待朋友加入…' : teamName,
+          state.roomCode ? '把代碼或邀請連結傳給對方' : '建立或加入房間後站在這裡',
+          false, false, state.mode);
       }
     }
-  }
+    slot.labelSprite.visible = !!p || slot.showEmptyLabel;
+  });
 }
 var lobbyGreen = new THREE.Color(0x2ee66b);
 var lobbyTmpColor = new THREE.Color();
@@ -3154,17 +3322,18 @@ function revivePartner(hp, nearPlayer){
   partner.plate.last=-1; drawNameplate(partner.plate,partner.hp/partner.maxHp);
   updateHUD();
 }
+/* 遠端真人被怪物打中（合作、房主判定）：對方 client 擁有自己的血量，
+   只把傷害寄給他本人（to），其他人收到會忽略。 */
+function damageRemote(ent, dmg, fromPos){
+  if (!ent || ent.state!=='alive' || game.matchOver) return;
+  GameNet.sendGameEvent({ t:'partnerHit', to:ent.id, dmg:dmg,
+    from: fromPos ? [fromPos.x, fromPos.z] : [ent.group.position.x, ent.group.position.z] });
+  ent.flashT=0.09;
+  ent.parts.mats.uniform.emissive.setHex(0xaa2211);
+  ent.parts.mats.uniform.emissiveIntensity=0.85;
+}
 function damagePartner(dmg, head, point, source, fromPos){
-  if (!partner || partner.state!=='alive' || game.matchOver) return;
-  if (game.netOnline && game.netHost && game.playMode==='coop' && source==='enemy'){
-    /* the partner avatar is the guest player: their client owns their HP */
-    GameNet.sendGameEvent({ t:'partnerHit', dmg:dmg,
-      from: fromPos ? [fromPos.x, fromPos.z] : [partner.group.position.x, partner.group.position.z] });
-    partner.flashT=0.09;
-    partner.parts.mats.uniform.emissive.setHex(0xaa2211);
-    partner.parts.mats.uniform.emissiveIntensity=0.85;
-    return;
-  }
+  if (!partner || partner.remote || partner.state!=='alive' || game.matchOver) return;
   partner.hp-=dmg; partner.hurtT=0; partner.flashT=0.09;
   partner.parts.mats.uniform.emissive.setHex(0xaa2211);
   partner.parts.mats.uniform.emissiveIntensity=0.85;
@@ -3180,26 +3349,28 @@ function damagePartner(dmg, head, point, source, fromPos){
     game.playMode==='pvp'?0xff8a30:0x35c8d8,4.4,0.75,7,2);
   if (game.playMode==='pvp'){
     game.kills++; game.combo++; game.comboT=4; game.score+=head?250:200;
-    scorePop((head?'爆頭擊殺 ':'擊殺 ')+game.kills+' : '+game.partnerKills,head);
+    game.teamScore.A=game.kills;
+    if (game.myId) game.playerKills[game.myId]=game.kills;
+    scorePop((head?'爆頭擊殺 ':'擊殺 ')+teamScoreText(),head);
     showHitmark(true); sfx.kill();
     partner.state='respawn'; partner.respawnT=2.6;
     partner.group.rotation.x=-Math.PI/2;
-    if (game.kills>=game.targetScore){
+    if (game.teamScore.A>=game.targetScore){
       game.matchOver=true;
-      showBanner('勝利！','你先取得 '+game.targetScore+' 次擊殺',2.4);
+      showBanner('勝利！','A 隊先取得 '+game.targetScore+' 分',2.4);
       setTimeout(function(){ if (game.playMode==='pvp' && game.matchOver) finishDuoMatch(); },900);
     } else {
-      showBanner('擊殺對手',game.kills+' : '+game.partnerKills+' · 對手即將重生',1.5);
+      showBanner('擊殺對手',teamScoreText()+' · 對手即將重生',1.5);
     }
   } else if (game.playMode==='coop'){
     partner.state='down'; partner.respawnT=8;
     partner.group.rotation.x=-Math.PI/2;
     showBanner('隊友倒下','掩護戰場，隊友將在 8 秒後復活',2.2);
     sfx.hurt();
-    if (game.mode==='dying'){
+    if (game.mode==='dying' && aliveTeammates().length===0){
       game.matchOver=true;
       player.respawnDelay=Math.min(player.respawnDelay||1.5,player.deadT+1.2);
-      showBanner('兩人皆倒下','合作任務結束',2);
+      showBanner('全員倒下','合作任務結束',2);
     }
   }
   updateHUD();
@@ -3226,8 +3397,13 @@ function partnerShootAt(targetPos, damage, accuracy, tracerColor){
   return willHit ? target : false;
 }
 function updatePartner(dt){
-  if (!partner || game.playMode==='single') return;
-  if (partner.remote){ updatePartnerOnline(dt); return; }
+  if (game.playMode==='single') return;
+  if (game.netOnline){
+    remoteList.forEach(function(ent){ updateRemoteOnline(ent, dt); });
+    updatePartnerHUD();
+    return;
+  }
+  if (!partner) return;
   var p=partner.group.position;
   if (partner.flashT>0){
     partner.flashT-=dt;
@@ -3241,7 +3417,7 @@ function updatePartner(dt){
         p.copy(partnerSpawnPoint());
         partner.group.rotation.y=Math.atan2(player.pos.x-p.x,player.pos.z-p.z);
         revivePartner(100,false);
-        showBanner('對手已重生',game.kills+' : '+game.partnerKills,1.2);
+        showBanner('對手已重生',teamScoreText(),1.2);
       } else {
         revivePartner(65,true);
         showBanner('隊友已復活','繼續互相掩護！',1.6);
@@ -3343,16 +3519,63 @@ function updatePartner(dt){
   updatePartnerHUD();
 }
 
-/* ================= Online play (real human peer) =================
-   State sync ~18Hz with interpolation on the receiving side. PvP: the
-   shooter judges hits, the victim applies damage and reports death, so
-   both scoreboards agree. Co-op: the host drives monsters/pickups and
-   broadcasts snapshots ~10Hz; the guest reports monster hits to the host. */
+/* ================= Online play (real humans, up to 10) =================
+   State sync ~18Hz with interpolation on the receiving side; the server
+   forwards every gameEvent to all other players in the room, and events
+   carry from/to ids so each client only applies what is addressed to it.
+   PvP: the shooter judges hits (enemy team only — no friendly fire), the
+   victim applies damage and reports death with the killer's id; the host
+   counts team score + per-player kills and broadcasts them. Co-op: the
+   host drives monsters/pickups and broadcasts snapshots ~10Hz; guests
+   report monster hits to the host, who credits the shooter. Squads in
+   co-op only colour nameplates — everyone fights the monsters together. */
+function teamScoreText(){
+  return 'A隊 '+game.teamScore.A+' : '+game.teamScore.B+' B隊';
+}
+function rosterName(id){
+  for (var i=0;i<game.roster.length;i++) if (game.roster[i].id===id) return game.roster[i].name;
+  return '玩家';
+}
+function rosterTeam(id){
+  for (var i=0;i<game.roster.length;i++) if (game.roster[i].id===id) return game.roster[i].team;
+  return 'A';
+}
+function applyScoreSync(ts, pk){
+  if (ts){ game.teamScore.A=ts.A||0; game.teamScore.B=ts.B||0; }
+  if (pk){
+    game.playerKills=pk;
+    if (game.myId && pk[game.myId]!=null) game.kills=pk[game.myId];
+    var others=0;
+    Object.keys(pk).forEach(function(id){ if (id!==game.myId) others+=pk[id]||0; });
+    game.partnerKills=others;
+  }
+}
+function broadcastScore(){
+  GameNet.sendGameEvent({ t:'score', ts:game.teamScore, pk:game.playerKills });
+}
+/* 房主計分：擊殺計入擊殺者隊伍與個人；達標即結束並通知全員 */
+function countPvpKill(killerId, victimId){
+  if (!game.netHost || game.matchOver) return;
+  var team=rosterTeam(killerId);
+  game.teamScore[team]++;
+  game.playerKills[killerId]=(game.playerKills[killerId]||0)+1;
+  if (killerId===game.myId) game.kills=game.playerKills[killerId];
+  broadcastScore();
+  if (game.teamScore[team]>=game.targetScore){
+    game.matchOver=true;
+    GameNet.sendGameEvent({ t:'matchEnd', ts:game.teamScore, pk:game.playerKills });
+    showBanner(team===game.myTeam?'勝利！':'敗北',
+      team+' 隊先取得 '+game.targetScore+' 分 · '+teamScoreText(),2.4);
+    setTimeout(function(){ if (game.playMode==='pvp' && game.matchOver) finishDuoMatch(); },900);
+  }
+  updateHUD();
+}
 var netSendT = 0, netSnapT = 0;
-function setPartnerWeapon(w){
-  if (!partner) return;
-  partner.weapon = w;
-  var parts = partner.parts;
+function setPartnerWeapon(w, ent){
+  ent = ent || partner;
+  if (!ent) return;
+  ent.weapon = w;
+  var parts = ent.parts;
   if (w==='glock'){
     parts.gun.scale.set(0.9,0.9,0.52);
     parts.gunStock.visible=false; parts.gunMag.visible=false; parts.gunBarrel.visible=false;
@@ -3373,37 +3596,35 @@ function angleLerp(cur, target, k){
   while(d<-Math.PI)d+=Math.PI*2;
   return cur + d*k;
 }
-function updatePartnerOnline(dt){
-  var p = partner.group.position;
-  if (partner.flashT>0){
-    partner.flashT-=dt;
-    if (partner.flashT<=0) partner.parts.mats.uniform.emissiveIntensity=0;
+function updateRemoteOnline(ent, dt){
+  var p = ent.group.position;
+  if (ent.flashT>0){
+    ent.flashT-=dt;
+    if (ent.flashT<=0) ent.parts.mats.uniform.emissiveIntensity=0;
   }
-  if (partner.state==='respawn' || partner.state==='down'){
-    partner.respawnT = Math.max(0, partner.respawnT-dt);
-    updatePartnerHUD();
+  if (ent.state==='respawn' || ent.state==='down'){
+    ent.respawnT = Math.max(0, ent.respawnT-dt);
     return;
   }
-  if (partner.netPos){
-    var dx=partner.netPos.x-p.x, dz=partner.netPos.z-p.z;
+  if (ent.netPos){
+    var dx=ent.netPos.x-p.x, dz=ent.netPos.z-p.z;
     var dist=Math.sqrt(dx*dx+dz*dz);
-    if (dist>7){ p.copy(partner.netPos); partner.moving=false; }
+    if (dist>7){ p.copy(ent.netPos); ent.moving=false; }
     else {
       var k=1-Math.exp(-dt*14);
-      p.x+=dx*k; p.z+=dz*k; p.y+=(partner.netPos.y-p.y)*k;
-      partner.moving = dist>0.05;
-      if (partner.moving) partner.walkT += dt*(3+dist*9);
+      p.x+=dx*k; p.z+=dz*k; p.y+=(ent.netPos.y-p.y)*k;
+      ent.moving = dist>0.05;
+      if (ent.moving) ent.walkT += dt*(3+dist*9);
     }
   }
-  partner.group.rotation.y = angleLerp(partner.group.rotation.y, partner.netYaw, Math.min(1,dt*14));
-  var swing=Math.sin(partner.walkT)*(partner.moving?0.62:0.04);
-  partner.parts.legL.rotation.x=swing;
-  partner.parts.legR.rotation.x=-swing;
-  partner.parts.armL.rotation.x=swing*0.08;
-  partner.parts.armR.rotation.x=-swing*0.08;
-  partner.parts.gun.rotation.x=-0.03-partner.netPitch;
-  partner.parts.head.rotation.x=-partner.netPitch*0.65;
-  updatePartnerHUD();
+  ent.group.rotation.y = angleLerp(ent.group.rotation.y, ent.netYaw, Math.min(1,dt*14));
+  var swing=Math.sin(ent.walkT)*(ent.moving?0.62:0.04);
+  ent.parts.legL.rotation.x=swing;
+  ent.parts.legR.rotation.x=-swing;
+  ent.parts.armL.rotation.x=swing*0.08;
+  ent.parts.armR.rotation.x=-swing*0.08;
+  ent.parts.gun.rotation.x=-0.03-ent.netPitch;
+  ent.parts.head.rotation.x=-ent.netPitch*0.65;
 }
 function updateNetSync(dt){
   if (!game.netOnline || game.playMode==='single') return;
@@ -3420,7 +3641,7 @@ function updateNetSync(dt){
       reloading: player.reloading>0, moving: moveInputMag()>0.1
     };
     if (game.netHost){
-      msg.hk = game.kills; msg.gk = game.partnerKills;
+      msg.ts = game.teamScore; msg.pk = game.playerKills;
       if (game.playMode==='pvp') msg.tl = +game.timeLeft.toFixed(2);
       if (game.playMode==='coop'){ msg.score = game.score; msg.wave = game.wave; }
     }
@@ -3432,7 +3653,7 @@ function updateNetSync(dt){
       netSnapT = 0.1;
       GameNet.sendGameEvent({
         t:'monsters', wave:game.wave, score:game.score,
-        hk:game.kills, gk:game.partnerKills,
+        ts:game.teamScore, pk:game.playerKills,
         list: enemies.map(function(e){
           var ep=e.group.position;
           return [e.netId, e.type, +ep.x.toFixed(2), +ep.y.toFixed(2), +ep.z.toFixed(2),
@@ -3453,45 +3674,53 @@ function remotePanGain(fromPos){
   return { dist:dist, pan:clamp((dx*rightX+dz*rightZ)/dist,-1,1) };
 }
 function applyRemoteState(m){
-  if (!partner) return;
-  if (!partner.netPos) partner.netPos = new THREE.Vector3(m.x,m.y||0,m.z);
-  else partner.netPos.set(m.x,m.y||0,m.z);
-  partner.netYaw = (m.yaw||0) + Math.PI;
-  partner.netPitch = m.pitch||0;
-  partner.reloading = !!m.reloading;
-  if (m.weapon) setPartnerWeapon(m.weapon);
-  var wasState = partner.state;
-  partner.hp = clamp(m.hp!=null?m.hp:100, 0, partner.maxHp);
+  var ent = remotes[m.from];
+  if (!ent){
+    /* roster member we have not spawned yet (e.g. state beat the roster) */
+    var info=null;
+    for (var i=0;i<game.roster.length;i++) if (game.roster[i].id===m.from) info=game.roster[i];
+    if (!info) return;
+    ent = spawnRemotePlayer(info, game.playMode);
+  }
+  if (!ent.netPos) ent.netPos = new THREE.Vector3(m.x,m.y||0,m.z);
+  else ent.netPos.set(m.x,m.y||0,m.z);
+  ent.netYaw = (m.yaw||0) + Math.PI;
+  ent.netPitch = m.pitch||0;
+  ent.reloading = !!m.reloading;
+  if (m.weapon && m.weapon!==ent.weapon) setPartnerWeapon(m.weapon, ent);
+  var wasState = ent.state;
+  ent.hp = clamp(m.hp!=null?m.hp:100, 0, ent.maxHp);
   if (m.alive && wasState!=='alive'){
-    partner.state='alive'; partner.respawnT=0;
-    partner.group.visible=true;
-    partner.group.rotation.x=0;
-    partner.group.position.copy(partner.netPos);
-    partner.plate.sprite.visible=true;
-    partner.plate.last=-1;
+    ent.state='alive'; ent.respawnT=0;
+    ent.group.visible=true;
+    ent.group.rotation.x=0;
+    ent.group.position.copy(ent.netPos);
+    ent.plate.sprite.visible=true;
+    ent.plate.last=-1;
     if (game.mode==='playing' || game.mode==='dying'){
-      if (game.playMode==='pvp') showBanner('對手已重生',game.kills+' : '+game.partnerKills,1.2);
-      else { showBanner('隊友已復活','繼續互相掩護！',1.6); sfx.pickup(); }
+      if (game.playMode==='pvp'){
+        if (ent.team!==game.myTeam) showBanner(ent.name+' 已重生',teamScoreText(),1.2);
+      } else { showBanner(ent.name+' 已復活','繼續互相掩護！',1.6); sfx.pickup(); }
     }
   } else if (!m.alive && wasState==='alive'){
-    partner.state = game.playMode==='pvp' ? 'respawn' : 'down';
-    partner.respawnT = game.playMode==='pvp' ? 2.6 : 8;
-    partner.group.rotation.x=-Math.PI/2;
-    partner.plate.sprite.visible=false;
-    if (game.playMode==='coop'){
-      if (game.mode==='dying'){
+    ent.state = game.playMode==='pvp' ? 'respawn' : 'down';
+    ent.respawnT = game.playMode==='pvp' ? 2.6 : 8;
+    ent.group.rotation.x=-Math.PI/2;
+    ent.plate.sprite.visible=false;
+    if (game.playMode==='coop' && (game.mode==='playing' || game.mode==='dying')){
+      if (game.mode==='dying' && aliveTeammates().length===0 && !game.matchOver){
         game.matchOver=true;
-        showBanner('兩人皆倒下','合作任務結束',2);
+        showBanner('全員倒下','合作任務結束',2);
       } else if (game.mode==='playing'){
-        showBanner('隊友倒下','掩護戰場，隊友將在 8 秒後復活',2.2);
+        showBanner(ent.name+' 倒下','掩護戰場，隊友將在 8 秒後復活',2.2);
         sfx.hurt();
       }
     }
   }
-  drawNameplate(partner.plate, Math.max(0,partner.hp)/partner.maxHp);
-  if (!game.netHost && m.hk!=null){
-    /* host is authoritative for score / timer */
-    game.partnerKills = m.hk; game.kills = m.gk;
+  drawNameplate(ent.plate, Math.max(0,ent.hp)/ent.maxHp);
+  if (!game.netHost && (m.ts || m.pk)){
+    /* host is authoritative for team score / per-player kills / timer */
+    applyScoreSync(m.ts, m.pk);
     if (game.playMode==='pvp' && m.tl!=null && Math.abs(m.tl-game.timeLeft)>0.35){
       game.timeLeft = m.tl; game.lastTimerSecond = -1;
     }
@@ -3508,10 +3737,10 @@ function applyMonsterSnapshot(m){
     var first = game.wave===0;
     game.wave = m.wave;
     if (!first || m.wave>1){ showBanner('WAVE '+m.wave,'與隊友一起守住陣地',2.2); sfx.wave(); }
-    else { showBanner('合作打怪物','與'+(partner?partner.name:'隊友')+'一起守住陣地',2.2); sfx.wave(); }
+    else { showBanner('合作打怪物','全體隊友一起守住陣地',2.2); sfx.wave(); }
   }
   if (m.score!=null) game.score=m.score;
-  if (m.hk!=null){ game.partnerKills=m.hk; game.kills=m.gk; }
+  applyScoreSync(m.ts, m.pk);
   var seen={};
   (m.list||[]).forEach(function(row){
     var id=row[0]; seen[id]=true;
@@ -3565,43 +3794,53 @@ function handleNetGameEvent(m){
   switch(m.t){
     case 'state': applyRemoteState(m); break;
     case 'shot': {
-      if (!partner) break;
-      if (m.weapon) setPartnerWeapon(m.weapon);
+      var shooter=remotes[m.from];
+      if (!shooter) break;
+      if (m.weapon && m.weapon!==shooter.weapon) setPartnerWeapon(m.weapon, shooter);
       var from=new THREE.Vector3();
-      partner.parts.muzzle.getWorldPosition(from);
+      shooter.parts.muzzle.getWorldPosition(from);
       var to=new THREE.Vector3(m.to[0],m.to[1],m.to[2]);
-      tracer(from,to,game.playMode==='pvp'?0xff5040:0x35c8d8);
+      var enemyShot = game.playMode==='pvp' && shooter.team!==game.myTeam;
+      tracer(from,to,enemyShot?0xff5040:0x35c8d8);
       burst(from.x,from.y,from.z,6,0xffc060,1.5,0.2,0,0);
-      var pg=remotePanGain(partner.group.position);
+      var pg=remotePanGain(shooter.group.position);
       sfx.remoteShoot(pg.dist, pg.pan, m.weapon);
       break;
     }
     case 'hit':
-      if (game.playMode==='pvp' && partner) hurtPlayer(m.dmg||10, partner.group.position);
+      /* 只打敵隊：同隊的子彈不會寄 hit（射手端就擋下），這裡再驗一次 */
+      if (game.playMode==='pvp' && (!m.to || m.to===game.myId)
+          && rosterTeam(m.from)!==game.myTeam){
+        game.lastHitBy=m.from;
+        var attacker=remotes[m.from];
+        hurtPlayer(m.dmg||10, attacker?attacker.group.position:null);
+      }
       break;
     case 'died':
       if (game.playMode==='pvp'){
-        if (m.partnerKills!=null){ game.kills=m.partnerKills; game.partnerKills=m.kills; }
-        game.combo++; game.comboT=4;
-        scorePop('擊殺 '+game.kills+' : '+game.partnerKills,false);
-        showHitmark(true); sfx.kill();
-        if (game.kills>=game.targetScore && !game.matchOver){
-          game.matchOver=true;
-          showBanner('勝利！','你先取得 '+game.targetScore+' 次擊殺',2.4);
-          GameNet.sendGameEvent({ t:'matchEnd' });
-          setTimeout(function(){ if (game.playMode==='pvp' && game.matchOver) finishDuoMatch(); },900);
-        } else {
-          showBanner('擊殺對手',game.kills+' : '+game.partnerKills+' · 對手即將重生',1.5);
+        if (game.netHost) countPvpKill(m.killer, m.from);
+        if (m.killer===game.myId){
+          game.combo++; game.comboT=4;
+          scorePop('擊殺 '+rosterName(m.from)+' · '+teamScoreText(),false);
+          showHitmark(true); sfx.kill();
+          if (!game.matchOver)
+            showBanner('擊殺 '+rosterName(m.from),teamScoreText()+' · 對手即將重生',1.5);
+        } else if (rosterTeam(m.killer)===game.myTeam){
+          scorePop(rosterName(m.killer)+' 擊殺 '+rosterName(m.from)+' · '+teamScoreText(),false);
         }
         updateHUD();
       }
+      break;
+    case 'score':
+      if (!game.netHost){ applyScoreSync(m.ts, m.pk); updateHUD(); }
       break;
     case 'monsterHit': {
       if (!game.netHost) break;
       for (var i=0;i<enemies.length;i++){
         if (enemies[i].netId===m.id && enemies[i].state==='alive'){
+          /* 擊殺記在開槍的客人身上（m.from），結算顯示每人擊殺 */
           damageEnemy(enemies[i], m.dmg||10, !!m.head,
-            new THREE.Vector3(m.point[0],m.point[1],m.point[2]), 'partner');
+            new THREE.Vector3(m.point[0],m.point[1],m.point[2]), m.from);
           break;
         }
       }
@@ -3618,9 +3857,11 @@ function handleNetGameEvent(m){
       break;
     }
     case 'partnerHit':
-      hurtPlayer(m.dmg||8, new THREE.Vector3(m.from[0],1.3,m.from[1]));
+      if (!m.to || m.to===game.myId)
+        hurtPlayer(m.dmg||8, new THREE.Vector3(m.from[0],1.3,m.from[1]));
       break;
     case 'pickupEffect':
+      if (m.to && m.to!==game.myId) break;
       if (m.kind==='health'){
         player.hp=Math.min(100,player.hp+38);
         scorePop('醫療 +38',false);
@@ -3644,6 +3885,7 @@ function handleNetGameEvent(m){
       sfx.pickup(); updateHUD();
       break;
     case 'matchEnd':
+      applyScoreSync(m.ts, m.pk);
       if ((game.mode==='playing' || game.mode==='dying') && !game.matchOver){
         game.matchOver=true;
         finishDuoMatch();
@@ -3654,6 +3896,7 @@ function handleNetGameEvent(m){
   }
 }
 function onPeerGone(reason){
+  /* 自己與伺服器斷線：本局無法繼續 */
   if (!game.netOnline || game.playMode==='single') return;
   if (game.mode!=='playing' && game.mode!=='dying' && game.mode!=='paused') return;
   game.peerGone = true;
@@ -3662,14 +3905,48 @@ function onPeerGone(reason){
   clearInputs(); keys={};
   if (document.exitPointerLock) document.exitPointerLock();
   $('pauseScreen').querySelector('p').textContent =
-    reason==='disconnected' ? '與連機伺服器的連線已中斷，本局無法繼續。'
-                            : '對方已離開／斷線，本局結束。';
+    '與連機伺服器的連線已中斷，本局無法繼續。';
   $('resumeBtn').classList.add('hiddenPanel');
   $('restartBtn1').classList.add('hiddenPanel');
   $('pauseLobbyBtn').classList.remove('hiddenPanel');
   hideAllOverlays();
   $('pauseScreen').classList.remove('hidden');
-  showBanner('連線中斷','對方已離開，可回大廳或主選單',2.4);
+  showBanner('連線中斷','可回大廳或主選單',2.4);
+}
+function onPeerLeft(payload){
+  /* 有玩家離開/斷線：移除他的角色，其他人繼續打。
+     房主離開時伺服器會指派新房主；若輪到我，合作模式改由我驅動怪物。 */
+  if (!game.netOnline || game.playMode==='single') return;
+  if (game.mode!=='playing' && game.mode!=='dying' && game.mode!=='paused') return;
+  var id = payload && payload.id;
+  var ent = id ? removeRemotePlayer(id) : null;
+  var name = (payload && payload.name) || (ent && ent.name) || '有玩家';
+  game.roster = game.roster.filter(function(r){ return r.id!==id; });
+  showBanner(name+' 已離開','其他玩家繼續戰鬥',1.8);
+  setTimeout(function(){
+    var st=GameNet.getState();
+    if (!game.netHost && st.selfId && st.selfId===st.hostId
+        && (game.mode==='playing' || game.mode==='dying')){
+      game.netHost=true;
+      if (game.playMode==='coop' && game.wave<1) game.wave=1;
+      showBanner('你成為新房主',
+        game.playMode==='coop' ? '改由你驅動怪物，繼續守住陣地' : '由你計分，繼續戰鬥',2.2);
+    }
+  }, 350);
+  if (game.playMode==='pvp' && !game.matchOver){
+    var enemyLeft = game.roster.some(function(r){ return r.team!==game.myTeam; });
+    if (!enemyLeft){
+      game.matchOver=true;
+      showBanner('勝利！','敵隊已全員離開 · '+teamScoreText(),2.2);
+      setTimeout(function(){ if (game.playMode==='pvp' && game.matchOver) finishDuoMatch(); },900);
+    }
+  }
+  if (game.playMode==='coop' && game.mode==='dying'
+      && aliveTeammates().length===0 && !game.matchOver){
+    game.matchOver=true;
+    showBanner('全員倒下','合作任務結束',2);
+  }
+  updateHUD();
 }
 
 /* ================= Game state ================= */
@@ -3704,7 +3981,11 @@ var game = {
   wave:0, score:0, kills:0, combo:0, comboT:0,
   spawnQueue:[], spawnT:0, betweenT:0, time:0, shake:0, spread:0, baseFov:72,
   partnerKills:0, timeLeft:180, targetScore:10, matchOver:false, lastTimerSecond:-1,
-  netOnline:false, netHost:false, menuOpen:false, peerGone:false, mapId:'training'
+  netOnline:false, netHost:false, menuOpen:false, peerGone:false, mapId:'training',
+  /* 多人分隊：myTeam/roster 來自房間，teamScore 為隊伍比分，
+     playerKills 為每人擊殺（房主權威、隨 state 同步給全員） */
+  myId:null, myTeam:'A', roster:[], teamScore:{ A:0, B:0 }, playerKills:{},
+  lastHitBy:null
 };
 var player = {
   pos:new THREE.Vector3(0,0,16), velY:0, yaw:0, pitch:0,
@@ -3957,8 +4238,36 @@ function formatClock(seconds){
 }
 function updatePartnerHUD(){
   var box=$('partnerHud');
-  if (!partner || game.playMode==='single'){
+  if (game.playMode==='single' || (!partner && !game.netOnline)){
     box.className=''; return;
+  }
+  if (game.netOnline){
+    /* 多人：顯示隊伍人數/存活，不再只盯一位玩家 */
+    box.className='on'+(game.playMode==='pvp'?' rival':'');
+    var counts={ A:0, B:0 }, alive={ A:0, B:0 };
+    game.roster.forEach(function(r){
+      counts[r.team]++;
+      var isAlive = r.id===game.myId ? (game.mode==='playing' && player.hp>0)
+        : (remotes[r.id] && remotes[r.id].state==='alive');
+      if (isAlive) alive[r.team]++;
+    });
+    if (game.playMode==='pvp'){
+      $('partnerName').textContent='A隊 '+counts.A+'人 vs B隊 '+counts.B+'人';
+      $('partnerStatus').textContent='你：'+game.myTeam+'隊 · 存活 A '+alive.A+' / B '+alive.B
+        +' · 你擊殺 '+(game.playerKills[game.myId]||0);
+      var mine=counts[game.myTeam]||1;
+      $('partnerHpBar').style.width=clamp(alive[game.myTeam]/mine*100,0,100)+'%';
+    } else {
+      var total=game.roster.length, up=alive.A+alive.B;
+      $('partnerName').textContent='隊友存活 '+up+' / '+total;
+      var down=remoteList.filter(function(r){ return r.state!=='alive'; })
+        .map(function(r){ return r.name; });
+      $('partnerStatus').textContent=down.length
+        ? '倒下：'+down.join('、')+'（即將復活）'
+        : '全員存活 · 你是'+game.myTeam+'小隊';
+      $('partnerHpBar').style.width=clamp(total?up/total*100:100,0,100)+'%';
+    }
+    return;
   }
   box.className='on'+(game.playMode==='pvp'?' rival':'');
   $('partnerName').textContent=partner.name;
@@ -3975,13 +4284,14 @@ function updatePartnerHUD(){
 }
 function updateHUD(){
   if (game.playMode==='pvp'){
-    $('killLab').textContent='你 YOU';
-    $('killVal').textContent=game.kills;
+    $('killLab').textContent='A隊'+(game.myTeam==='A'?'（你）':'');
+    $('killVal').textContent=game.teamScore.A;
     $('waveLab').textContent='剩餘時間 TIME';
     $('waveVal').textContent=formatClock(game.timeLeft);
-    $('scoreLab').textContent='對手 RIVAL';
-    $('scoreVal').textContent=game.partnerKills;
-    $('combo').textContent='目標 '+game.targetScore+' 分';
+    $('scoreLab').textContent='B隊'+(game.myTeam==='B'?'（你）':'');
+    $('scoreVal').textContent=game.teamScore.B;
+    $('combo').textContent='你擊殺 '+(game.playerKills[game.myId]||game.kills)
+      +' · 先到 '+game.targetScore+' 分獲勝';
   } else if (game.playMode==='coop'){
     $('killLab').textContent='你的擊殺';
     $('killVal').textContent=game.kills;
@@ -4090,11 +4400,19 @@ function spawnEnemy(type, atPos, idle){
     state: idle?'idle':'alive', walkT:rand(0,6), strafeDir:Math.random()<0.5?-1:1,
     strafeT:rand(1.5,3.5), shootT:rand(1.2,2.6), meleeT:0, flashT:0, dieT:0,
     hoverSeed:rand(0,9),
-    targetKind:(game.playMode==='coop' && partner && Math.random()<0.38)?'partner':'player'
+    targetId: pickEnemyTargetId()
   };
   drawHpBar(bar,1);
   enemies.push(e);
   return e;
+}
+function pickEnemyTargetId(){
+  /* 合作：怪物隨機挑一位還站著的玩家（自己/遠端隊友/AI 隊友） */
+  if (game.playMode!=='coop') return 'self';
+  var ids=['self'];
+  remoteList.forEach(function(r){ if (r.state==='alive') ids.push(r.id); });
+  if (partner && !partner.remote && partner.state==='alive') ids.push('partner');
+  return ids[Math.floor(Math.random()*ids.length)];
 }
 function waveComposition(w){
   var q=[], i, n;
@@ -4103,7 +4421,8 @@ function waveComposition(w){
   if (w>=3){ n=w-1; for(i=0;i<n;i++)q.push('drone'); }
   if (w>=4){ n=Math.floor((w-1)/2); for(i=0;i<n;i++)q.push('heavy'); }
   if (game.playMode==='coop'){
-    var extra=Math.ceil(q.length*0.35);
+    var squadSize=Math.max(2, game.roster.length||2);
+    var extra=Math.ceil(q.length*(0.35+(squadSize-2)*0.22));
     for(i=0;i<extra;i++)q.push(w>=2 && i%3===2 ? 'rusher' : 'grunt');
     if (w>=3)q.push('drone');
   }
@@ -4310,13 +4629,20 @@ function shoot(){
       if (th>0&&th<bestT){bestT=th;hitEnemy=e;hitHead=true;}
     }
   });
-  var hitPartner=false;
-  if (game.playMode==='pvp' && partner && partner.state==='alive'){
-    var pp=partner.group.position;
-    var tb2=raySphere(origin,dir,_v1.set(pp.x,pp.y+1.32,pp.z),0.58);
-    if (tb2>0&&tb2<bestT){bestT=tb2;hitEnemy=null;hitPartner=true;hitHead=false;}
-    var th2=raySphere(origin,dir,_v2.set(pp.x,pp.y+1.92,pp.z),0.34);
-    if (th2>0&&th2<bestT){bestT=th2;hitEnemy=null;hitPartner=true;hitHead=true;}
+  var hitPartner=false, hitRemote=null;
+  if (game.playMode==='pvp'){
+    /* 只能打敵隊：同隊玩家不會被判定命中（無友傷），子彈直接穿過 */
+    var targets = game.netOnline
+      ? remoteList.filter(function(r){ return r.team!==game.myTeam; })
+      : (partner && !partner.remote ? [partner] : []);
+    targets.forEach(function(ent){
+      if (ent.state!=='alive') return;
+      var pp=ent.group.position;
+      var tb2=raySphere(origin,dir,_v1.set(pp.x,pp.y+1.32,pp.z),0.58);
+      if (tb2>0&&tb2<bestT){bestT=tb2;hitEnemy=null;hitPartner=true;hitRemote=ent;hitHead=false;}
+      var th2=raySphere(origin,dir,_v2.set(pp.x,pp.y+1.92,pp.z),0.34);
+      if (th2>0&&th2<bestT){bestT=th2;hitEnemy=null;hitPartner=true;hitRemote=ent;hitHead=true;}
+    });
   }
   var wallT=140;
   colliders.forEach(function(c){
@@ -4337,7 +4663,7 @@ function shoot(){
     var dmg=cfg.dmg*(boosted?1.45:1)*(hitHead?2.15:1);
     if (hitPartner && game.netOnline){
       /* shooter judges the hit; the victim's client applies the damage */
-      GameNet.sendGameEvent({ t:'hit', dmg:dmg, head:hitHead });
+      GameNet.sendGameEvent({ t:'hit', to:hitRemote?hitRemote.id:null, dmg:dmg, head:hitHead });
       burst(end.x,end.y,end.z,hitHead?13:8,hitHead?0xffd23e:0xff7a5c,3,0.42,6,1);
       showHitmark(false);
       if (hitHead)sfx.headshot(); else sfx.hit();
@@ -4371,13 +4697,17 @@ function damageEnemy(e,dmg,head,point,source){
     e.state='dying'; e.dieT=0;
     e.bar.sprite.visible=false;
     var pts;
-    if (source==='partner'){
+    if (source!=='player'){
+      /* 隊友（真人客人或 AI）擊殺：記在開槍者身上 */
+      game.playerKills[source]=(game.playerKills[source]||0)+1;
       game.partnerKills++;
       pts=Math.round(e.cfg.score*0.6*(head?1.5:1));
       game.score+=pts;
-      if (Math.random()<0.35) scorePop('隊友擊殺 +'+pts,false);
+      if (Math.random()<0.35)
+        scorePop((source==='partner'?'隊友':rosterName(source))+'擊殺 +'+pts,false);
     } else {
       game.kills++; game.combo++; game.comboT=4;
+      if (game.myId) game.playerKills[game.myId]=game.kills;
       pts=Math.round(e.cfg.score*comboMult()*(head?1.5:1));
       game.score+=pts;
       scorePop((head?'爆頭 ':'')+'+'+pts, head);
@@ -4446,41 +4776,68 @@ function hurtPlayer(dmg, fromPos){
     player.hp=0; game.mode='dying'; player.deadT=0; clearInputs();
     clearRecoil(); recoil=0;
     if (game.playMode==='pvp'){
-      game.partnerKills++; game.combo=0;
+      game.combo=0;
       player.respawnDelay=1.45;
-      if (game.partnerKills>=game.targetScore){
-        game.matchOver=true;
-        showBanner('對手獲勝',game.kills+' : '+game.partnerKills,2.2);
+      if (game.netOnline){
+        /* 房主收到 died 後計分；若我就是房主，直接在本地計 */
+        if (game.netHost) countPvpKill(game.lastHitBy, game.myId);
+        if (!game.matchOver)
+          showBanner('你被 '+(game.lastHitBy?rosterName(game.lastHitBy):'對手')+' 擊殺',
+            teamScoreText()+' · 即將在自己隊伍出生側重生',1.6);
       } else {
-        showBanner('你被擊殺',game.kills+' : '+game.partnerKills+' · 即將重生',1.6);
+        game.partnerKills++; game.teamScore.B=game.partnerKills;
+        if (partner) game.playerKills[partner.id]=game.partnerKills;
+        if (game.teamScore.B>=game.targetScore){
+          game.matchOver=true;
+          showBanner('B 隊獲勝',teamScoreText(),2.2);
+        } else {
+          showBanner('你被擊殺',teamScoreText()+' · 即將重生',1.6);
+        }
       }
     } else if (game.playMode==='coop'){
-      if (partner && partner.state==='alive'){
+      if (aliveTeammates().length>0){
         player.respawnDelay=4;
         game.matchOver=false;
         showBanner('你倒下了','隊友仍在戰鬥，4 秒後在隊友身邊復活',2.4);
       } else {
         player.respawnDelay=1.5;
         game.matchOver=true;
-        showBanner('兩人皆倒下','合作任務結束',2);
+        showBanner('全員倒下','合作任務結束',2);
+        if (game.netOnline && game.netHost)
+          GameNet.sendGameEvent({ t:'matchEnd', ts:game.teamScore, pk:game.playerKills });
       }
     } else {
       player.respawnDelay=1.5;
     }
     if (game.netOnline){
-      GameNet.sendGameEvent({ t:'died', kills:game.kills, partnerKills:game.partnerKills });
-      if (game.matchOver) GameNet.sendGameEvent({ t:'matchEnd' });
+      GameNet.sendGameEvent({ t:'died', killer:game.lastHitBy });
     }
+    game.lastHitBy=null;
     updateHUD();
     if (document.exitPointerLock)document.exitPointerLock();
   }
 }
 function enemyTarget(e){
-  if (game.playMode==='coop' && partner && partner.state==='alive' &&
-      (e.targetKind==='partner' || game.mode==='dying')){
-    return { pos:partner.group.position, isPartner:true };
+  if (game.playMode==='coop'){
+    var ent=null;
+    if (e.targetId && e.targetId!=='self' && e.targetId!=='partner')
+      ent=remotes[e.targetId]||null;
+    else if (e.targetId==='partner' && partner && !partner.remote) ent=partner;
+    if (ent && ent.state!=='alive') ent=null;
+    if (!ent && game.mode==='dying'){
+      var mates=aliveTeammates();
+      ent=mates[0]||null;
+    }
+    if (!ent && e.targetId!=='self'){
+      /* 原目標倒下/離開：改挑一位還站著的玩家 */
+      e.targetId=pickEnemyTargetId();
+      if (e.targetId==='partner' && partner && !partner.remote && partner.state==='alive') ent=partner;
+      else if (e.targetId!=='self') ent=remotes[e.targetId]||null;
+      if (ent && ent.state!=='alive') ent=null;
+    }
+    if (ent) return { pos:ent.group.position, isPartner:true, ent:ent };
   }
-  return { pos:player.pos, isPartner:false };
+  return { pos:player.pos, isPartner:false, ent:null };
 }
 function enemyShoot(e){
   var from=new THREE.Vector3();
@@ -4488,7 +4845,7 @@ function enemyShoot(e){
   var tgt=enemyTarget(e);
   var chest=new THREE.Vector3(tgt.pos.x,(tgt.pos.y||0)+1.35,tgt.pos.z);
   var dist=from.distanceTo(chest);
-  var moving=tgt.isPartner ? (partner.moving?0.75:0.15) : moveInputMag();
+  var moving=tgt.isPartner ? ((tgt.ent&&tgt.ent.moving)?0.75:0.15) : moveInputMag();
   var airborne=!tgt.isPartner && player.pos.y>0.25;
   var hitChance=clamp(0.62-dist*0.014-moving*0.22-(airborne?0.18:0),0.1,0.62);
   if (tgt.isPartner) hitChance*=0.82;
@@ -4517,7 +4874,8 @@ function enemyShoot(e){
   sfx.enemyShoot();
   if (willHit){
     var dmg=e.cfg.dmg*(1+(game.wave-1)*0.06)*clamp(1.15-dist*0.012,0.55,1.1);
-    if (tgt.isPartner) damagePartner(dmg,false,chest,'enemy',e.group.position);
+    if (tgt.isPartner && tgt.ent && tgt.ent.remote) damageRemote(tgt.ent,dmg,e.group.position);
+    else if (tgt.isPartner) damagePartner(dmg,false,chest,'enemy',e.group.position);
     else hurtPlayer(dmg,e.group.position);
   } else {
     burst(target.x,target.y,target.z,4,0xffcf90,1.6,0.3,4,0.5);
@@ -4885,7 +5243,8 @@ function updateEnemies(dt){
         e.meleeT=0.95;
         e.parts.armL.rotation.x=-2.2;
         var meleeDmg=e.cfg.dmg*(1+(game.wave-1)*0.06);
-        if (tgt.isPartner) damagePartner(meleeDmg,false,new THREE.Vector3(tgt.pos.x,1.3,tgt.pos.z),'enemy',p);
+        if (tgt.isPartner && tgt.ent && tgt.ent.remote) damageRemote(tgt.ent,meleeDmg,p);
+        else if (tgt.isPartner) damagePartner(meleeDmg,false,new THREE.Vector3(tgt.pos.x,1.3,tgt.pos.z),'enemy',p);
         else hurtPlayer(meleeDmg,p);
         burst(tgt.pos.x,1.3,tgt.pos.z,8,0xff6a4d,2.4,0.35,5,1);
       }
@@ -4915,12 +5274,17 @@ function updatePickups(dt){
       pk.group.position.z+=dz/d*dt*3.4;
     }
     var collect=game.mode==='playing'&&d<1.05;
-    if (!collect && game.netOnline && game.netHost && game.playMode==='coop' &&
-        partner && partner.state==='alive'){
-      var pdx=partner.group.position.x-pk.group.position.x;
-      var pdz=partner.group.position.z-pk.group.position.z;
-      if (Math.sqrt(pdx*pdx+pdz*pdz)<1.25){
-        GameNet.sendGameEvent({ t:'pickupEffect', kind:pk.kind });
+    if (!collect && game.netOnline && game.netHost && game.playMode==='coop'){
+      var collector=null;
+      for (var ri=0;ri<remoteList.length;ri++){
+        var rEnt=remoteList[ri];
+        if (rEnt.state!=='alive') continue;
+        var pdx=rEnt.group.position.x-pk.group.position.x;
+        var pdz=rEnt.group.position.z-pk.group.position.z;
+        if (Math.sqrt(pdx*pdx+pdz*pdz)<1.25){ collector=rEnt; break; }
+      }
+      if (collector){
+        GameNet.sendGameEvent({ t:'pickupEffect', to:collector.id, kind:pk.kind });
         scene.remove(pk.group); pickups.splice(i,1);
         continue;
       }
@@ -4960,8 +5324,8 @@ function updateWaves(dt){
       var partnerNote='';
       if (game.playMode==='coop' && game.netOnline && game.netHost){
         GameNet.sendGameEvent({ t:'waveClear', wave:game.wave, bonus:bonus });
-        partnerNote=' · 隊友生命 +18';
-      } else if (game.playMode==='coop' && partner){
+        partnerNote=' · 全隊生命 +18';
+      } else if (game.playMode==='coop' && partner && !partner.remote){
         if (partner.state==='down'){
           revivePartner(65,true);
           partnerNote=' · 隊友已復活';
@@ -5126,7 +5490,7 @@ function updateCamera(dt, move){
     var sway=reducedMotion?0:Math.sin(lt*0.14)*0.30;
     var yawA=sway+lobbyDragYaw;
     var portrait=window.innerWidth<window.innerHeight;
-    var radius=portrait?10.4:8.6;
+    var radius=portrait?11.6:9.8;
     var camY=2.9+lobbyDragPitch*3.2+(reducedMotion?0:Math.sin(lt*0.21)*0.12);
     camera.position.set(
       LOBBY_CENTER.x+Math.sin(yawA)*radius,
@@ -5167,7 +5531,7 @@ function updateCamera(dt, move){
         if (game.matchOver) finishDuoMatch();
         else respawnPlayer();
       } else if (game.playMode==='coop'){
-        if (game.matchOver || !partner || partner.state!=='alive') finishDuoMatch();
+        if (game.matchOver || aliveTeammates().length===0) finishDuoMatch();
         else respawnPlayer();
       } else {
         gameOver();
@@ -5221,6 +5585,7 @@ function clearField(){
   pickups.length=0;
   tracers.forEach(function(t){ scene.remove(t.mesh); });
   tracers.length=0;
+  removeAllRemotes();
   removePartner();
   game.spawnQueue=[]; game.spawnT=0; game.betweenT=0;
 }
@@ -5234,6 +5599,8 @@ function resetPlayer(){
   game.score=0; game.kills=0; game.combo=0; game.comboT=0; game.spread=0.0015; game.shake=0;
   game.partnerKills=0; game.timeLeft=180; game.targetScore=10;
   game.matchOver=false; game.lastTimerSecond=-1; game.wave=0;
+  game.myId=null; game.myTeam='A'; game.roster=[];
+  game.teamScore={ A:0, B:0 }; game.playerKills={}; game.lastHitBy=null;
 }
 function hideAllOverlays(){
   $('startScreen').classList.add('hidden');
@@ -5275,44 +5642,63 @@ function startDuoMatch(mode, netState){
   game.netOnline=online;
   game.netHost=online ? (netState.selfId===netState.hostId) : false;
   game.menuOpen=false; game.peerGone=false;
-  var peer=null;
-  if (netState && netState.players){
-    peer=netState.players.filter(function(p){ return p.id!==netState.selfId; })[0] || null;
+  /* 名冊與隊伍：來自房間分隊結果（本機 AI 房也一樣） */
+  var rosterPlayers = (netState && netState.players) || [];
+  game.myId = netState ? netState.selfId : 'p1';
+  game.roster = rosterPlayers.map(function(pl){
+    return { id:pl.id, name:pl.name, team:pl.team==='B'?'B':'A', isAI:!!pl.isAI };
+  });
+  var me = game.roster.filter(function(r){ return r.id===game.myId; })[0];
+  game.myTeam = me ? me.team : 'A';
+  game.roster.forEach(function(r){ game.playerKills[r.id]=0; });
+  function teamIndex(id, team){
+    var idx=0, size=0;
+    game.roster.forEach(function(r){
+      if (r.team!==team) return;
+      if (r.id===id) idx=size;
+      size++;
+    });
+    return { index:idx, size:Math.max(1,size) };
   }
-  if (online && mode==='pvp'){
-    if (game.netHost){ player.pos.set(0,0,16); player.yaw=0; }
-    else { player.pos.set(0,0,-16); player.yaw=Math.PI; }
-  } else if (online && mode==='coop'){
-    player.pos.set(game.netHost?-1.6:1.6,0,16); player.yaw=0;
-  } else if (mode==='coop') player.pos.set(-1.6,0,16);
-  else player.pos.set(0,0,16);
-  spawnPartner(mode, peer?peer.name:null);
-  partner.remote=online;
+  var mySpot = teamIndex(game.myId, game.myTeam);
+  var spawn = teamSpawnPoint(game.myTeam, mySpot.index, mySpot.size, mode);
+  player.pos.copy(spawn.pos); player.yaw=spawn.yaw;
   if (online){
-    if (mode==='pvp'){
-      partner.group.position.set(0,0,game.netHost?-16:16);
-      partner.netYaw=game.netHost?0:Math.PI;
-    } else {
-      partner.group.position.set(game.netHost?1.6:-1.6,0,16);
-      partner.netYaw=Math.PI;
-    }
-    partner.group.rotation.y=partner.netYaw;
-    partner.netPos=partner.group.position.clone();
-    setPartnerWeapon('ak');
+    game.roster.forEach(function(r){
+      if (r.id===game.myId) return;
+      var ent=spawnRemotePlayer(r, mode);
+      var spot=teamIndex(r.id, r.team);
+      var sp=teamSpawnPoint(r.team, spot.index, spot.size, mode);
+      ent.group.position.copy(sp.pos);
+      ent.netYaw=sp.yaw+Math.PI;
+      ent.group.rotation.y=ent.netYaw;
+      ent.netPos=ent.group.position.clone();
+      setPartnerWeapon('ak', ent);
+    });
+  } else {
+    var peer=rosterPlayers.filter(function(pl){ return pl.id!==game.myId; })[0] || null;
+    spawnPartner(mode, peer?peer.name:null);
+    if (mode==='coop') partner.group.position.set(player.pos.x+2.6,0,player.pos.z-1.2);
   }
   game.mode='playing';
   enterPlayUI();
   if (mode==='coop'){
     var coopTitle = game.aiTeam ? 'AI組隊' : '合作模式';
+    var squadNote = game.aiTeam ? '與 AI 隊友一起守住陣地'
+      : ('全體 '+game.roster.length+' 人一起守住陣地 · 你是'+game.myTeam+'小隊');
     if (online && !game.netHost){
       game.wave=0;
-      showBanner(coopTitle,GameNet.mapName(game.mapId)+' · 與'+partner.name+'一起守住陣地',2.4);
+      showBanner(coopTitle,GameNet.mapName(game.mapId)+' · '+squadNote,2.4);
     } else {
       startWave(1);
-      showBanner(coopTitle,GameNet.mapName(game.mapId)+' · 與'+partner.name+'一起守住陣地',2.4);
+      showBanner(coopTitle,GameNet.mapName(game.mapId)+' · '+squadNote,2.4);
     }
   } else {
-    showBanner('對打模式',GameNet.mapName(game.mapId)+' · 先取得 '+game.targetScore+' 次擊殺 · 比賽時間 3:00',2.6);
+    var aCount=game.roster.filter(function(r){ return r.team==='A'; }).length;
+    var bCount=game.roster.length-aCount;
+    showBanner('對打模式',
+      GameNet.mapName(game.mapId)+' · A隊 '+aCount+'人 vs B隊 '+bCount+'人 · 你是'+game.myTeam
+      +'隊 · 先到 '+game.targetScore+' 分 · 3:00',2.8);
     sfx.wave();
   }
   updateHUD();
@@ -5325,25 +5711,35 @@ function respawnPlayer(){
   player.ammo=curCfg().mag; player.ammoBy[player.weapon]=player.ammo;
   player.hurtT=9; player.adsT=0; player.deadT=0;
   if (game.playMode==='pvp'){
+    /* 重生在自己隊伍的出生側，面向戰場中央 */
+    var sideZ = game.myTeam==='B' ? -18 : 18;
     var points=[
-      new THREE.Vector3(0,0,18), new THREE.Vector3(-18,0,12),
-      new THREE.Vector3(18,0,12), new THREE.Vector3(-18,0,-12),
-      new THREE.Vector3(18,0,-12), new THREE.Vector3(0,0,-18)
+      new THREE.Vector3(0,0,sideZ), new THREE.Vector3(-9,0,sideZ*0.78),
+      new THREE.Vector3(9,0,sideZ*0.78), new THREE.Vector3(-16,0,sideZ*0.62),
+      new THREE.Vector3(16,0,sideZ*0.62)
     ];
-    if (partner) points.sort(function(a,b){
-      return b.distanceTo(partner.group.position)-a.distanceTo(partner.group.position);
+    var enemiesAlive = remoteList.filter(function(r){
+      return r.team!==game.myTeam && r.state==='alive';
+    });
+    if (partner && !partner.remote) enemiesAlive.push(partner);
+    if (enemiesAlive.length) points.sort(function(a,b){
+      function nearest(pt){
+        var d=1e9;
+        enemiesAlive.forEach(function(e2){
+          d=Math.min(d, pt.distanceTo(e2.group.position));
+        });
+        return d;
+      }
+      return nearest(b)-nearest(a);
     });
     player.pos.copy(points[0]); player.hp=100;
-    if (partner){
-      var dx=partner.group.position.x-player.pos.x;
-      var dz=partner.group.position.z-player.pos.z;
-      player.yaw=Math.atan2(-dx,-dz);
-    } else player.yaw=0;
-    showBanner('已重生',game.kills+' : '+game.partnerKills+' · 繼續戰鬥',1.4);
+    player.yaw = game.myTeam==='B' ? Math.PI : 0;
+    showBanner('已重生',teamScoreText()+' · 繼續戰鬥',1.4);
   } else {
     player.hp=65;
-    if (partner){
-      player.pos.set(partner.group.position.x-2.4,0,partner.group.position.z+1.2);
+    var mates=aliveTeammates();
+    if (mates.length){
+      player.pos.set(mates[0].group.position.x-2.4,0,mates[0].group.position.z+1.2);
       collideCircle(player.pos,0.45,0);
     } else player.pos.set(0,0,16);
     player.yaw=0;
@@ -5363,8 +5759,9 @@ function updateDuo(dt){
   }
   if (game.timeLeft<=0){
     game.matchOver=true;
-    showBanner('時間到',game.kills+' : '+game.partnerKills,1.6);
-    if (game.netOnline && game.netHost) GameNet.sendGameEvent({ t:'matchEnd' });
+    showBanner('時間到',teamScoreText(),1.6);
+    if (game.netOnline && game.netHost)
+      GameNet.sendGameEvent({ t:'matchEnd', ts:game.teamScore, pk:game.playerKills });
     finishDuoMatch();
   }
 }
@@ -5380,12 +5777,12 @@ function pauseGame(){
   $('pauseLobbyBtn').classList.remove('hiddenPanel');
   $('resumeBtn').classList.remove('hiddenPanel');
   $('restartBtn1').classList.remove('hiddenPanel');
-  var modeText=game.playMode==='pvp'?'雙人對打':(game.playMode==='coop'?(game.aiTeam?'AI組隊合作打怪物':'合作打怪物'):'單人模式');
+  var modeText=game.playMode==='pvp'?'分隊對打':(game.playMode==='coop'?(game.aiTeam?'AI組隊合作打怪物':'合作打怪物'):'單人模式');
   if (game.netOnline){
     /* a real opponent keeps playing: menu only, no freeze */
     game.menuOpen=true;
     $('pauseScreen').querySelector('p').textContent=
-      modeText+'連線中不會暫停，對方仍在行動，盡快回到戰鬥！';
+      modeText+'連線中不會暫停，其他玩家仍在行動，盡快回到戰鬥！';
     $('restartBtn1').textContent='回大廳重開';
   } else {
     game.mode='paused';
@@ -5435,27 +5832,38 @@ function gameOver(){
     primaryText:'再戰一場', showLobby:true
   });
 }
+function perPlayerKillLines(){
+  return game.roster.slice().sort(function(a,b){
+    return (game.playerKills[b.id]||0)-(game.playerKills[a.id]||0);
+  }).map(function(r){
+    return r.team+(game.playMode==='coop'?'小隊':'隊')+' '+r.name
+      +(r.id===game.myId?'（你）':'')+'：'+(game.playerKills[r.id]||0)+' 擊殺';
+  }).join(' · ');
+}
 function finishDuoMatch(){
   if (game.mode==='over') return;
   var mode=game.playMode;
   GameNet.markMatchEnded();
   if (mode==='pvp'){
-    var title=game.kills>game.partnerKills?'勝利！':(game.kills<game.partnerKills?'敗北':'平手');
-    var summary=game.kills>game.partnerKills
-      ? '你擊敗了'+(partner?partner.name:'對手')+'。'
-      : (game.kills<game.partnerKills?'對手先取得領先，調整走位再來一局。':'雙方勢均力敵。');
+    var mine=game.teamScore[game.myTeam];
+    var theirs=game.teamScore[game.myTeam==='A'?'B':'A'];
+    var title=mine>theirs?'勝利！':(mine<theirs?'敗北':'平手');
+    var summary=teamScoreText()+'。'+perPlayerKillLines()+'。';
     showEndScreen({
-      kicker:'DUEL RESULT', title:title, summary:summary,
-      stats:[[game.kills,'你的擊殺'],[game.partnerKills,'對手擊殺'],
+      kicker:'TEAM RESULT', title:title, summary:summary,
+      stats:[[game.teamScore.A,'A隊比分'],[game.teamScore.B,'B隊比分'],
              [formatClock(180-game.timeLeft),'比賽時間']],
       primaryText:game.netOnline?'回大廳再來一局':'再來一局', showLobby:true
     });
   } else {
+    var totalKills=0;
+    Object.keys(game.playerKills).forEach(function(id){ totalKills+=game.playerKills[id]||0; });
     showEndScreen({
       kicker:'CO-OP RESULT', title:game.aiTeam?'AI組隊任務結束':'合作任務結束',
-      summary:'兩人合計擊殺 '+(game.kills+game.partnerKills)+' 名怪物，總分 '+game.score+'。',
+      summary:'全隊合計擊殺 '+totalKills+' 名怪物，總分 '+game.score+'。'
+        +perPlayerKillLines()+'。',
       stats:[[Math.max(1,game.wave),'撐到波次'],[game.kills,'你的擊殺'],
-             [game.partnerKills,'隊友擊殺']],
+             [totalKills,'全隊擊殺']],
       primaryText:game.netOnline?'回大廳再來一局':'再來一局', showLobby:true
     });
   }
@@ -5571,10 +5979,10 @@ function renderLobby(state){
   if (inRoom) notice.style.display='';
   if (state.transport==='local-ai' && state.mode==='coop'){
     notice.className='lobbyNotice online';
-    notice.innerHTML='<strong>AI組隊模式：</strong>第二位玩家是 AI 隊友，不用連線、不用等伺服器。想和真人玩，請離開房間後改選多人模式建立／加入房間。';
+    notice.innerHTML='<strong>AI組隊模式：</strong>隊友是 AI，不用連線、不用等伺服器。想和真人玩，請離開房間後改選多人模式建立／加入房間。';
   } else if (state.transport==='local-ai'){
     notice.className='lobbyNotice';
-    notice.innerHTML='<strong>電腦陪玩模式：</strong>目前第二位玩家是電腦，不是真人連線。想和真人玩，請離開房間後重新建立／加入房間。';
+    notice.innerHTML='<strong>電腦陪玩模式：</strong>目前對手是電腦，不是真人連線。想和真人玩，請離開房間後重新建立／加入房間。';
   } else if (state.connecting){
     notice.className='lobbyNotice';
     notice.innerHTML='<strong>連線到伺服器中…</strong>免費伺服器閒置時會休眠，首次連線可能需要約一分鐘喚醒，請不要關閉頁面。';
@@ -5584,19 +5992,16 @@ function renderLobby(state){
     notice.appendChild(document.createTextNode(state.error+'可以再試一次，或改用電腦陪玩。'));
   } else if (inRoom){
     notice.className='lobbyNotice online';
-    notice.innerHTML='<strong>真人連線房間：</strong>把房間代碼或邀請連結傳給朋友；房主選的模式與地圖會即時同步，雙方準備後房主即可開始。';
+    notice.innerHTML='<strong>真人連線房間（最多 10 人）：</strong>把房間代碼或邀請連結傳給朋友加入；依序選模式、用下拉分隊、選地圖，全員準備後房主即可開始。';
   } else {
     notice.className='lobbyNotice online';
-    notice.innerHTML='<strong>真人連線：</strong>建立房間後把代碼或邀請連結傳給朋友，對方在另一台裝置加入即可對打或合作，首次連線伺服器可能需要約一分鐘喚醒。不想等連線，直接點上方「AI組隊」，電腦隊友馬上陪你合作打怪物。';
+    notice.innerHTML='<strong>真人連線：</strong>先建立房間，把代碼或邀請連結傳給朋友加入（最多 10 人），再選對打／合作、用下拉分隊、選地圖。首次連線伺服器可能需要約一分鐘喚醒。不想等連線，直接點上方「AI組隊」，電腦隊友馬上陪你合作打怪物。';
   }
   $('aiFallbackRow').classList.toggle('hiddenPanel', !(state.canFallback && !inRoom));
   $('createRoomBtn').disabled=!!state.connecting;
   $('createRoomBtn').textContent=state.connecting?'連線中…':'建立房間';
   $('joinRoomBtn').disabled=!!state.connecting;
   $('joinRoomBtn').textContent=state.connecting?'連線中…':'加入';
-  document.querySelectorAll('#entryMapChoices [data-map="training"]').forEach(function(btn){
-    btn.disabled=!!state.connecting;
-  });
   if (!inRoom){
     setSelectedDuoMode(selectedDuoMode);
     setSelectedMap(selectedMap);
@@ -5613,36 +6018,89 @@ function renderLobby(state){
     ? (state.mode==='coop' ? 'AI 隊友' : state.roomCode)
     : state.roomCode;
   $('inviteQueryInput').value=GameNet.getInviteLink();
+  /* 人員分隊：每位玩家一列，隊伍用下拉選單選（自己的可改，
+     房主可改全部，其他人的唯讀顯示）；改隊會重置該玩家準備。 */
+  var isHost=state.selfId===state.hostId;
+  var counts={ A:0, B:0 };
+  state.players.forEach(function(pl){ counts[pl.team==='B'?'B':'A']++; });
+  var summary=$('teamSummary');
+  summary.innerHTML='';
+  function summaryPart(text, cls){
+    var span=document.createElement('span');
+    if (cls) span.className=cls;
+    span.textContent=text;
+    summary.appendChild(span);
+  }
+  if (state.mode==='pvp'){
+    summaryPart('A隊 '+counts.A+' 人','teamTagA');
+    summaryPart('VS','vs');
+    summaryPart('B隊 '+counts.B+' 人','teamTagB');
+    summaryPart('（人數可不對等，兩隊至少各 1 人）');
+  } else {
+    summaryPart('A小隊 '+counts.A+' 人','teamTagA');
+    summaryPart('·','vs');
+    summaryPart('B小隊 '+counts.B+' 人','teamTagB');
+    summaryPart('（全體一起打怪物，無友傷）');
+  }
+  summaryPart('房間 '+state.players.length+' / 10 人');
+  $('teamStepLabel').textContent = state.mode==='pvp'
+    ? '人員分隊（下拉選 A隊／B隊，例：玩家1+玩家2 vs 玩家3+玩家4+玩家5）'
+    : '人員分隊（下拉選 A小隊／B小隊，全體一起打怪物）';
   var slots=$('playerSlots');
   slots.innerHTML='';
-  for (var i=0;i<2;i++){
-    var p=state.players[i];
-    var slot=document.createElement('div');
-    if (!p){
-      slot.className='playerSlot empty';
-      slot.textContent=state.transport==='local-ai'?'等待電腦玩家加入…':'等待朋友加入…把代碼或邀請連結傳給對方';
-    } else {
-      slot.className='playerSlot';
-      var role=document.createElement('div');
-      role.className='role';
-      role.textContent=(p.isHost?'房主 HOST':'玩家 2 PLAYER 2')+(p.isAI?' · 電腦':' · 真人');
-      var name=document.createElement('div');
-      name.className='pname';
-      name.textContent=p.name+(p.id===state.selfId?'（你）':'');
-      var badge=document.createElement('span');
-      badge.className='readyBadge'+(p.ready?' ready':'');
-      badge.textContent=p.ready?'已準備':'未準備';
-      slot.appendChild(role); slot.appendChild(name); slot.appendChild(badge);
-    }
-    slots.appendChild(slot);
+  state.players.forEach(function(pl, idx){
+    var team=pl.team==='B'?'B':'A';
+    var row=document.createElement('div');
+    row.className='playerRow'+(team==='B'?' teamB':'');
+    var who=document.createElement('div');
+    who.className='who';
+    var name=document.createElement('div');
+    name.className='pname2';
+    name.textContent='玩家'+(idx+1)+' · '+pl.name+(pl.id===state.selfId?'（你）':'');
+    var role=document.createElement('div');
+    role.className='prole';
+    role.textContent=(pl.isHost?'A隊 TEAM A':'玩家 PLAYER')+(pl.isAI?' · 電腦':' · 真人');
+    who.appendChild(name); who.appendChild(role);
+    var select=document.createElement('select');
+    select.className='teamSelect '+(team==='B'?'teamB':'teamA');
+    select.setAttribute('aria-label', pl.name+' 的隊伍');
+    ['A','B'].forEach(function(t){
+      var opt=document.createElement('option');
+      opt.value=t;
+      opt.textContent=t+(state.mode==='coop'?'小隊':'隊');
+      if (t===team) opt.selected=true;
+      select.appendChild(opt);
+    });
+    var canEdit = state.phase==='lobby' && (pl.id===state.selfId || isHost);
+    select.disabled=!canEdit;
+    select.title=canEdit ? '選擇隊伍（改隊會重置準備狀態）'
+      : '只有本人或房主可以改隊伍';
+    select.addEventListener('change',function(){
+      if (!GameNet.setTeam(pl.id, select.value)){
+        $('lobbyStatus').textContent='只有本人或房主可以改隊伍。';
+        renderLobby(GameNet.getState());
+      }
+    });
+    var badge=document.createElement('span');
+    badge.className='readyBadge'+(pl.ready?' ready':'');
+    badge.textContent=pl.ready?'已準備':'未準備';
+    row.appendChild(who); row.appendChild(select); row.appendChild(badge);
+    slots.appendChild(row);
+  });
+  if (state.players.length<10){
+    var empty=document.createElement('div');
+    empty.className='playerRow emptyRow';
+    empty.textContent=state.transport==='local-ai'
+      ? '等待電腦玩家加入…'
+      : '等待更多朋友加入…把代碼或邀請連結傳給對方（最多 10 人，可先分隊）';
+    slots.appendChild(empty);
   }
-  var me=state.players.filter(function(p){ return p.id===state.selfId; })[0] || null;
-  var bothReady=state.players.length===2 && state.players.every(function(p){ return p.ready; });
-  var isHost=state.selfId===state.hostId;
+  var me=state.players.filter(function(pl){ return pl.id===state.selfId; })[0] || null;
   $('readyBtn').textContent=me&&me.ready?'取消準備':'我準備好了';
   $('readyBtn').disabled=state.phase!=='lobby';
   $('startDuoBtn').textContent=isHost?'開始遊戲':'等待房主開始';
-  $('startDuoBtn').disabled=!isHost || !bothReady || state.phase!=='lobby';
+  /* 房主永遠可按：條件不符時顯示原因（人數/準備/兩隊至少各1人） */
+  $('startDuoBtn').disabled=!isHost || state.phase!=='lobby';
   document.querySelectorAll('#roomModeChoices [data-duo-mode]').forEach(function(btn){
     btn.disabled=!isHost || state.phase!=='lobby';
   });
@@ -5659,7 +6117,7 @@ GameNet.onStateChange(function(state){
 });
 GameNet.onEvent(function(kind, data){
   if (kind==='game'){ handleNetGameEvent(data); return; }
-  if (kind==='peerLeft'){ onPeerGone('left'); return; }
+  if (kind==='peerLeft'){ onPeerLeft(data); return; }
   if (kind==='disconnected'){ onPeerGone('disconnected'); return; }
   if (kind==='backToLobby'){
     /* the other player brought both of us back to the lobby */
@@ -5672,18 +6130,12 @@ GameNet.onEvent(function(kind, data){
     }
   }
 });
-document.querySelectorAll('#entryModeChoices [data-duo-mode]').forEach(function(btn){
-  btn.addEventListener('click',function(){ setSelectedDuoMode(btn.getAttribute('data-duo-mode')); });
-});
 document.querySelectorAll('#roomModeChoices [data-duo-mode]').forEach(function(btn){
   btn.addEventListener('click',function(){
     if (!GameNet.setMode(btn.getAttribute('data-duo-mode'))){
       $('lobbyStatus').textContent='只有房主可以更改模式。';
     }
   });
-});
-document.querySelectorAll('#entryMapChoices [data-map="training"]').forEach(function(btn){
-  btn.addEventListener('click',function(){ setSelectedMap(btn.getAttribute('data-map')); });
 });
 document.querySelectorAll('#roomMapChoices [data-map="training"]').forEach(function(btn){
   btn.addEventListener('click',function(){
@@ -5706,8 +6158,8 @@ $('joinRoomBtn').addEventListener('click',function(){
     return;
   }
   var name=$('playerNameInput').value.trim();
-  if (!name || name==='玩家 1'){
-    name='玩家 2'; $('playerNameInput').value=name;
+  if (!name){
+    name='玩家'; $('playerNameInput').value=name;
   }
   GameNet.joinRoom({ name:name, code:code, mode:selectedDuoMode, map:selectedMap });
 });
@@ -5749,7 +6201,10 @@ $('readyBtn').addEventListener('click',function(){
 });
 $('startDuoBtn').addEventListener('click',function(){
   if (!GameNet.startGame()){
-    $('lobbyStatus').textContent='需要兩位玩家都準備好，房主才能開始遊戲。';
+    var problem=GameNet.startProblem ? GameNet.startProblem() : null;
+    $('lobbyStatus').textContent=problem
+      ? '還不能開始：'+problem+'。'
+      : '需要全員準備好，房主才能開始遊戲。';
   }
 });
 $('aiFallbackBtn').addEventListener('click',function(){

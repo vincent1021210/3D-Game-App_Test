@@ -693,7 +693,7 @@
       <div class="codeStatus" id="codeStatus" aria-live="polite"></div>
       <div id="godToggleRow" class="hiddenPanel">
         <button type="button" class="secondaryBtn codeToggleBtn" id="godToggleBtn" aria-pressed="false">上帝功能：關</button>
-        <p class="codeNote" id="godNote">上帝功能（自動鎖頭）：準心會不斷平滑對準離你最近的敵人頭部，擊殺後自動改鎖下一隻；沒有怪物時視角自動回到水平。鎖定中手動轉向會暫時讓位給鎖定，移動、射擊、換彈照常。對打模式（真人與電腦陪玩皆同）不適用，會自動停用。</p>
+        <p class="codeNote" id="godNote">上帝功能（自動鎖頭）：準心會不斷平滑對準離你最近的敵人頭部，擊殺後自動改鎖下一隻；躲在掩體後面、頭被擋住的敵人不優先鎖，會先鎖看得到頭的最近一隻，全部都躲在掩體後面時才鎖最近的那隻。沒有怪物時視角自動回到水平。鎖定中手動轉向會暫時讓位給鎖定，移動、射擊、換彈照常。對打模式（真人與電腦陪玩皆同）不適用，會自動停用。</p>
       </div>
     </div>
     <div class="buttonStack">
@@ -3583,7 +3583,10 @@ var partner = null; /* second player: remote human online, or AI in local fallba
    解鎖與開關狀態存在 localStorage，下次開啟遊戲仍保留。
    上帝功能（自動鎖頭）：啟用時視角不斷平滑對準離玩家最近的存活敵人
    頭部（無人機對準其弱點眼睛），目標死亡後自動改鎖最近的下一隻；
-   沒有怪物時俯仰平滑回到水平（保持目前朝向）。鎖定中手動轉向讓位
+   躲在掩體後面、頭部被擋住的敵人不優先鎖定——先鎖看得到頭的
+   最近一隻，全部敵人都被掩體擋住時才鎖全部裡面最近的一隻（準心
+   指向其頭部方向，等他露頭或玩家移動後自然命中）。沒有怪物時
+   俯仰平滑回到水平（保持目前朝向）。鎖定中手動轉向讓位
    給鎖定（applyLookInput 會忽略），無目標時可左右轉向、俯仰自動回正。
    公平性：對打模式（真人與電腦陪玩皆同）一律停用，只在單人與合作
    打怪物時生效。 */
@@ -3592,6 +3595,7 @@ var OFFICIAL_CODES = {
 };
 var codeFeatures = { god:{ unlocked:false, enabled:false } };
 var godTarget = null;      /* enemy currently locked onto, or null */
+var godBlockedT = 0;       /* how long the locked target's head has been behind cover */
 var godHudText = '';
 (function loadCodeFeatures(){
   try {
@@ -3662,24 +3666,64 @@ function enemyHeadPoint(e){
   }
   return { x:p.x, y:p.y+1.98*s, z:p.z };
 }
+var _godEye=new THREE.Vector3(), _godDir=new THREE.Vector3();
+function godHeadVisible(e, head){
+  /* 視線判定：從玩家眼睛（與 shoot() 相同的相機高度）朝敵人頭部
+     中心打一條 ray，檢查是否先撞到掩體／牆體／哨塔等場景碰撞盒
+     （與 shoot() 相同的 colliders + rayBox）。掩體面落在頭部球體
+     表面之前才算擋住，所以頭剛好探出掩體邊緣、子彈打得到的，
+     仍算看得到。 */
+  var eyeY=player.pos.y+1.65;
+  _godEye.set(player.pos.x, eyeY, player.pos.z);
+  _godDir.set(head.x-player.pos.x, head.y-eyeY, head.z-player.pos.z);
+  var dist=_godDir.length();
+  if (dist<0.001) return true;
+  _godDir.multiplyScalar(1/dist);
+  var headR=(e.type==='drone'?0.2:0.34)*e.cfg.scale;
+  var limit=dist-headR+0.02;
+  for (var i=0;i<colliders.length;i++){
+    var t=rayBox(_godEye,_godDir,colliders[i]);
+    if (t>0 && t<limit) return false;
+  }
+  return true;
+}
 function updateGodAim(dt){
   if (!godActive() || game.mode!=='playing'){
     if (godTarget){ godTarget=null; }
+    godBlockedT=0;
     return;
   }
-  /* 選目標：離自己最近的存活敵人；已有目標時加一點遲滯，
-     避免兩隻距離接近時準心在兩邊跳來跳去，目標死了立刻改鎖最近的 */
-  var best=null, bestD2=Infinity, curD2=Infinity;
+  /* 選目標：先用視線判定分成「看得到頭」與「躲在掩體後面」兩組，
+     優先鎖看得到的那組裡離自己最近的；全部都被掩體擋住時，才鎖
+     全部裡面最近的。已有目標時加一點遲滯，避免兩隻距離接近時準心
+     在兩邊跳來跳去；目前目標躲進掩體且有看得到的敵人時自動切換，
+     但要持續被擋住一小段時間才換，避免敵人在掩體邊緣探頭縮頭時
+     鎖定來回抖動。目標死了立刻改鎖最近的。 */
+  var bestVis=null, bestVisD2=Infinity, bestAll=null, bestAllD2=Infinity;
+  var curD2=Infinity, curVis=false;
   for (var i=0;i<enemies.length;i++){
     var e=enemies[i];
     if (e.state!=='alive') continue;
     var hp=enemyHeadPoint(e);
     var dx=hp.x-player.pos.x, dy=hp.y-(player.pos.y+1.65), dz=hp.z-player.pos.z;
     var d2=dx*dx+dy*dy+dz*dz;
-    if (e===godTarget) curD2=d2;
-    if (d2<bestD2){ bestD2=d2; best=e; }
+    var vis=godHeadVisible(e,hp);
+    e._godVis=vis;
+    if (e===godTarget){ curD2=d2; curVis=vis; }
+    if (d2<bestAllD2){ bestAllD2=d2; bestAll=e; }
+    if (vis && d2<bestVisD2){ bestVisD2=d2; bestVis=e; }
   }
-  if (!best || curD2===Infinity || bestD2 < curD2*0.72) godTarget=best;
+  var best=bestVis||bestAll, bestD2=bestVis?bestVisD2:bestAllD2;
+  if (!best){ godTarget=null; godBlockedT=0; }
+  else if (!godTarget || curD2===Infinity){ godTarget=best; godBlockedT=0; }
+  else if (bestVis && !curVis){
+    /* 目前目標躲進掩體、但有看得到的敵人：確認不是邊緣閃爍後切換 */
+    godBlockedT+=dt;
+    if (godBlockedT>=0.12){ godTarget=bestVis; godBlockedT=0; }
+  } else {
+    godBlockedT=0;
+    if (best!==godTarget && bestD2 < curD2*0.72) godTarget=best;
+  }
   var hud=$('godHud'), ch=$('crosshair');
   if (godTarget){
     var head=enemyHeadPoint(godTarget);
@@ -3697,7 +3741,11 @@ function updateGodAim(dt){
     player.yaw+=dyaw*k;
     player.pitch+=(wantPitch-player.pitch)*k;
     if (ch) ch.classList.add('god');
-    if (godHudText!=='lock'){ godHudText='lock'; hud.textContent='上帝功能啟用中 · 鎖定最近敵人頭部'; }
+    if (godTarget._godVis){
+      if (godHudText!=='lock'){ godHudText='lock'; hud.textContent='上帝功能啟用中 · 鎖定看得到的最近敵人頭部'; }
+    } else if (godHudText!=='cover'){
+      godHudText='cover'; hud.textContent='上帝功能啟用中 · 敵人都在掩體後，鎖定最近敵人方向';
+    }
   } else {
     /* 沒有怪物：俯仰平滑回到水平，朝向保持不變 */
     var level=-recoilPitch;
@@ -5519,7 +5567,7 @@ $('godToggleBtn').addEventListener('click',function(){
   var status=$('codeStatus');
   status.className='codeStatus ok';
   status.textContent=codeFeatures.god.enabled
-    ? '上帝功能已開啟：準心會自動對準最近敵人的頭部。'
+    ? '上帝功能已開啟：準心會自動對準看得到的最近敵人頭部，全部躲在掩體後面時才鎖最近的那隻。'
     : '上帝功能已關閉，恢復手動瞄準。';
   refreshGodUI();
 });

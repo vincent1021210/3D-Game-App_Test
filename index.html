@@ -824,14 +824,14 @@
     <div class="gunNote">後座力會抬高視角，停火後慢慢回正；下壓滑鼠／拖曳可主動壓槍</div>
     <div class="controls" id="ctrlDesktop">
       <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
-      <div><b>左鍵</b>開火（步槍連發／手槍半自動）</div><div><b>右鍵</b>按住瞄準</div>
+      <div><b>左鍵</b>開火（步槍連發／手槍半自動）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
       <div><b>R</b>換彈匣</div><div><b>Shift</b>衝刺</div>
       <div><b>空白鍵</b>跳躍</div><div><b>1 / 2 / 3 / Q</b>切換 AK-47／M4A1／Glock 19</div>
       <div><b>P / Esc</b>暫停</div><div><b>M</b>音效開關</div>
     </div>
     <div class="controls" id="ctrlTouch" style="display:none">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
-      <div><b>開火</b>步槍連發／手槍連點</div><div><b>瞄準</b>切換瞄準</div>
+      <div><b>開火</b>步槍連發／手槍連點</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
       <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換 AK-47／M4A1／Glock 19</div>
       <div><b>跳躍</b>閃避攻擊</div><div><b>右上 ❚❚</b>暫停</div>
     </div>
@@ -996,12 +996,12 @@
     <p>戰況暫時凍結，準備好再繼續。</p>
     <div class="controls onlyDesktop">
       <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
-      <div><b>左鍵</b>開火（步槍連發／手槍半自動）</div><div><b>右鍵</b>按住瞄準</div>
+      <div><b>左鍵</b>開火（步槍連發／手槍半自動）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
       <div><b>R</b>換彈匣</div><div><b>1 / 2 / 3 / Q</b>切換 AK-47／M4A1／Glock 19</div>
     </div>
     <div class="controls onlyTouch">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
-      <div><b>開火</b>步槍連發／手槍連點</div><div><b>瞄準</b>切換瞄準</div>
+      <div><b>開火</b>步槍連發／手槍連點</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
       <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換 AK-47／M4A1／Glock 19</div>
     </div>
     <div class="codePanel">
@@ -3730,7 +3730,7 @@ function spawnRemotePlayer(info, mode){
     hp:100, maxHp:100, state:'alive', walkT:0, shootT:1.1, burstLeft:0, burstT:0,
     strafeDir:1, strafeT:2, flashT:0, respawnT:0, hurtT:9, moving:false,
     targetEnemy:null, reactT:0.8, remote:true, weapon:'ak', reloading:false,
-    netPos:null, netYaw:0, netPitch:0
+    adsT:0, netAds:0, netPos:null, netYaw:0, netPitch:0
   };
   remotes[info.id] = ent;
   remoteList.push(ent);
@@ -3784,7 +3784,8 @@ function spawnPartner(mode, name){
     hp:100, maxHp:100, state:'alive', walkT:0, shootT:1.1, burstLeft:0, burstT:0,
     strafeDir:Math.random()<0.5?-1:1, strafeT:rand(1.4,2.6), flashT:0,
     respawnT:0, hurtT:9, moving:false, targetEnemy:null, reactT:0.8,
-    remote:false, weapon:'ak', reloading:false, netPos:null, netYaw:0, netPitch:0
+    remote:false, weapon:'ak', reloading:false, adsT:0, aiming:false,
+    netPos:null, netYaw:0, netPitch:0
   };
   drawNameplate(plate,1);
   updatePartnerHUD();
@@ -4429,6 +4430,7 @@ function revivePartner(hp, nearPlayer){
   if (!partner) return;
   partner.hp=hp || partner.maxHp;
   partner.state='alive'; partner.respawnT=0; partner.shootT=0.8; partner.reactT=0.7;
+  partner.aiming=false; partner.adsT=0;
   partner.group.visible=true; partner.group.rotation.set(0,partner.group.rotation.y,0);
   partner.plate.sprite.visible=true;
   if (nearPlayer){
@@ -4609,10 +4611,11 @@ function updatePartner(dt){
   var swing=Math.sin(partner.walkT)*(partner.moving?0.62:0.04);
   partner.parts.legL.rotation.x=swing;
   partner.parts.legR.rotation.x=-swing;
-  partner.parts.armL.rotation.x=swing*0.08;
-  partner.parts.armR.rotation.x=-swing*0.08;
+  /* AI 瞄準（有目標、看得到、在射程內）時舉槍到肩/眼高，和真人 ADS 姿勢一致 */
+  partner.aiming = !blockedToTarget && dist<38 &&
+    (game.playMode==='pvp' || !!nearestEnemy);
+  updateSoldierAim(partner, dt, swing, 0);
   partner.group.position.y=Math.abs(Math.cos(partner.walkT))*0.045*(partner.moving?1:0.25);
-  partner.parts.gun.position.y=1.43+Math.sin(game.time*2.2)*0.012;
 
   partner.reactT=Math.max(0,partner.reactT-dt);
   partner.shootT-=dt;
@@ -4720,6 +4723,27 @@ function angleLerp(cur, target, k){
   while(d<-Math.PI)d+=Math.PI*2;
   return cur + d*k;
 }
+/* 第三人稱舉槍姿勢（遠端真人 / AI）：ADS 時槍舉到肩膀/眼睛高度、雙臂抬起、
+   頭靠向瞄具；非 ADS 時槍放低、槍口微垂，一眼分得出有沒有在瞄準。
+   本機第一人稱剛好相反——ADS 時自己的槍下沉隱藏不擋視線（見 updateCamera），
+   但對手看到的你的角色必須真的舉槍，不能沒舉槍卻在放大瞄準。 */
+function updateSoldierAim(ent, dt, swing, pitch){
+  var target = ent.remote ? (ent.netAds||0) : (ent.aiming ? 1 : 0);
+  ent.adsT = (ent.adsT||0) + (target-(ent.adsT||0))*Math.min(1,dt*10);
+  if (Math.abs(target-ent.adsT)<0.002) ent.adsT=target;
+  var k=ent.adsT, e=k*k*(3-2*k);   /* smoothstep：姿勢切換平順 */
+  var parts=ent.parts;
+  parts.gun.position.set(
+    0.16-0.06*e,
+    1.34+0.40*e + (ent.remote?0:Math.sin(game.time*2.2)*0.012*(1-e)),
+    0.48-0.08*e);
+  parts.gun.rotation.x = 0.20*(1-e)-0.03*e-(pitch||0)*(0.35+0.65*e);
+  parts.armL.rotation.x = swing*0.08*(1-e)-0.62*e;
+  parts.armL.rotation.z = 0.16*e;
+  parts.armR.rotation.x = -swing*0.08*(1-e)-0.52*e;
+  parts.armR.rotation.z = -0.10*e;
+  parts.head.rotation.z = 0.10*e;   /* 貼腮瞄準 */
+}
 function updateRemoteOnline(ent, dt){
   var p = ent.group.position;
   if (ent.flashT>0){
@@ -4745,9 +4769,7 @@ function updateRemoteOnline(ent, dt){
   var swing=Math.sin(ent.walkT)*(ent.moving?0.62:0.04);
   ent.parts.legL.rotation.x=swing;
   ent.parts.legR.rotation.x=-swing;
-  ent.parts.armL.rotation.x=swing*0.08;
-  ent.parts.armR.rotation.x=-swing*0.08;
-  ent.parts.gun.rotation.x=-0.03-ent.netPitch;
+  updateSoldierAim(ent, dt, swing, ent.netPitch);
   ent.parts.head.rotation.x=-ent.netPitch*0.65;
 }
 function updateNetSync(dt){
@@ -4762,7 +4784,8 @@ function updateNetSync(dt){
       yaw:+effectiveYaw().toFixed(3), pitch:+effectivePitch().toFixed(3),
       weapon:player.weapon, hp:Math.max(0,Math.round(player.hp)),
       alive: game.mode==='playing' && player.hp>0,
-      reloading: player.reloading>0, moving: moveInputMag()>0.1
+      reloading: player.reloading>0, moving: moveInputMag()>0.1,
+      ads:+player.adsT.toFixed(2)   /* 對手端據此舉槍；換彈時 adsT 歸零自動放下 */
     };
     if (game.netHost){
       msg.ts = game.teamScore; msg.pk = game.playerKills;
@@ -4810,12 +4833,13 @@ function applyRemoteState(m){
   else ent.netPos.set(m.x,m.y||0,m.z);
   ent.netYaw = (m.yaw||0) + Math.PI;
   ent.netPitch = m.pitch||0;
+  ent.netAds = clamp(m.ads||0,0,1);   /* 舊版 client 沒送 ads 時視為未瞄準 */
   ent.reloading = !!m.reloading;
   if (m.weapon && m.weapon!==ent.weapon) setPartnerWeapon(m.weapon, ent);
   var wasState = ent.state;
   ent.hp = clamp(m.hp!=null?m.hp:100, 0, ent.maxHp);
   if (m.alive && wasState!=='alive'){
-    ent.state='alive'; ent.respawnT=0;
+    ent.state='alive'; ent.respawnT=0; ent.adsT=0;
     ent.group.visible=true;
     ent.group.rotation.x=0;
     ent.group.position.copy(ent.netPos);
@@ -4828,6 +4852,7 @@ function applyRemoteState(m){
     }
   } else if (!m.alive && wasState==='alive'){
     ent.state = game.playMode==='pvp' ? 'respawn' : 'down';
+    ent.netAds=0; ent.adsT=0;
     ent.respawnT = game.playMode==='pvp' ? 2.6 : 8;
     ent.group.rotation.x=-Math.PI/2;
     ent.plate.sprite.visible=false;
@@ -6919,6 +6944,7 @@ function applyReloadPose(p){
 
 /* ================= Camera & gun feel ================= */
 var gunBase={x:0.15,y:-0.17,z:-0.55};
+var gunHide=0;   /* ADS 時第一人稱槍身下沉隱藏的進度 0..1（不擋視線） */
 function updateCamera(dt, move){
   if (game.mode==='cinematic') return; /* story cinematic drives the camera */
   /* ADS blend + FOV zoom (per-weapon sight height keeps irons centred).
@@ -6960,9 +6986,11 @@ function updateCamera(dt, move){
       (menuCfg.hipY!==undefined?menuCfg.hipY:gunBase.y)-0.03,
       menuCfg.hipZ!==undefined?menuCfg.hipZ:gunBase.z);
     gun.rotation.x=0.08; gun.rotation.y=0.32; gun.rotation.z=0;
+    gunHide=0; gun.visible=true;
     return;
   }
   if (game.mode==='dying'){
+    gunHide=0; gun.visible=true;
     player.deadT+=dt;
     var k=Math.min(1,player.deadT/1.1);
     camera.position.set(player.pos.x,1.65-1.25*k*k,player.pos.z);
@@ -7007,20 +7035,31 @@ function updateCamera(dt, move){
   var switchDip=0;
   if (player.switchT>0)switchDip=Math.sin((1-player.switchT/0.3)*Math.PI)*0.22;
   var adsT=player.adsT, cfg=curCfg(), calm=1-adsT*0.85;
+  /* ADS（畫面放大）時自己的槍不要舉到畫面中央擋視線：槍身平順下沉移出
+     畫面，只留放大畫面與瞄具準心（紅點/4倍鏡瞄準畫面照舊）。
+     換彈、切槍時槍回來，抽彈匣/切槍動畫照舊看得到；退出 ADS 恢復。
+     多人裡對手看到的你的角色仍會真的舉槍（updateSoldierAim）。
+     單人/生存/劇情同樣適用；斧頭/石鎬不隱藏。 */
+  var hideTarget=(game.mode==='playing'&&player.ads&&player.reloading<=0&&
+    player.switchT<=0&&!cfg.melee)?1:0;
+  gunHide+=(hideTarget-gunHide)*Math.min(1,dt*10*attachMods(player.weapon).adsSpeedMul);
+  if (Math.abs(hideTarget-gunHide)<0.002)gunHide=hideTarget;
+  var hideK=gunHide*gunHide*(3-2*gunHide);
+  gun.visible=gunHide<0.98;
   var swayX=(move?clamp(-move.strafe*0.02,-0.03,0.03):0)*calm;
   var hipX=cfg.hipX!==undefined?cfg.hipX:gunBase.x;
   var hipY=cfg.hipY!==undefined?cfg.hipY:gunBase.y;
   var hipZ=cfg.hipZ!==undefined?cfg.hipZ:gunBase.z;
   gun.position.set(
-    hipX*(1-adsT)+swayX+(rPose?rPose.x:0)+Math.sin(player.bobT*0.5)*0.008*(move&&move.mag>0.1?1:0)*calm,
-    (hipY*(1-adsT)+cfg.adsY*adsT)-(rPose?rPose.dip:0)-switchDip
+    hipX+0.05*hideK+swayX+(rPose?rPose.x:0)+Math.sin(player.bobT*0.5)*0.008*(move&&move.mag>0.1?1:0)*calm,
+    hipY-0.46*hideK-(rPose?rPose.dip:0)-switchDip
       +Math.abs(Math.cos(player.bobT))*0.012*(move&&move.mag>0.1?1:0)*calm,
-    (hipZ*(1-adsT)+cfg.adsZ*adsT)+recoil*0.075*(1-adsT*0.5)+(rPose?rPose.z:0)
+    hipZ+0.06*hideK+recoil*0.075*(1-adsT*0.5)+(rPose?rPose.z:0)
   );
   /* slide cycles rearward per shot; reload rack / lock-back adds on top */
   if (glockSlide)glockSlide.position.z=recoil*0.045+reloadSlideZ;
-  gun.rotation.y=0.10*(1-adsT)+(rPose?rPose.yaw:0);
-  gun.rotation.x=recoil*0.09*(1-adsT*0.45)+(rPose?rPose.pitch:0)+switchDip*2.2;
+  gun.rotation.y=0.10*(1-hideK)+(rPose?rPose.yaw:0);
+  gun.rotation.x=recoil*0.09*(1-adsT*0.45)+(rPose?rPose.pitch:0)+switchDip*2.2+0.32*hideK;
   gun.rotation.z=rPose?rPose.roll:0;
   if (surv && surv.swingT>0){ /* axe / pickaxe swing arc */
     var sk=1-surv.swingT/0.32, sw=Math.sin(Math.min(1,sk)*Math.PI);

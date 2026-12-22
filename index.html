@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#0b101a" />
-<meta name="description" content="鋼鐵前線 — 3D 第一人稱槍戰遊戲，單人打怪、雙人真人對打與合作，手機與電腦都能玩，可安裝到主畫面。" />
+<meta name="description" content="鋼鐵前線 — 3D 第一人稱槍戰遊戲，單人打怪、AI組隊合作、雙人真人對打與合作，手機與電腦都能玩，可安裝到主畫面。" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -126,6 +126,70 @@
       });
     }
   } catch (e) { /* 靜默 */ }
+})();
+</script>
+<script>
+/* 永久橫屏：按「開始遊戲」等按鈕（使用者手勢）時，嘗試全螢幕 +
+   screen.orientation.lock('landscape') 把畫面鎖成橫屏。
+   - Android Chrome：全螢幕後可鎖方向；已安裝的 PWA 另由 manifest 的
+     orientation: landscape 在開啟時就橫屏。
+   - iOS Safari 無法鎖方向、全螢幕也受限：全部靜默失敗，改由直屏提示
+     （#rotateHint）請使用者把手機橫過來，轉橫屏後提示自動消失。
+   - 桌機本來就是橫屏，不強制全螢幕、不受影響。
+   任何失敗都靜默，絕不報錯、不中斷遊戲。 */
+(function () {
+  function isTouchDevice() {
+    try {
+      return !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    } catch (e) { return false; }
+  }
+  function isStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function lockLandscape() {
+    try {
+      var orientation = window.screen && window.screen.orientation;
+      if (orientation && orientation.lock) {
+        var result = orientation.lock("landscape");
+        if (result && result.catch) result.catch(function () { /* 鎖不住就靠直屏提示 */ });
+      }
+    } catch (e) { /* 靜默：iOS 等不支援鎖方向的瀏覽器照常遊玩 */ }
+  }
+  function tryLandscape() {
+    if (!isTouchDevice()) return; /* 桌機不強制全螢幕 */
+    try {
+      if (document.fullscreenElement || isStandalone()) { lockLandscape(); return; }
+      var el = document.documentElement;
+      var request = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!request) { lockLandscape(); return; }
+      var result;
+      try { result = request.call(el, { navigationUI: "hide" }); }
+      catch (e) { result = request.call(el); }
+      if (result && result.then) {
+        result.then(lockLandscape, function () { lockLandscape(); });
+      } else {
+        /* 舊版瀏覽器 requestFullscreen 不回傳 promise，等全螢幕生效再鎖 */
+        setTimeout(lockLandscape, 80);
+      }
+    } catch (e) { lockLandscape(); }
+  }
+  /* 開始／繼續類按鈕都是使用者手勢，在這時嘗試全螢幕＋鎖橫屏；
+     用 capture 階段監聽，確保不被其他 handler 的 stopPropagation 擋掉。
+     下載（安裝）按鈕不在清單內，不干擾安裝流程。 */
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (!target || !target.closest) return;
+    var btn = target.closest(
+      "#startBtn,#singleStartBtn,#startDuoBtn,#createRoomBtn,#joinRoomBtn," +
+      "#resumeBtn,#restartBtn1,#restartBtn2,#aiFallbackBtn,#hubAiBtn");
+    if (btn && !btn.disabled) tryLandscape();
+  }, true);
+  document.addEventListener("fullscreenchange", function () {
+    if (document.fullscreenElement && isTouchDevice()) lockLandscape();
+  });
 })();
 </script>
 <style>
@@ -339,7 +403,7 @@
   .playerSlots.compact .playerSlot { min-height:0; padding:8px 12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   .playerSlots.compact .playerSlot .pname { font-size:16px; margin:0; }
   .playerSlots.compact .playerSlot.empty { justify-content:center; font-size:13px; }
-  .hubChoices { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:2px 0 14px; }
+  .hubChoices { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin:2px 0 14px; }
   .hubBtn { min-height:78px; cursor:pointer; text-align:left; color:#dbe7f5; padding:13px 16px;
     background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.22); font-family:inherit; }
   .hubBtn strong { display:block; font-size:23px; letter-spacing:.12em; margin-bottom:4px; }
@@ -347,12 +411,16 @@
   .hubBtn.selected { background:rgba(255,122,26,.92); border-color:rgba(255,190,130,.8); color:#fff; }
   .hubBtn.selected span { color:rgba(255,255,255,.88); }
   .hubBtn.duo.selected { background:rgba(18,74,92,.95); border-color:rgba(93,211,232,.8); }
+  .hubBtn.ai { border-color:rgba(74,222,128,.7); }
+  .hubBtn.ai strong { color:#8ff0ae; }
+  .hubBtn.ai.selected { background:rgba(20,110,74,.95); border-color:rgba(74,222,128,.85); color:#fff; }
+  .hubBtn.ai.selected strong { color:#fff; }
   .hubBtn:hover, .hubBtn:active { filter:brightness(1.12); }
   .singlePanel { display:grid; grid-template-columns:1.3fr 1fr; gap:16px; align-items:start; }
   @media (max-width:560px){
     .hubChoices { gap:8px; margin-bottom:10px; }
-    .hubBtn { min-height:68px; padding:10px 12px; }
-    .hubBtn strong { font-size:19px; }
+    .hubBtn { min-height:68px; padding:10px 10px; }
+    .hubBtn strong { font-size:18px; letter-spacing:.06em; }
     .hubBtn span { font-size:11.5px; }
     .singlePanel { grid-template-columns:1fr; gap:10px; }
   }
@@ -427,6 +495,30 @@
   }
   #errBox { position:fixed; left:12px; right:12px; top:12px; z-index:50; display:none;
     background:#5c1408; color:#ffe2d9; border:1px solid #ff7a5c; padding:12px 14px; font-size:14px; }
+  /* ---------- 永久橫屏：直屏提示 ---------- */
+  #rotateHint { position:fixed; inset:0; z-index:45; display:none;
+    align-items:center; justify-content:center; text-align:center;
+    padding:24px 24px calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:linear-gradient(180deg, #101827 0%, #0b101a 100%); }
+  @media (orientation: portrait){
+    #rotateHint { display:flex; }
+  }
+  .rotateInner { max-width:340px; }
+  .rotatePhone { display:block; margin:0 auto 22px; color:#ffb066;
+    animation:rotatePhone 2.4s ease-in-out infinite; transform-origin:50% 50%; }
+  @keyframes rotatePhone {
+    0%, 18% { transform:rotate(0deg); }
+    48%, 78% { transform:rotate(90deg); }
+    100% { transform:rotate(0deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .rotatePhone { animation:none; transform:rotate(90deg); }
+  }
+  #rotateHint h2 { margin:0 0 10px; font-size:clamp(28px,8vw,36px); line-height:1.25;
+    letter-spacing:.06em; font-weight:700;
+    font-family:"Arial Narrow","PingFang TC","Microsoft JhengHei",sans-serif; }
+  #rotateHint p { margin:0; color:#c3d2e6; font-size:15px; line-height:1.65; }
+  #rotateHint .rotateSub { margin-top:14px; color:#8a97ab; font-size:13px; }
   @media (max-width:560px){
     .plate .val { font-size:21px; } .plate{padding:5px 9px 6px;} #scorePlate{ min-width:74px; }
     #topbar{padding-left:10px;padding-right:10px;}
@@ -483,7 +575,7 @@
     </div>
   </div>
   <div id="partnerHud" aria-live="polite">
-    <div class="partnerTop"><span id="partnerName">電腦隊友</span><span id="partnerStatus">存活</span></div>
+    <div class="partnerTop"><span id="partnerName">AI 隊友</span><span id="partnerStatus">存活</span></div>
     <div id="partnerHpWrap"><div id="partnerHpBar"></div></div>
   </div>
   <div id="godHud" aria-live="polite">上帝功能啟用中 · 自動鎖頭</div>
@@ -519,7 +611,7 @@
   <div class="card">
     <div class="kicker">STEEL FRONTLINE</div>
     <h1>鋼鐵前線</h1>
-    <p>按下開始遊戲進入獨立的 3D 作戰大廳，在大廳選好單人／多人、地圖與模式後，才出發到戰場。</p>
+    <p>按下開始遊戲進入獨立的 3D 作戰大廳，在大廳選好單人／AI組隊／多人、地圖與模式後，才出發到戰場。想跟電腦隊友合作打怪物，進大廳直接點「AI組隊」。</p>
     <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍</div>
     <div class="gunNote">後座力會抬高視角，停火後慢慢回正；下壓滑鼠／拖曳可主動壓槍</div>
     <div class="controls" id="ctrlDesktop">
@@ -550,17 +642,20 @@
     <div class="lobbyHead">
       <div class="kicker">COMMAND LOBBY</div>
       <h2>遊戲大廳</h2>
-      <span class="lobbySub">兩位玩家站在作戰大廳展示台上，準備好就舉槍；開始後才前往所選地圖</span>
+      <span class="lobbySub">選單人、AI組隊或真人多人；隊友會站在展示台上，準備好就舉槍出發</span>
     </div>
     <div class="lobbyNotice" id="connNotice"><strong>真人連線：</strong>建立房間後把代碼或邀請連結傳給朋友，對方在另一台裝置加入即可對打或合作。首次連線伺服器可能需要約一分鐘喚醒，請稍等。</div>
 
     <div id="lobbyEntry">
-      <div class="hubChoices" aria-label="選擇單人或多人">
+      <div class="hubChoices" aria-label="選擇單人、多人或 AI 組隊">
         <button type="button" class="hubBtn" id="hubSingleBtn">
           <strong>單人模式</strong><span>一個人守住機械軍團的波次攻勢</span>
         </button>
         <button type="button" class="hubBtn duo selected" id="hubDuoBtn">
           <strong>多人模式</strong><span>和真人朋友連線：對打模式／合作模式</span>
+        </button>
+        <button type="button" class="hubBtn ai" id="hubAiBtn">
+          <strong>AI組隊</strong><span>不用連線，電腦隊友陪你合作打怪物，點了直接開始</span>
         </button>
       </div>
       <div id="singlePanel" class="hiddenPanel">
@@ -621,10 +716,10 @@
     <div id="roomPanel" class="hiddenPanel">
       <div class="roomHead">
         <div>
-          <div class="roomCodeLab">房間代碼</div>
+          <div class="roomCodeLab" id="roomCodeLab">房間代碼</div>
           <div class="roomCode num" id="roomCodeText">------</div>
         </div>
-        <div style="flex:1;min-width:min(320px,100%)">
+        <div style="flex:1;min-width:min(320px,100%)" id="inviteBox">
           <label class="fieldLabel" for="inviteQueryInput">邀請連結（傳給朋友，點開直接進大廳）</label>
           <div class="inviteRow">
             <input class="textInput" id="inviteQueryInput" readonly value="" />
@@ -693,7 +788,7 @@
       <div class="codeStatus" id="codeStatus" aria-live="polite"></div>
       <div id="godToggleRow" class="hiddenPanel">
         <button type="button" class="secondaryBtn codeToggleBtn" id="godToggleBtn" aria-pressed="false">上帝功能：關</button>
-        <p class="codeNote" id="godNote">上帝功能（自動鎖頭）：準心會不斷平滑對準離你最近的敵人頭部，擊殺後自動改鎖下一隻；躲在掩體後面、頭被擋住的敵人不優先鎖，會先鎖看得到頭的最近一隻，全部都躲在掩體後面時才鎖最近的那隻。沒有怪物時視角自動回到水平。鎖定中手動轉向會暫時讓位給鎖定，移動、射擊、換彈照常。對打模式（真人與電腦陪玩皆同）不適用，會自動停用。</p>
+        <p class="codeNote" id="godNote">上帝功能（自動鎖頭）：準心會不斷平滑對準離你最近的敵人頭部，擊殺後自動改鎖下一隻；躲在掩體後面、頭被擋住的敵人不優先鎖，會先鎖看得到頭的最近一隻，全部都躲在掩體後面時才鎖最近的那隻。沒有怪物時視角自動回到水平。鎖定中手動轉向會暫時讓位給鎖定，移動、射擊、換彈照常。單人、AI組隊與真人合作皆可用；對打模式（真人與電腦陪玩皆同）不適用，會自動停用。</p>
       </div>
     </div>
     <div class="buttonStack">
@@ -721,6 +816,20 @@
       <button class="secondaryBtn hiddenPanel" id="endLobbyBtn">回 3D 大廳</button>
       <button class="secondaryBtn" id="endMenuBtn">回標題畫面</button>
     </div>
+  </div>
+</div>
+
+<div id="rotateHint" role="status" aria-live="polite">
+  <div class="rotateInner">
+    <svg class="rotatePhone" viewBox="0 0 64 64" width="84" height="84" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="20" y="6" width="24" height="52" rx="4"/>
+      <line x1="28" y1="51" x2="36" y2="51"/>
+      <path d="M46 14a22 22 0 0 1 6 12" stroke="#35c8d8"/>
+      <path d="M53 19l-1 8-7-4" stroke="#35c8d8"/>
+    </svg>
+    <h2>請將手機橫過來遊玩</h2>
+    <p>鋼鐵前線是橫屏遊戲。把手機轉成橫屏後，畫面會自動繼續，不用重新整理。</p>
+    <p class="rotateSub">電腦上若看到這個畫面，請把視窗拉寬成橫向。</p>
   </div>
 </div>
 
@@ -860,7 +969,7 @@ var GameNet = (function(){
   function aiPlayer(){
     return state.players.filter(function(p){ return p.isAI; })[0] || null;
   }
-  function aiName(){ return state.mode==='coop' ? '電腦隊友' : '電腦對手'; }
+  function aiName(){ return state.mode==='coop' ? 'AI 隊友' : '電腦對手'; }
   function bothReady(){
     return state.players.length===2 && state.players.every(function(p){ return p.ready; });
   }
@@ -1164,6 +1273,34 @@ var GameNet = (function(){
     startAiFallback:function(){
       var a = lastAttempt || { kind:'create', name:'玩家 1', mode:state.mode };
       return startAiRoom(a.kind, a);
+    },
+    /* AI組隊：不用連線，AI 隊友直接站上大廳展示台，雙方已準備，
+       短暫停留讓玩家看到隊友後自動出發合作打怪物。 */
+    startAiTeam:function(opts){
+      opts = opts || {};
+      attemptSeq++;               /* cancel any in-flight online attempt */
+      stopConnectTicker();
+      clearTimers();
+      if (socket){ intentionalClose = true; try { socket.disconnect(); } catch(e){} socket = null; }
+      state = freshState();
+      state.transport = 'local-ai';
+      state.phase = 'lobby';
+      state.mode = 'coop';
+      state.map = cleanMap(opts.map);
+      state.roomCode = makeCode();
+      state.selfId = 'p1'; state.hostId = 'p1';
+      state.players = [
+        { id:'p1', name:cleanName(opts.name,'玩家 1'), ready:true, isHost:true, connected:true, isAI:false },
+        { id:'p2', name:'AI 隊友', ready:true, isHost:false, connected:true, isAI:true }
+      ];
+      state.status = 'AI組隊：AI 隊友已在展示台就位，馬上出發合作打怪物…';
+      emit();
+      later(1200, function(){
+        if (state.phase==='lobby' && state.transport==='local-ai' && state.mode==='coop' && bothReady()){
+          beginStartLocal('AI組隊開始！與 AI 隊友一起守住陣地。');
+        }
+      });
+      return cloneState();
     },
     setName:function(name){
       if (isOnline() && socket && socket.connected) socket.emit('setName', { name:cleanName(name,'玩家') });
@@ -2374,14 +2511,14 @@ function spawnPartner(mode, name){
   removePartner();
   var rival=mode==='pvp';
   var built=makeSoldier(rival);
-  var plate=makeNameplate(name || (rival?'電腦對手':'電腦隊友'), rival);
+  var plate=makeNameplate(name || (rival?'電腦對手':'AI 隊友'), rival);
   built.group.add(plate.sprite);
   if (rival) built.group.position.set(5,0,-15);
   else built.group.position.set(0.2,0,9.5);
   built.group.rotation.y=rival?Math.atan2(0-5,16-(-15)):Math.PI;
   scene.add(built.group);
   partner={
-    name:name || (rival?'電腦對手':'電腦隊友'), group:built.group, parts:built.parts, plate:plate,
+    name:name || (rival?'電腦對手':'AI 隊友'), group:built.group, parts:built.parts, plate:plate,
     hp:100, maxHp:100, state:'alive', walkT:0, shootT:1.1, burstLeft:0, burstT:0,
     strafeDir:Math.random()<0.5?-1:1, strafeT:rand(1.4,2.6), flashT:0,
     respawnT:0, hurtT:9, moving:false, targetEnemy:null, reactT:0.8,
@@ -5114,7 +5251,7 @@ function startSingleGame(){
   initAudio();
   lobbyStage.visible=false;
   GameNet.disconnect();
-  game.netOnline=false; game.netHost=false; game.menuOpen=false; game.peerGone=false;
+  game.netOnline=false; game.netHost=false; game.menuOpen=false; game.peerGone=false; game.aiTeam=false;
   game.playMode='single';
   game.mapId=GameNet.cleanMap(selectedMap);
   fadeInScene(); /* leave the hall, arrive on the chosen map */
@@ -5122,6 +5259,7 @@ function startSingleGame(){
   game.mode='playing';
   enterPlayUI();
   startWave(1);
+  pauseIfPortrait();
 }
 function startDuoMatch(mode, netState){
   initAudio();
@@ -5133,6 +5271,7 @@ function startDuoMatch(mode, netState){
   clearField(); resetPlayer();
   netSendT=0; netSnapT=0;
   var online = !!(netState && netState.transport==='online');
+  game.aiTeam = !online && mode==='coop';
   game.netOnline=online;
   game.netHost=online ? (netState.selfId===netState.hostId) : false;
   game.menuOpen=false; game.peerGone=false;
@@ -5164,12 +5303,13 @@ function startDuoMatch(mode, netState){
   game.mode='playing';
   enterPlayUI();
   if (mode==='coop'){
+    var coopTitle = game.aiTeam ? 'AI組隊' : '合作模式';
     if (online && !game.netHost){
       game.wave=0;
-      showBanner('合作模式',GameNet.mapName(game.mapId)+' · 與'+partner.name+'一起守住陣地',2.4);
+      showBanner(coopTitle,GameNet.mapName(game.mapId)+' · 與'+partner.name+'一起守住陣地',2.4);
     } else {
       startWave(1);
-      showBanner('合作模式',GameNet.mapName(game.mapId)+' · 與'+partner.name+'一起守住陣地',2.4);
+      showBanner(coopTitle,GameNet.mapName(game.mapId)+' · 與'+partner.name+'一起守住陣地',2.4);
     }
   } else {
     showBanner('對打模式',GameNet.mapName(game.mapId)+' · 先取得 '+game.targetScore+' 次擊殺 · 比賽時間 3:00',2.6);
@@ -5177,6 +5317,7 @@ function startDuoMatch(mode, netState){
   }
   updateHUD();
   GameNet.markInGame();
+  pauseIfPortrait();
 }
 function respawnPlayer(){
   clearInputs(); clearRecoil(); recoil=0;
@@ -5227,6 +5368,11 @@ function updateDuo(dt){
     finishDuoMatch();
   }
 }
+/* 永久橫屏：遊戲中轉成直屏時，直屏提示會蓋住畫面，先自動暫停
+   （連線對打不會凍結，pauseGame 內已處理），轉回橫屏後按繼續即可。 */
+function pauseIfPortrait(){
+  if (window.innerHeight>=window.innerWidth && game.mode==='playing') pauseGame();
+}
 function pauseGame(){
   if (game.mode!=='playing')return;
   clearInputs(); keys={};
@@ -5234,7 +5380,7 @@ function pauseGame(){
   $('pauseLobbyBtn').classList.remove('hiddenPanel');
   $('resumeBtn').classList.remove('hiddenPanel');
   $('restartBtn1').classList.remove('hiddenPanel');
-  var modeText=game.playMode==='pvp'?'雙人對打':(game.playMode==='coop'?'合作打怪物':'單人模式');
+  var modeText=game.playMode==='pvp'?'雙人對打':(game.playMode==='coop'?(game.aiTeam?'AI組隊合作打怪物':'合作打怪物'):'單人模式');
   if (game.netOnline){
     /* a real opponent keeps playing: menu only, no freeze */
     game.menuOpen=true;
@@ -5306,7 +5452,7 @@ function finishDuoMatch(){
     });
   } else {
     showEndScreen({
-      kicker:'CO-OP RESULT', title:'合作任務結束',
+      kicker:'CO-OP RESULT', title:game.aiTeam?'AI組隊任務結束':'合作任務結束',
       summary:'兩人合計擊殺 '+(game.kills+game.partnerKills)+' 名怪物，總分 '+game.score+'。',
       stats:[[Math.max(1,game.wave),'撐到波次'],[game.kills,'你的擊殺'],
              [game.partnerKills,'隊友擊殺']],
@@ -5330,7 +5476,7 @@ function cleanupToMenu(){
   if (document.exitPointerLock)document.exitPointerLock();
   game.mode='menu';
   game.playMode='single';
-  game.netOnline=false; game.netHost=false; game.menuOpen=false; game.peerGone=false;
+  game.netOnline=false; game.netHost=false; game.menuOpen=false; game.peerGone=false; game.aiTeam=false;
   resetPlayer();
   spawnShowcase();
   hudEl.classList.remove('on');
@@ -5353,18 +5499,25 @@ function returnToLobby(){
   $('lobbyScreen').classList.remove('hidden');
   fadeInScene(); /* back inside the command hall */
   if (hadRoom) GameNet.returnToLobby();
-  else renderLobby(GameNet.getState());
+  else {
+    renderLobby(GameNet.getState());
+    if ($('hubAiBtn').classList.contains('selected')) setHubChoice('duo');
+  }
 }
 function setHubChoice(which){
   var single = which==='single';
+  var ai = which==='ai';
   $('hubSingleBtn').classList.toggle('selected',single);
-  $('hubDuoBtn').classList.toggle('selected',!single);
+  $('hubDuoBtn').classList.toggle('selected',!single && !ai);
+  $('hubAiBtn').classList.toggle('selected',ai);
   $('singlePanel').classList.toggle('hiddenPanel',!single);
-  $('duoEntryPanel').classList.toggle('hiddenPanel',single);
+  $('duoEntryPanel').classList.toggle('hiddenPanel',single || ai);
   $('connNotice').style.display = single ? 'none' : '';
   $('lobbyStatus').textContent = single
     ? '單人模式：選好地圖後按下「開始單人遊戲」。'
-    : '多人模式：建立房間，或輸入代碼加入朋友的房間。';
+    : (ai
+      ? 'AI組隊：AI 隊友已就位，馬上出發合作打怪物，不用連線。'
+      : '多人模式：建立房間，或輸入代碼加入朋友的房間。想跟電腦隊友玩，點上方「AI組隊」。');
 }
 function openLobby(){
   initAudio();
@@ -5376,6 +5529,7 @@ function openLobby(){
   $('lobbyScreen').classList.remove('hidden');
   fadeInScene(); /* step into the command hall */
   renderLobby(GameNet.getState());
+  if (!GameNet.getState().roomCode && $('hubAiBtn').classList.contains('selected')) setHubChoice('duo');
 }
 function restartCurrent(){
   if (game.playMode==='single'){
@@ -5415,7 +5569,10 @@ function renderLobby(state){
   $('lobbyStatus').textContent=state.status||'';
   var notice=$('connNotice');
   if (inRoom) notice.style.display='';
-  if (state.transport==='local-ai'){
+  if (state.transport==='local-ai' && state.mode==='coop'){
+    notice.className='lobbyNotice online';
+    notice.innerHTML='<strong>AI組隊模式：</strong>第二位玩家是 AI 隊友，不用連線、不用等伺服器。想和真人玩，請離開房間後改選多人模式建立／加入房間。';
+  } else if (state.transport==='local-ai'){
     notice.className='lobbyNotice';
     notice.innerHTML='<strong>電腦陪玩模式：</strong>目前第二位玩家是電腦，不是真人連線。想和真人玩，請離開房間後重新建立／加入房間。';
   } else if (state.connecting){
@@ -5430,7 +5587,7 @@ function renderLobby(state){
     notice.innerHTML='<strong>真人連線房間：</strong>把房間代碼或邀請連結傳給朋友；房主選的模式與地圖會即時同步，雙方準備後房主即可開始。';
   } else {
     notice.className='lobbyNotice online';
-    notice.innerHTML='<strong>真人連線：</strong>建立房間後把代碼或邀請連結傳給朋友，對方在另一台裝置加入即可對打或合作。首次連線伺服器可能需要約一分鐘喚醒，請稍等。';
+    notice.innerHTML='<strong>真人連線：</strong>建立房間後把代碼或邀請連結傳給朋友，對方在另一台裝置加入即可對打或合作，首次連線伺服器可能需要約一分鐘喚醒。不想等連線，直接點上方「AI組隊」，電腦隊友馬上陪你合作打怪物。';
   }
   $('aiFallbackRow').classList.toggle('hiddenPanel', !(state.canFallback && !inRoom));
   $('createRoomBtn').disabled=!!state.connecting;
@@ -5447,7 +5604,14 @@ function renderLobby(state){
   }
   setSelectedDuoMode(state.mode);
   setSelectedMap(state.map);
-  $('roomCodeText').textContent=state.roomCode;
+  var localAi = state.transport==='local-ai';
+  $('inviteBox').classList.toggle('hiddenPanel',localAi);
+  $('roomCodeLab').textContent = localAi
+    ? (state.mode==='coop' ? 'AI組隊 · 訓練場' : '電腦陪玩房間')
+    : '房間代碼';
+  $('roomCodeText').textContent = localAi
+    ? (state.mode==='coop' ? 'AI 隊友' : state.roomCode)
+    : state.roomCode;
   $('inviteQueryInput').value=GameNet.getInviteLink();
   var slots=$('playerSlots');
   slots.innerHTML='';
@@ -5594,7 +5758,8 @@ $('aiFallbackBtn').addEventListener('click',function(){
 });
 $('leaveRoomBtn').addEventListener('click',function(){
   GameNet.leaveRoom();
-  $('lobbyStatus').textContent='已離開房間。可建立新房間，或輸入代碼加入。';
+  setHubChoice('duo');
+  $('lobbyStatus').textContent='已離開房間。可建立新房間、輸入代碼加入，或點「AI組隊」跟電腦隊友玩。';
 });
 $('lobbyBackBtn').addEventListener('click',returnToMainMenu);
 $('copyInviteBtn').addEventListener('click',function(){
@@ -5619,6 +5784,12 @@ $('copyInviteBtn').addEventListener('click',function(){
 $('startBtn').addEventListener('click',openLobby);
 $('hubSingleBtn').addEventListener('click',function(){ setHubChoice('single'); });
 $('hubDuoBtn').addEventListener('click',function(){ setHubChoice('duo'); });
+$('hubAiBtn').addEventListener('click',function(){
+  initAudio();
+  var name=$('playerNameInput').value;
+  setHubChoice('ai');
+  GameNet.startAiTeam({ name:name, map:selectedMap });
+});
 $('singleStartBtn').addEventListener('click',startSingleGame);
 document.querySelectorAll('#singleMapChoices [data-map="training"]').forEach(function(btn){
   btn.addEventListener('click',function(){ setSelectedMap(btn.getAttribute('data-map')); });
@@ -5662,7 +5833,13 @@ function resize(){
   gunBase.x=(w<h)?0.115:0.15;
   gunBase.y=(w<h)?-0.185:-0.17;
 }
-window.addEventListener('resize',resize);
+window.addEventListener('resize',function(){ resize(); pauseIfPortrait(); });
+if (window.matchMedia){
+  var portraitQuery=window.matchMedia('(orientation: portrait)');
+  var onPortraitChange=function(e){ if (e.matches) pauseIfPortrait(); };
+  if (portraitQuery.addEventListener) portraitQuery.addEventListener('change',onPortraitChange);
+  else if (portraitQuery.addListener) portraitQuery.addListener(onPortraitChange);
+}
 resize();
 updateHUD();
 

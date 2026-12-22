@@ -27,8 +27,8 @@ const io = new Server(httpServer, {
 
 // code -> { code, mode: 'pvp'|'coop', map, state: 'lobby'|'playing', hostId,
 //           players: Map<socketId, { id, name, ready, team: 'A'|'B' }> }
-// 目前只有「訓練場」一張地圖；之後新增地圖時，把 id 加進 MAP_IDS 白名單即可。
-const MAP_IDS = ['training'];
+// 地圖白名單：「訓練場」與大型森林地圖「森林」；之後新增地圖時，把 id 加進 MAP_IDS 即可。
+const MAP_IDS = ['training', 'forest'];
 function cleanMap(map) {
   return MAP_IDS.includes(map) ? map : 'training';
 }

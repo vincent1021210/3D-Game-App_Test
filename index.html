@@ -403,7 +403,7 @@
   .playerSlots.compact .playerSlot { min-height:0; padding:8px 12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   .playerSlots.compact .playerSlot .pname { font-size:16px; margin:0; }
   .playerSlots.compact .playerSlot.empty { justify-content:center; font-size:13px; }
-  .hubChoices { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin:2px 0 14px; }
+  .hubChoices { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:2px 0 14px; }
   .hubBtn { min-height:78px; cursor:pointer; text-align:left; color:#dbe7f5; padding:13px 16px;
     background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.22); font-family:inherit; }
   .hubBtn strong { display:block; font-size:23px; letter-spacing:.12em; margin-bottom:4px; }
@@ -414,6 +414,37 @@
   .hubBtn.ai { border-color:rgba(74,222,128,.7); }
   .hubBtn.ai strong { color:#8ff0ae; }
   .hubBtn.ai.selected { background:rgba(20,110,74,.95); border-color:rgba(74,222,128,.85); color:#fff; }
+  .hubBtn.surv { border-color:rgba(163,230,53,.65); }
+  .hubBtn.surv strong { color:#bef264; }
+  .hubBtn.surv.selected { background:rgba(77,104,20,.95); border-color:rgba(190,242,100,.85); color:#fff; }
+  .hubBtn.surv.selected strong { color:#fff; }
+  .hubBtn.story { border-color:rgba(251,191,36,.65); grid-column:1 / -1; }
+  .hubBtn.story strong { color:#fcd34d; }
+  .hubBtn.story.selected { background:rgba(120,72,10,.95); border-color:rgba(252,211,77,.85); color:#fff; }
+  .hubBtn.story.selected strong { color:#fff; }
+  /* 劇情模式：字幕 / 跳過 / 目標 */
+  #storySub { position:absolute; left:50%; transform:translateX(-50%);
+    bottom:calc(64px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:min(92vw,820px); display:none; text-align:center;
+    background:rgba(0,0,0,.62); color:#fff; font-size:clamp(15px,2.6vw,20px);
+    font-weight:700; line-height:1.55; padding:10px 18px; letter-spacing:.03em; }
+  #storySub.on { display:block; }
+  #skipCineBtn { position:absolute; right:18px;
+    bottom:calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:none; pointer-events:auto; cursor:pointer; font-family:inherit;
+    background:rgba(10,16,24,.72); border:1px solid rgba(252,211,77,.7);
+    color:#fde68a; font-size:15px; font-weight:800; letter-spacing:.1em;
+    padding:11px 20px; }
+  #skipCineBtn.on { display:block; }
+  #storyObjective { position:absolute; left:50%; transform:translateX(-50%);
+    top:calc(84px + env(safe-area-inset-top,0px)); display:none;
+    background:rgba(40,28,4,.72); border:1px solid rgba(251,191,36,.6);
+    color:#fef3c7; font-size:14px; font-weight:800; letter-spacing:.05em;
+    padding:7px 16px; white-space:nowrap; backdrop-filter:blur(4px); }
+  #storyObjective.on { display:block; }
+  @media (max-width:560px){
+    #storyObjective { top:calc(86px + env(safe-area-inset-top,0px)); font-size:12.5px; }
+  }
   .hubBtn.ai.selected strong { color:#fff; }
   .hubBtn:hover, .hubBtn:active { filter:brightness(1.12); }
   .singlePanel { display:grid; grid-template-columns:1.3fr 1fr; gap:16px; align-items:start; }
@@ -518,6 +549,63 @@
     color:#ffe9a8; font-size:12.5px; font-weight:700; letter-spacing:.06em;
     padding:6px 11px; backdrop-filter:blur(4px); }
   #godHud.on { display:block; }
+  /* HUD：生存模式（任務 / 背包 / 合成） */
+  #survHud { position:absolute; left:50%; transform:translateX(-50%);
+    top:calc(84px + env(safe-area-inset-top,0px)); display:none;
+    flex-direction:column; align-items:center; gap:6px; width:min(96vw,760px); }
+  #survHud.on { display:flex; }
+  #survQuest { background:rgba(20,34,16,.72); border:1px solid rgba(163,230,53,.55);
+    color:#ecfccb; font-size:13.5px; font-weight:700; letter-spacing:.04em;
+    padding:6px 14px; text-align:center; backdrop-filter:blur(4px); }
+  #survInv { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; }
+  .invChip { background:rgba(10,16,24,.66); border:1px solid rgba(190,242,100,.35);
+    color:#e7f5d0; font-size:12.5px; font-weight:700; padding:4px 9px;
+    font-family:inherit; }
+  button.invChip { cursor:pointer; pointer-events:auto; }
+  button.invChip:hover { background:rgba(77,104,20,.8); }
+  #survPrompt { position:absolute; left:50%; transform:translateX(-50%);
+    bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:none; background:rgba(20,34,16,.78); border:1px solid rgba(163,230,53,.6);
+    color:#ecfccb; font-size:14px; font-weight:700; padding:7px 16px; white-space:nowrap; }
+  #survPrompt.on { display:block; }
+  #craftBtn { position:absolute; right:16px; top:38%; display:none;
+    pointer-events:auto; cursor:pointer; font-family:inherit;
+    background:rgba(77,104,20,.88); border:1px solid rgba(190,242,100,.8);
+    color:#fff; font-size:16px; font-weight:800; letter-spacing:.1em;
+    padding:14px 12px; writing-mode:vertical-rl; }
+  #craftBtn.on { display:block; }
+  #craftPanel { position:absolute; right:64px; top:50%; transform:translateY(-50%);
+    width:min(360px,86vw); max-height:82vh; overflow-y:auto; display:none;
+    pointer-events:auto; background:rgba(12,20,14,.94);
+    border:1px solid rgba(163,230,53,.55); padding:14px; }
+  #craftPanel.on { display:block; }
+  #craftPanel h3 { margin:0 0 4px; color:#bef264; font-size:19px; letter-spacing:.12em; }
+  #craftPanel .craftSub { color:#c9d8b8; font-size:12.5px; margin:0 0 10px; line-height:1.5; }
+  .craftRow { display:block; width:100%; text-align:left; cursor:pointer;
+    font-family:inherit; background:rgba(255,255,255,.05);
+    border:1px solid rgba(190,242,100,.22); color:#dbe7f5;
+    padding:9px 11px; margin:0 0 7px; }
+  .craftRow strong { display:block; font-size:16px; letter-spacing:.06em; }
+  .craftRow span { display:block; font-size:12.5px; color:#aebfd4; margin:2px 0; line-height:1.45; }
+  .craftRow em { display:block; font-style:normal; font-size:12.5px; font-weight:700; color:#fca5a5; }
+  .craftRow.ready { border-color:rgba(163,230,53,.85); background:rgba(77,104,20,.35); }
+  .craftRow.ready em { color:#bef264; }
+  .craftRow:disabled { opacity:.55; cursor:not-allowed; }
+  .craftRow:not(:disabled):hover { filter:brightness(1.25); }
+  #craftCloseBtn { width:100%; cursor:pointer; font-family:inherit;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.3);
+    color:#fff; font-size:15px; font-weight:700; padding:10px; margin-top:2px; }
+  #floatLayer { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .survFloat { position:absolute; transform:translate(-50%,-50%);
+    font-weight:800; font-size:17px; color:#bef264;
+    text-shadow:0 1px 4px #000; white-space:nowrap; }
+  @media (max-width:560px){
+    #survHud { top:calc(86px + env(safe-area-inset-top,0px)); }
+    #survQuest { font-size:12px; padding:5px 9px; }
+    .invChip { font-size:11.5px; padding:3px 7px; }
+    #craftBtn { right:10px; font-size:14px; padding:11px 9px; }
+    #craftPanel { right:50px; }
+  }
   #crosshair.god .dot { background:#ffd23e; box-shadow:0 0 6px rgba(255,210,62,.95); }
   @media (max-width:560px){
     #godHud { top:calc(86px + env(safe-area-inset-top,0px)); right:10px; font-size:11.5px; padding:5px 8px; }
@@ -609,6 +697,31 @@
     <div id="partnerHpWrap"><div id="partnerHpBar"></div></div>
   </div>
   <div id="godHud" aria-live="polite">上帝功能啟用中 · 自動鎖頭</div>
+  <div id="survHud">
+    <div id="survQuest" aria-live="polite">任務</div>
+    <div id="survInv" aria-label="背包">
+      <span class="invChip" id="inv-wood">木材 0</span>
+      <span class="invChip" id="inv-stone">石頭 0</span>
+      <span class="invChip" id="inv-ore">鐵礦石 0</span>
+      <span class="invChip" id="inv-fiber">纖維 0</span>
+      <span class="invChip" id="inv-charcoal">木炭 0</span>
+      <span class="invChip" id="inv-iron">鐵錠 0</span>
+      <span class="invChip" id="inv-gunpowder">火藥 0</span>
+      <button type="button" class="invChip" id="inv-bandage" title="使用繃帶回血 35">繃帶 0</button>
+    </div>
+  </div>
+  <div id="survPrompt" aria-live="polite"></div>
+  <div id="storyObjective" aria-live="polite">目標：前往軍營大門</div>
+  <div id="storySub" aria-live="polite"></div>
+  <button type="button" id="skipCineBtn">跳過過場 ▸</button>
+  <div id="floatLayer"></div>
+  <button type="button" id="craftBtn" aria-label="開啟合成選單">合成</button>
+  <div id="craftPanel" aria-label="合成選單">
+    <h3>合成</h3>
+    <p class="craftSub">材料夠的配方會亮起。營火燒木炭、熔爐燒鐵錠、工作台做槍和子彈——都要站在設施旁邊。</p>
+    <div id="craftList"></div>
+    <button type="button" id="craftCloseBtn">關閉（C）</button>
+  </div>
   <div id="crosshair"><div class="c dot"></div></div>
   <div id="hitmark"><span></span><span></span><span></span><span></span></div>
   <div id="hitDir"><div class="arc"></div></div>
@@ -641,7 +754,7 @@
   <div class="card">
     <div class="kicker">STEEL FRONTLINE</div>
     <h1>鋼鐵前線</h1>
-    <p>按下開始遊戲進入獨立的 3D 作戰大廳，在大廳選好單人／AI組隊／多人、地圖與模式後，才出發到戰場。想跟電腦隊友合作打怪物，進大廳直接點「AI組隊」。</p>
+    <p>按下開始遊戲進入獨立的 3D 作戰大廳，在大廳選好單人／AI組隊／多人／生存／劇情、地圖與模式後，才出發到戰場。想跟電腦隊友合作打怪物，進大廳直接點「AI組隊」；想從零發育選「生存模式」，想打故事選「劇情模式」第一章。</p>
     <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍</div>
     <div class="gunNote">後座力會抬高視角，停火後慢慢回正；下壓滑鼠／拖曳可主動壓槍</div>
     <div class="controls" id="ctrlDesktop">
@@ -672,12 +785,12 @@
     <div class="lobbyHead">
       <div class="kicker">COMMAND LOBBY</div>
       <h2>遊戲大廳</h2>
-      <span class="lobbySub">選單人、AI組隊或真人多人；隊友會站在展示台上，準備好就舉槍出發</span>
+      <span class="lobbySub">選單人、AI組隊、真人多人或生存模式；隊友會站在展示台上，準備好就舉槍出發</span>
     </div>
     <div class="lobbyNotice" id="connNotice"><strong>真人連線：</strong>先建立房間，把代碼或邀請連結傳給朋友加入（最多 10 人）；房主再選對打／合作、大家用下拉選單分隊、選好地圖，全員準備後開始。首次連線伺服器可能需要約一分鐘喚醒，請稍等。</div>
 
     <div id="lobbyEntry">
-      <div class="hubChoices" aria-label="選擇單人、多人或 AI 組隊">
+      <div class="hubChoices" aria-label="選擇單人、多人、AI 組隊、生存或劇情模式">
         <button type="button" class="hubBtn" id="hubSingleBtn">
           <strong>單人模式</strong><span>一個人守住機械軍團的波次攻勢</span>
         </button>
@@ -685,7 +798,13 @@
           <strong>多人模式</strong><span>先建立房間，再選對打／合作、用下拉分隊、選地圖（最多 10 人）</span>
         </button>
         <button type="button" class="hubBtn ai" id="hubAiBtn">
-          <strong>AI組隊</strong><span>不用連線，電腦隊友陪你合作打怪物，點了直接開始</span>
+          <strong>AI組隊</strong><span id="hubAiDesc">不用連線，電腦隊友陪你合作打怪物，點了直接開始</span>
+        </button>
+        <button type="button" class="hubBtn surv" id="hubSurvBtn">
+          <strong>生存模式</strong><span>森林地圖從零發育：只有斧頭，採集、合成、做出槍活下去</span>
+        </button>
+        <button type="button" class="hubBtn story" id="hubStoryBtn">
+          <strong>劇情模式 · 第一章</strong><span>退伍軍人遇上僵屍爆發：拿起 Glock 19 跑出家門，穿過街道抵達軍營，打第一場戰鬥</span>
         </button>
       </div>
       <div id="singlePanel" class="hiddenPanel">
@@ -694,13 +813,37 @@
             <span class="fieldLabel">選擇地圖</span>
             <div class="mapChoices" id="singleMapChoices" style="margin-bottom:0">
               <button type="button" class="duoModeBtn mapBtn selected" data-map="training"><strong>訓練場</strong><span>黃昏工業競技場</span></button>
-              <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
+              <button type="button" class="duoModeBtn mapBtn" data-map="forest"><strong>森林</strong><span>大型森林 · 樹木與岩石</span></button>
               <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
             </div>
           </div>
           <div>
-            <p style="text-align:left;margin:0 0 12px">開始後離開大廳、前往訓練場迎戰一波波敵人：步兵、突襲者、飛行無人機與重型單位，撐得越久越強。</p>
+            <p style="text-align:left;margin:0 0 12px" id="singleMapDesc">開始後離開大廳、前往訓練場迎戰一波波敵人：步兵、突襲者、飛行無人機與重型單位，撐得越久越強。</p>
             <button type="button" class="bigBtn lobbyAction" id="singleStartBtn">開始單人遊戲</button>
+          </div>
+        </div>
+      </div>
+      <div id="survivalPanel" class="hiddenPanel">
+        <div class="singlePanel">
+          <div>
+            <span class="fieldLabel">生存模式 · 森林地圖</span>
+            <p style="text-align:left;margin:0">開局只有一把斧頭。砍樹、砸石頭、挖帶橘色紋路的鐵礦石、打灌木拿纖維；做石鎬、營火、熔爐、工作台，燒木炭與鐵錠，目標 5 分鐘內做出 Glock 19，再進階 M4A1 / AK-47。怪物會越來越多、越來越強，活越久分數越高。</p>
+          </div>
+          <div>
+            <p style="text-align:left;margin:0 0 12px">操作：左鍵揮砍採集／打怪，<b>C</b> 開合成選單，<b>Q</b> 換武器，<b>H</b> 用繃帶。營火旁可回血；畫面上方有任務提示帶你照路線發育。</p>
+            <button type="button" class="bigBtn lobbyAction" id="survivalStartBtn">開始生存</button>
+          </div>
+        </div>
+      </div>
+      <div id="storyPanel" class="hiddenPanel">
+        <div class="singlePanel">
+          <div>
+            <span class="fieldLabel">劇情模式 · 第一章「僵屍爆發」</span>
+            <p style="text-align:left;margin:0">你是一名退伍軍人，傍晚在家看電視時，新聞播報全市僵屍爆發。拿起 Glock 19 跑出家門，穿過滿是僵屍的街道前往北邊軍營；進入軍營大門後，在訓練場迎戰第一場怪物波次（撐過 3 波完成第一章）。</p>
+          </div>
+          <div>
+            <p style="text-align:left;margin:0 0 12px">開頭有 3D 過場（可跳過）。街道上子彈有限，記得撿路上的彈藥箱；僵屍爆頭傷害雙倍。死亡會在該段重生（家門口／訓練場）。</p>
+            <button type="button" class="bigBtn lobbyAction" id="storyStartBtn">開始第一章</button>
           </div>
         </div>
       </div>
@@ -760,7 +903,7 @@
       <div class="stepLabel"><span class="stepNo">3</span><span class="fieldLabel">選擇地圖（房主可更改）</span></div>
       <div class="mapChoices" id="roomMapChoices" style="margin-bottom:2px">
         <button type="button" class="duoModeBtn mapBtn selected" data-map="training"><strong>訓練場</strong><span>黃昏工業競技場</span></button>
-        <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
+        <button type="button" class="duoModeBtn mapBtn" data-map="forest"><strong>森林</strong><span>大型森林 · 樹木與岩石</span></button>
         <button type="button" class="duoModeBtn mapBtn locked" data-map="" disabled aria-disabled="true"><strong>新地圖</strong><span>敬請期待 · 尚未開放</span></button>
       </div>
 
@@ -902,11 +1045,12 @@ var GameNet = (function(){
      from the URL, or a crafted invite link could run attacker JS */
   var serverUrl = 'https://threed-game-app-test.onrender.com';
   var FORMAL_GAME_URL = 'https://vincent1021210.github.io/3D-Game-App_Test/';
-  /* Map registry: only the training ground exists today. Future maps get
+  /* Map registry: training ground + the large forest map. Future maps get
      an entry here (and on the server whitelist) and become selectable;
      unknown ids always fall back to the training ground. */
   var MAPS = [
-    { id:'training', name:'訓練場', available:true }
+    { id:'training', name:'訓練場', available:true },
+    { id:'forest', name:'森林', available:true }
   ];
   function cleanMap(map){
     for (var i=0;i<MAPS.length;i++){
@@ -1584,10 +1728,12 @@ var shadowRes = window.innerWidth<820 ? 768 : 2048;
 sun.shadow.mapSize.set(shadowRes, shadowRes);
 sun.shadow.camera.left=-42; sun.shadow.camera.right=42;
 sun.shadow.camera.top=42; sun.shadow.camera.bottom=-42;
-sun.shadow.camera.near=4; sun.shadow.camera.far=120;
+sun.shadow.camera.near=5; sun.shadow.camera.far=180;
 sun.shadow.bias = -0.0006;
 scene.add(sun);
-scene.add(new THREE.HemisphereLight(0x8fa8d8, 0x4a3b2c, 0.85));
+scene.add(sun.target); /* shadow frustum follows the player (updateSunShadow) */
+var hemiLight = new THREE.HemisphereLight(0x8fa8d8, 0x4a3b2c, 0.85);
+scene.add(hemiLight);
 var rim = new THREE.DirectionalLight(0x6f9dff, 0.7);
 rim.position.set(30, 18, 34);
 scene.add(rim);
@@ -1595,20 +1741,23 @@ scene.add(rim);
 /* Sky dome with dusk gradient + sun glow */
 var skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite:false, fog:false,
-  uniforms:{ sunDir:{ value:new THREE.Vector3(-0.62,0.34,-0.4).normalize() } },
+  uniforms:{
+    sunDir:{ value:new THREE.Vector3(-0.62,0.34,-0.4).normalize() },
+    uHorizon:{ value:new THREE.Color(0.98,0.55,0.30) },
+    uMid:{ value:new THREE.Color(0.36,0.40,0.58) },
+    uTop:{ value:new THREE.Color(0.10,0.16,0.32) },
+    uSunCol:{ value:new THREE.Color(1.0,0.55,0.25) }
+  },
   vertexShader:'varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
   fragmentShader:[
-    'varying vec3 vDir; uniform vec3 sunDir;',
+    'varying vec3 vDir; uniform vec3 sunDir; uniform vec3 uHorizon; uniform vec3 uMid; uniform vec3 uTop; uniform vec3 uSunCol;',
     'void main(){',
     ' float h = clamp(vDir.y, -0.08, 1.0);',
-    ' vec3 horizon = vec3(0.98,0.55,0.30);',
-    ' vec3 mid = vec3(0.36,0.40,0.58);',
-    ' vec3 top = vec3(0.10,0.16,0.32);',
-    ' vec3 col = mix(horizon, mid, smoothstep(0.0,0.22,h));',
-    ' col = mix(col, top, smoothstep(0.18,0.65,h));',
+    ' vec3 col = mix(uHorizon, uMid, smoothstep(0.0,0.22,h));',
+    ' col = mix(col, uTop, smoothstep(0.18,0.65,h));',
     ' float s = max(dot(normalize(vDir), sunDir), 0.0);',
-    ' col += vec3(1.0,0.55,0.25)*pow(s, 90.0)*1.4;',
-    ' col += vec3(1.0,0.45,0.18)*pow(s, 6.0)*0.28;',
+    ' col += uSunCol*pow(s, 90.0)*1.4;',
+    ' col += uSunCol*pow(s, 6.0)*0.28;',
     ' gl_FragColor = vec4(col, 1.0);',
     '}'
   ].join('\n')
@@ -1684,24 +1833,41 @@ var wallTex = canvasTex(512, function(g,s){
   g.fillStyle='rgba(20,22,28,0.85)'; g.fillRect(0,s-14,s,14);
 }, 6);
 
-/* ================= Arena ================= */
-var ARENA = 34; /* half-size */
-var colliders = []; /* {x1,x2,z1,z2,h} */
-function addCollider(cx,cz,w,d,h){ colliders.push({x1:cx-w/2,x2:cx+w/2,z1:cz-d/2,z2:cz+d/2,h:h}); }
+/* ================= Maps =================
+   Two maps share one scene: each map's meshes live in its own group and
+   its cover boxes in its own collider list; applyMap() (below the forest
+   builder) swaps group visibility, colliders, bounds and environment so
+   nothing from the previous map can leak into the next match.
+   訓練場 training: 68x68 dusk industrial arena.
+   森林 forest: 170x170 daytime forest (2.5x the side length). */
+var ARENA = 34; /* half-size of the active map */
+var mapColliders = { training:[], forest:[], street:[] }; /* {x1,x2,z1,z2,h} */
+var colliders = mapColliders.training; /* active map's cover boxes */
+var buildColliders = mapColliders.training; /* sink while a map builds */
+function addCollider(cx,cz,w,d,h){ var c={x1:cx-w/2,x2:cx+w/2,z1:cz-d/2,z2:cz+d/2,h:h}; buildColliders.push(c); return c; }
+var trainingGroup = new THREE.Group(); scene.add(trainingGroup);
+var forestGroup = null; /* built lazily on first forest match */
+var forestNodes = null; /* harvestable trees/rocks/bushes/ore (survival) */
+var forestDirty = false; /* survival harvested/placed things: rebuild next apply */
+var streetGroup = null; /* story-mode street + house + camp gate */
+var streetRefs = null;  /* TV material, objective marker, ammo boxes */
+var currentMapId = 'training';
+
+/* ================= Arena （訓練場） ================= */
 
 var ground = new THREE.Mesh(
   new THREE.PlaneGeometry(ARENA*2+90, ARENA*2+90),
   new THREE.MeshStandardMaterial({ map:groundTex, roughness:0.94, metalness:0.02 })
 );
 ground.rotation.x = -Math.PI/2; ground.receiveShadow = true;
-scene.add(ground);
+trainingGroup.add(ground);
 
 /* centre marking ring */
 var ring = new THREE.Mesh(
   new THREE.RingGeometry(4.6, 5.0, 48),
   new THREE.MeshBasicMaterial({ color:0xff7a1a, transparent:true, opacity:0.5 })
 );
-ring.rotation.x=-Math.PI/2; ring.position.y=0.02; scene.add(ring);
+ring.rotation.x=-Math.PI/2; ring.position.y=0.02; trainingGroup.add(ring);
 
 var crateMat = new THREE.MeshStandardMaterial({ map:crateTex, roughness:0.85, metalness:0.02 });
 var metalMat = new THREE.MeshStandardMaterial({ map:metalTex, roughness:0.45, metalness:0.65 });
@@ -1711,7 +1877,7 @@ var sandMat = new THREE.MeshStandardMaterial({ color:0x8a7a58, roughness:1 });
 function box(w,h,d,mat,x,y,z,ry){
   var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
   m.position.set(x,y,z); if (ry) m.rotation.y=ry;
-  m.castShadow=true; m.receiveShadow=true; scene.add(m); return m;
+  m.castShadow=true; m.receiveShadow=true; trainingGroup.add(m); return m;
 }
 function crate(x,z,s,stack){
   box(s,s,s,crateMat,x,s/2,z,0);
@@ -1726,7 +1892,7 @@ function barrier(x,z,ry){
     var leg = new THREE.Mesh(new THREE.BoxGeometry(0.4,0.75,1.1), darkMetal);
     leg.position.set(off,0.37,0); leg.castShadow=true; g.add(leg);
   });
-  g.position.set(x,0,z); g.rotation.y=ry; scene.add(g);
+  g.position.set(x,0,z); g.rotation.y=ry; trainingGroup.add(g);
   var horiz = Math.abs(Math.sin(ry)) < 0.5;
   addCollider(x,z, horiz?4.4:0.8, horiz?0.8:4.4, 1.35);
 }
@@ -1741,7 +1907,7 @@ function sandbags(x,z,ry){
       bag.castShadow=bag.receiveShadow=true; g.add(bag);
     }
   }
-  g.position.set(x,0,z); g.rotation.y=ry; scene.add(g);
+  g.position.set(x,0,z); g.rotation.y=ry; trainingGroup.add(g);
   var horiz = Math.abs(Math.sin(ry)) < 0.5;
   addCollider(x,z, horiz?3.9:1.0, horiz?1.0:3.9, 1.15);
 }
@@ -1760,7 +1926,7 @@ function tower(x,z){
     var win = new THREE.Mesh(new THREE.PlaneGeometry(2.2,0.85), winMat);
     win.position.set(Math.sin(a)*1.57, 7.45, Math.cos(a)*1.57); win.rotation.y=a; g.add(win);
   });
-  g.position.set(x,0,z); scene.add(g);
+  g.position.set(x,0,z); trainingGroup.add(g);
   addCollider(x,z,2.4,2.4,6);
 }
 function container(x,z,ry,color){
@@ -1772,7 +1938,7 @@ function container(x,z,ry,color){
     var rib = new THREE.Mesh(new THREE.BoxGeometry(0.22,2.7,2.72), mat);
     rib.position.set(i*0.95,1.35,0); rib.castShadow=true; g.add(rib);
   }
-  g.position.set(x,0,z); g.rotation.y=ry; scene.add(g);
+  g.position.set(x,0,z); g.rotation.y=ry; trainingGroup.add(g);
   var horiz = Math.abs(Math.sin(ry)) < 0.5;
   addCollider(x,z, horiz?7.1:2.7, horiz?2.7:7.1, 2.7);
 }
@@ -1791,19 +1957,19 @@ tower(-26,-26); tower(26,-26); tower(-26,26); tower(26,26);
 box(3.2,2.4,3.2,metalMat,0,1.2,0,0.3); addCollider(0,0,3.6,3.6,2.4);
 var beaconMat = new THREE.MeshStandardMaterial({ color:0xff7a1a, emissive:0xff6a00, emissiveIntensity:2.2 });
 var beacon = new THREE.Mesh(new THREE.SphereGeometry(0.34,14,12), beaconMat);
-beacon.position.set(0,3.2,0); scene.add(beacon);
+beacon.position.set(0,3.2,0); trainingGroup.add(beacon);
 var beaconLight = new THREE.PointLight(0xff8a30, 22, 26, 1.8);
-beaconLight.position.copy(beacon.position); scene.add(beaconLight);
+beaconLight.position.copy(beacon.position); trainingGroup.add(beaconLight);
 var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.9,8), darkMetal);
-pole.position.set(0,2.8,0); scene.add(pole);
+pole.position.set(0,2.8,0); trainingGroup.add(pole);
 
 /* perimeter walls + spawn gates */
 var wallMat = new THREE.MeshStandardMaterial({ map:wallTex, roughness:0.9, metalness:0.05 });
 function perimeterWall(x,z,ry,len){
   var m = new THREE.Mesh(new THREE.BoxGeometry(len,5.2,1.1), wallMat);
-  m.position.set(x,2.6,z); m.rotation.y=ry; m.castShadow=m.receiveShadow=true; scene.add(m);
+  m.position.set(x,2.6,z); m.rotation.y=ry; m.castShadow=m.receiveShadow=true; trainingGroup.add(m);
   var cap = new THREE.Mesh(new THREE.BoxGeometry(len,0.35,1.5), darkMetal);
-  cap.position.set(x,5.35,z); cap.rotation.y=ry; cap.castShadow=true; scene.add(cap);
+  cap.position.set(x,5.35,z); cap.rotation.y=ry; cap.castShadow=true; trainingGroup.add(cap);
 }
 perimeterWall(0,-ARENA-1,0,ARENA*2+4); perimeterWall(0,ARENA+1,0,ARENA*2+4);
 perimeterWall(-ARENA-1,0,Math.PI/2,ARENA*2+4); perimeterWall(ARENA+1,0,Math.PI/2,ARENA*2+4);
@@ -1815,7 +1981,7 @@ for (var mi=0; mi<10; mi++){
   var dist = rand(105,150);
   var mtn = new THREE.Mesh(new THREE.ConeGeometry(rand(26,44), rand(20,38), 5), silMat);
   mtn.position.set(Math.cos(ang)*dist, 6, Math.sin(ang)*dist);
-  mtn.rotation.y = Math.random()*3; scene.add(mtn);
+  mtn.rotation.y = Math.random()*3; trainingGroup.add(mtn);
 }
 for (var bi=0; bi<16; bi++){
   var ba = bi/16*Math.PI*2 + rand(-0.1,0.1);
@@ -1824,16 +1990,430 @@ for (var bi=0; bi<16; bi++){
   var blk = new THREE.Mesh(new THREE.BoxGeometry(rand(7,13), bh, rand(7,13)),
     new THREE.MeshStandardMaterial({ color:0x39445c, roughness:0.95 }));
   blk.position.set(Math.cos(ba)*bd, bh/2-0.5, Math.sin(ba)*bd);
-  blk.rotation.y = Math.random()*3; scene.add(blk);
+  blk.rotation.y = Math.random()*3; trainingGroup.add(blk);
 }
 /* floodlight poles */
 [[-30,0],[30,0],[0,-30],[0,30]].forEach(function(p){
   var post = new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.16,8,8), darkMetal);
-  post.position.set(p[0],4,p[1]); post.castShadow=true; scene.add(post);
+  post.position.set(p[0],4,p[1]); post.castShadow=true; trainingGroup.add(post);
   var headMat = new THREE.MeshStandardMaterial({ color:0x222a36, emissive:0xffd9a0, emissiveIntensity:1.6 });
   var head = new THREE.Mesh(new THREE.BoxGeometry(1.3,0.4,0.3), headMat);
-  head.position.set(p[0],8.1,p[1]); head.lookAt(0,8.1,0); scene.add(head);
+  head.position.set(p[0],8.1,p[1]); head.lookAt(0,8.1,0); trainingGroup.add(head);
 });
+
+/* ================= Forest map （森林） =================
+   Large daytime forest, 170x170 (2.5x the training ground's side).
+   Layout (seeded, so every multiplayer client builds the identical map
+   and cover matches): A 隊 south clearing / B 隊 north clearing, a dirt
+   path winding north-south through a central clearing with a rock
+   cluster as the contest point, east/west clearings, and sparse flank
+   trails at x=+-50 for flanking through the trees. The boundary is a
+   double ring of dense trees backed by hazy mountains; movement is
+   clamped to +-85 so players cannot leave.
+   Performance: trees / rocks / bushes / grass are InstancedMesh (a
+   handful of draw calls). Colliders only for trunks, medium+ rocks and
+   logs, so bullets, movement and the god-mode cover check all treat
+   them as real cover; small rocks, bushes and grass are decoration. */
+var FOREST_HALF = 85;
+function forestPathX(z){ return Math.sin(z*0.042)*6.5; }
+var FOREST_CLEARINGS = [
+  {x:0,z:0,r:15}, {x:0,z:68,r:14}, {x:0,z:-68,r:14},
+  {x:-50,z:0,r:11}, {x:50,z:0,r:11},
+  {x:-46,z:46,r:9}, {x:46,z:46,r:9}, {x:-46,z:-46,r:9}, {x:46,z:-46,r:9}
+];
+function buildForestMap(){
+  var seed = 20261222;
+  function rnd(){
+    seed|=0; seed=(seed+0x6D2B79F5)|0;
+    var t=Math.imul(seed^(seed>>>15),1|seed);
+    t=(t+Math.imul(t^(t>>>7),61|t))^t;
+    return ((t^(t>>>14))>>>0)/4294967296;
+  }
+  function rr(a,b){ return a+rnd()*(b-a); }
+  var g = new THREE.Group();
+  buildColliders = mapColliders.forest;
+
+  /* ----- ground: one painted texture (grass, clearings, dirt path) ----- */
+  var groundTexF = canvasTex(2048, function(c,s){
+    function px(x){ return (x+FOREST_HALF)/(FOREST_HALF*2)*s; }
+    function pz(z){ return (z+FOREST_HALF)/(FOREST_HALF*2)*s; }
+    function pu(u){ return u/(FOREST_HALF*2)*s; }
+    c.fillStyle='#2e4d26'; c.fillRect(0,0,s,s);
+    var i,x,z;
+    for (i=0;i<260;i++){ /* soft light/dark grass patches */
+      var light=rnd()<0.5;
+      c.fillStyle=light?'rgba(84,122,52,0.16)':'rgba(24,44,20,0.20)';
+      c.beginPath();
+      c.ellipse(rnd()*s,rnd()*s,pu(rr(4,13)),pu(rr(3,9)),rnd()*3,0,7);
+      c.fill();
+    }
+    FOREST_CLEARINGS.forEach(function(cl){ /* sunlit clearings */
+      var grad=c.createRadialGradient(px(cl.x),pz(cl.z),0,px(cl.x),pz(cl.z),pu(cl.r));
+      grad.addColorStop(0,'rgba(122,156,74,0.55)');
+      grad.addColorStop(1,'rgba(122,156,74,0)');
+      c.fillStyle=grad;
+      c.beginPath(); c.arc(px(cl.x),pz(cl.z),pu(cl.r),0,7); c.fill();
+    });
+    function trail(points,width,style){
+      c.strokeStyle=style; c.lineWidth=pu(width); c.lineCap='round'; c.lineJoin='round';
+      c.beginPath();
+      points.forEach(function(pt,i2){ if(i2===0)c.moveTo(px(pt[0]),pz(pt[1])); else c.lineTo(px(pt[0]),pz(pt[1])); });
+      c.stroke();
+    }
+    trail([[-50,-80],[-50,80]],5,'rgba(107,81,54,0.34)');   /* flank trails */
+    trail([[50,-80],[50,80]],5,'rgba(107,81,54,0.34)');
+    trail([[-78,0],[78,0]],5,'rgba(107,81,54,0.30)');       /* east-west trail */
+    var pathPts=[];
+    for (z=-85;z<=85;z+=4) pathPts.push([forestPathX(z),z]);
+    trail(pathPts,8.2,'rgba(84,62,40,0.85)');                /* main dirt path */
+    trail(pathPts,6.0,'rgba(125,98,66,0.95)');
+    trail(pathPts,3.4,'rgba(143,116,80,0.55)');
+    for (i=0;i<30000;i++){ /* grass speckle */
+      var gx=rnd()*s, gy=rnd()*s, v=rnd();
+      c.fillStyle=v<0.6?'rgba(96,140,60,'+(0.12+rnd()*0.25)+')'
+        :(v<0.85?'rgba(30,56,26,'+(0.15+rnd()*0.25)+')':'rgba(150,140,84,'+(0.08+rnd()*0.16)+')');
+      c.fillRect(gx,gy,2.6,2.6);
+    }
+    for (i=0;i<900;i++){ /* pebbles on the path */
+      z=rr(-84,84); x=forestPathX(z)+rr(-2.6,2.6);
+      c.fillStyle='rgba(160,150,135,'+(0.25+rnd()*0.4)+')';
+      c.beginPath(); c.arc(px(x),pz(z),pu(rr(0.12,0.3)),0,7); c.fill();
+    }
+  });
+  var fGround = new THREE.Mesh(
+    new THREE.PlaneGeometry(FOREST_HALF*2, FOREST_HALF*2),
+    new THREE.MeshStandardMaterial({ map:groundTexF, roughness:1, metalness:0 })
+  );
+  fGround.rotation.x=-Math.PI/2; fGround.receiveShadow=true; g.add(fGround);
+  var outer = new THREE.Mesh(
+    new THREE.PlaneGeometry(620,620),
+    new THREE.MeshStandardMaterial({ color:0x27452a, roughness:1 })
+  );
+  outer.rotation.x=-Math.PI/2; outer.position.y=-0.08; g.add(outer);
+
+  /* spawn clearing rings: A cyan (south), B orange (north) */
+  [[68,0x35d0e0],[-68,0xff8a3c]].forEach(function(cfg){
+    var ringF = new THREE.Mesh(
+      new THREE.RingGeometry(3.3,3.75,40),
+      new THREE.MeshBasicMaterial({ color:cfg[1], transparent:true, opacity:0.55 })
+    );
+    ringF.rotation.x=-Math.PI/2; ringF.position.set(0,0.03,cfg[0]); g.add(ringF);
+  });
+
+  /* ----- instancing helper ----- */
+  function instanced(geo, mat, list, fill, castShadow){
+    var m = new THREE.InstancedMesh(geo, mat, list.length);
+    var M=new THREE.Matrix4(), Q=new THREE.Quaternion(), E=new THREE.Euler(),
+        P=new THREE.Vector3(), S=new THREE.Vector3(), C=new THREE.Color();
+    list.forEach(function(it,i){
+      fill(it,P,E,S,C);
+      Q.setFromEuler(E); M.compose(P,Q,S);
+      m.setMatrixAt(i,M); m.setColorAt(i,C);
+    });
+    m.castShadow=!!castShadow; m.receiveShadow=true;
+    if (m.instanceColor) m.instanceColor.needsUpdate=true;
+    g.add(m); return m;
+  }
+
+  /* ----- tree placement ----- */
+  function treeDensity(x,z){
+    for (var i=0;i<FOREST_CLEARINGS.length;i++){
+      var cl=FOREST_CLEARINGS[i];
+      var d=Math.sqrt((x-cl.x)*(x-cl.x)+(z-cl.z)*(z-cl.z));
+      if (d<cl.r) return 0;
+      if (d<cl.r+4) return 0.30;
+    }
+    if (Math.abs(x-forestPathX(z))<4.8) return 0.03;
+    if (Math.abs(Math.abs(x)-50)<4.2) return 0.16;
+    if (Math.abs(z)<4.6 && Math.abs(x)>12) return 0.14;
+    var edge=Math.max(Math.abs(x),Math.abs(z));
+    return edge>74 ? 1 : 0.86;
+  }
+  var pines=[], broads=[];
+  function addTree(x,z,s,collider){
+    var t={ x:x, z:z, s:s, rot:rnd()*Math.PI*2, tone:rnd(), collider:null };
+    if (rnd()<0.62){ pines.push(t); if (collider) t.collider=addCollider(x,z,0.66,0.66,9); }
+    else { broads.push(t); if (collider) t.collider=addCollider(x,z,0.9,0.9,7); }
+  }
+  for (var gx=-82;gx<=82;gx+=6.6){
+    for (var gz=-82;gz<=82;gz+=6.6){
+      var tx=gx+rr(-2.4,2.4), tz=gz+rr(-2.4,2.4);
+      if (rnd()>treeDensity(tx,tz)) continue;
+      addTree(tx,tz,rr(0.85,1.35),true);
+    }
+  }
+  /* boundary: double ring of dense trees just outside the play area */
+  for (var side=0;side<4;side++){
+    for (var t=-97;t<=97;t+=5.2){
+      [89.5,95.5].forEach(function(off){
+        var j1=rr(-1.6,1.6), j2=rr(-1.4,1.4), bx,bz;
+        if (side===0){ bx=t+j1; bz=-off+j2; }
+        else if (side===1){ bx=t+j1; bz=off+j2; }
+        else if (side===2){ bx=-off+j2; bz=t+j1; }
+        else { bx=off+j2; bz=t+j1; }
+        addTree(bx,bz,rr(1.05,1.55),false);
+      });
+    }
+  }
+  var trunkMat = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:0.95 });
+  var pineMat  = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:0.95, flatShading:true });
+  var broadMat = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:0.95, flatShading:true });
+  var pineTrunkGeo = new THREE.CylinderGeometry(0.20,0.32,3.0,7); pineTrunkGeo.translate(0,1.5,0);
+  var pineConeGeo  = new THREE.ConeGeometry(1.9,3.6,8);          pineConeGeo.translate(0,1.8,0);
+  var broadTrunkGeo= new THREE.CylinderGeometry(0.26,0.42,2.6,7); broadTrunkGeo.translate(0,1.3,0);
+  var broadCanopyGeo=new THREE.IcosahedronGeometry(1.95,1);
+  var pineTrunkMesh = instanced(pineTrunkGeo, trunkMat, pines, function(t,P,E,S,C){
+    P.set(t.x,0,t.z); E.set(0,t.rot,0); S.set(t.s,t.s,t.s);
+    C.setHSL(0.07,0.42,0.15+t.tone*0.05);
+  }, true);
+  var pineCones=[];
+  pines.forEach(function(t){
+    for (var k=0;k<3;k++) pineCones.push({ t:t, k:k });
+  });
+  var pineConeMesh = instanced(pineConeGeo, pineMat, pineCones, function(it,P,E,S,C){
+    var t=it.t, k=it.k, shrink=1-k*0.26;
+    P.set(t.x,(2.1+k*1.85)*t.s,t.z); E.set(0,t.rot+k*0.5,0);
+    S.set(t.s*shrink,t.s,t.s*shrink);
+    C.setHSL(0.36+(t.tone-0.5)*0.05,0.44,0.19+t.tone*0.07+k*0.012);
+  }, true);
+  var broadTrunkMesh = instanced(broadTrunkGeo, trunkMat, broads, function(t,P,E,S,C){
+    P.set(t.x,0,t.z); E.set(0,t.rot,0); S.set(t.s,t.s,t.s);
+    C.setHSL(0.08,0.38,0.17+t.tone*0.05);
+  }, true);
+  var broadBlobs=[];
+  broads.forEach(function(t){ broadBlobs.push({t:t,main:1}); broadBlobs.push({t:t,main:0}); });
+  var broadBlobMesh = instanced(broadCanopyGeo, broadMat, broadBlobs, function(it,P,E,S,C){
+    var t=it.t;
+    if (it.main){
+      P.set(t.x,3.9*t.s,t.z); S.set(t.s,t.s*0.82,t.s);
+    } else {
+      P.set(t.x+Math.cos(t.rot)*1.0*t.s,3.05*t.s,t.z+Math.sin(t.rot)*1.0*t.s);
+      S.set(t.s*0.62,t.s*0.52,t.s*0.62);
+    }
+    E.set(0,t.rot,0);
+    C.setHSL(0.30+(t.tone-0.5)*0.07,0.46,0.25+t.tone*0.08);
+  }, true);
+
+  /* ----- rocks: central cluster + scattered cover + decoration ----- */
+  var rocks=[];
+  function addRock(x,z,sx,sy,sz,collider,harvest){
+    var r={ x:x, z:z, sx:sx, sy:sy, sz:sz, rot:rnd()*Math.PI*2, tone:rnd(),
+            harvest:!!harvest, collider:null };
+    rocks.push(r);
+    if (collider) r.collider=addCollider(x,z,sx*1.5,sz*1.5,sy*1.25);
+  }
+  addRock(2.5,0,3.4,2.5,3.0,true); /* central landmark boulder, east of the path */
+  [[-6,-5,2.2],[6.5,-6,1.9],[-7,4,1.7],[7,5,2.4],[-3.5,9.5,1.5],[4,-10.5,1.6],[-9.5,-1.5,1.8]]
+    .forEach(function(cfg){
+      addRock(cfg[0],cfg[1],cfg[2],cfg[2]*rr(0.62,0.8),cfg[2]*rr(0.85,1.05),true);
+    });
+  var placed=0, guard=0;
+  while (placed<38 && guard++<600){ /* medium rocks: real cover, jumpable */
+    var rx=rr(-80,80), rz=rr(-80,80);
+    if (Math.abs(rx-forestPathX(rz))<4.4) continue;
+    if (Math.sqrt(rx*rx+rz*rz)<13) continue;
+    if (Math.abs(rz)>58 && Math.abs(rx)<10) continue; /* keep spawns clear */
+    var ms=rr(1.05,1.85);
+    addRock(rx,rz,ms,ms*rr(0.6,0.85),ms*rr(0.85,1.1),true,true);
+    placed++;
+  }
+  placed=0; guard=0;
+  while (placed<70 && guard++<600){ /* small rocks: decoration, no collider */
+    var sx2=rr(-83,83), sz2=rr(-83,83);
+    if (Math.abs(sx2-forestPathX(sz2))<2.8) continue;
+    var ss=rr(0.35,0.8);
+    addRock(sx2,sz2,ss,ss*rr(0.55,0.8),ss,false);
+    placed++;
+  }
+  var rockMesh = instanced(new THREE.DodecahedronGeometry(1,0),
+    new THREE.MeshStandardMaterial({ color:0xffffff, roughness:0.95, flatShading:true }),
+    rocks, function(r,P,E,S,C){
+      P.set(r.x,r.sy*0.42,r.z); E.set(r.tone*0.6,r.rot,r.tone*0.4);
+      S.set(r.sx,r.sy,r.sz);
+      if (r.tone<0.3) C.setHSL(0.30,0.16,0.30+r.tone*0.25); /* mossy */
+      else C.setHSL(0.08,0.05,0.34+r.tone*0.16);
+    }, true);
+
+  /* ----- fallen logs + stumps: low cover ----- */
+  var logGeo = new THREE.CylinderGeometry(0.42,0.47,1,9); logGeo.rotateZ(Math.PI/2);
+  var logMat = new THREE.MeshStandardMaterial({ color:0x5a4230, roughness:1 });
+  [[-24,34,0.2,6.5],[26,40,1.4,6],[-34,-28,1.2,7],[30,-36,0.1,6.5],
+   [-58,18,1.5,6],[58,-14,0.3,7],[-18,-52,0.15,6],[20,56,1.45,6.5],
+   [-64,-52,0.2,6],[64,54,1.35,6]].forEach(function(cfg){
+    var log=new THREE.Mesh(logGeo,logMat);
+    log.position.set(cfg[0],0.42,cfg[1]);
+    log.rotation.y=cfg[2]; log.scale.x=cfg[3];
+    log.castShadow=log.receiveShadow=true; g.add(log);
+    var horiz=Math.abs(Math.sin(cfg[2]))<0.5;
+    addCollider(cfg[0],cfg[1], horiz?cfg[3]:1.0, horiz?1.0:cfg[3], 0.85);
+  });
+  var stumpGeo = new THREE.CylinderGeometry(0.52,0.62,0.72,9);
+  [[-12,58],[14,-58],[-38,22],[38,-24],[-22,-40],[24,18]].forEach(function(cfg){
+    var stump=new THREE.Mesh(stumpGeo,logMat);
+    stump.position.set(cfg[0],0.36,cfg[1]);
+    stump.castShadow=stump.receiveShadow=true; g.add(stump);
+    addCollider(cfg[0],cfg[1],1.1,1.1,0.72);
+  });
+
+  /* ----- bushes + grass tufts (decoration only) ----- */
+  var bushes=[], grass=[];
+  guard=0;
+  while (bushes.length<260 && guard++<1600){
+    var bx2=rr(-84,84), bz2=rr(-84,84);
+    if (Math.abs(bx2-forestPathX(bz2))<3.2) continue;
+    bushes.push({ x:bx2, z:bz2, s:rr(0.7,1.5), rot:rnd()*3, tone:rnd() });
+  }
+  guard=0;
+  while (grass.length<520 && guard++<2600){
+    var gx2=rr(-84,84), gz2=rr(-84,84);
+    if (Math.abs(gx2-forestPathX(gz2))<2.9) continue;
+    grass.push({ x:gx2, z:gz2, s:rr(0.8,1.7), rot:rnd()*3, tone:rnd() });
+  }
+  var bushMesh = instanced(new THREE.IcosahedronGeometry(0.75,1),
+    new THREE.MeshStandardMaterial({ color:0xffffff, roughness:1, flatShading:true }),
+    bushes, function(b,P,E,S,C){
+      P.set(b.x,0.40*b.s,b.z); E.set(0,b.rot,0); S.set(b.s,b.s*0.62,b.s);
+      C.setHSL(0.33+(b.tone-0.5)*0.06,0.42,0.20+b.tone*0.09);
+    }, false);
+  instanced(new THREE.ConeGeometry(0.30,0.78,5),
+    new THREE.MeshStandardMaterial({ color:0xffffff, roughness:1, flatShading:true }),
+    grass, function(b,P,E,S,C){
+      P.set(b.x,0.36*b.s,b.z); E.set(0,b.rot,0); S.set(b.s,b.s,b.s);
+      C.setHSL(0.26+(b.tone-0.5)*0.06,0.5,0.28+b.tone*0.12);
+    }, false);
+
+  /* ----- iron ore rocks: grey boulders with orange veins (survival) ----- */
+  var oreRocks=[];
+  [[-18,44],[22,38],[-30,10],[34,-6],[-14,-34],[18,-48],[-52,30],[54,26],
+   [-58,-30],[58,-38],[9,-20],[-9,22],[44,58],[-44,-58]].forEach(function(cfg){
+    var ox=cfg[0]+rr(-2,2), oz=cfg[1]+rr(-2,2), os=rr(1.5,2.1);
+    var ore={ x:ox, z:oz, sx:os, sy:os*0.78, sz:os*0.92, rot:rnd()*Math.PI*2,
+              tone:rnd(), collider:null };
+    ore.collider=addCollider(ox,oz,os*1.5,os*1.38,os*0.98);
+    oreRocks.push(ore);
+  });
+  var oreMesh = instanced(new THREE.DodecahedronGeometry(1,0),
+    new THREE.MeshStandardMaterial({ color:0xffffff, roughness:0.9, flatShading:true,
+      emissive:0x2a1400, emissiveIntensity:0.55 }),
+    oreRocks, function(r,P,E,S,C){
+      P.set(r.x,r.sy*0.42,r.z); E.set(r.tone*0.6,r.rot,r.tone*0.4);
+      S.set(r.sx,r.sy,r.sz);
+      C.setHSL(0.07,0.52,0.30+r.tone*0.10); /* orange-veined */
+    }, true);
+
+  /* harvestable node registry for survival mode: instance parts to hide
+     when felled/mined, plus the collider to remove. Boundary trees and
+     decoration rocks are excluded. */
+  forestNodes = { trees:[], rocks:[], ore:[], bushes:[] };
+  pines.forEach(function(t,i){
+    if (!t.collider) return;
+    forestNodes.trees.push({ kind:'tree', x:t.x, z:t.z, collider:t.collider,
+      parts:[{mesh:pineTrunkMesh,idx:i},{mesh:pineConeMesh,idx:i*3},
+             {mesh:pineConeMesh,idx:i*3+1},{mesh:pineConeMesh,idx:i*3+2}] });
+  });
+  broads.forEach(function(t,i){
+    if (!t.collider) return;
+    forestNodes.trees.push({ kind:'tree', x:t.x, z:t.z, collider:t.collider,
+      parts:[{mesh:broadTrunkMesh,idx:i},{mesh:broadBlobMesh,idx:i*2},
+             {mesh:broadBlobMesh,idx:i*2+1}] });
+  });
+  rocks.forEach(function(r,i){
+    if (!r.harvest) return;
+    forestNodes.rocks.push({ kind:'rock', x:r.x, z:r.z, collider:r.collider,
+      parts:[{mesh:rockMesh,idx:i}] });
+  });
+  oreRocks.forEach(function(r,i){
+    forestNodes.ore.push({ kind:'ore', x:r.x, z:r.z, collider:r.collider,
+      parts:[{mesh:oreMesh,idx:i}] });
+  });
+  bushes.forEach(function(b,i){
+    forestNodes.bushes.push({ kind:'bush', x:b.x, z:b.z, collider:null,
+      parts:[{mesh:bushMesh,idx:i}] });
+  });
+
+  /* ----- hazy mountains beyond the tree line ----- */
+  var mtnMatF = new THREE.MeshBasicMaterial({ color:0x55755c, fog:true });
+  for (var mi=0;mi<12;mi++){
+    var ang=mi/12*Math.PI*2+0.25, dist=rr(140,185);
+    var mtnF=new THREE.Mesh(new THREE.ConeGeometry(rr(34,52),rr(28,46),5),mtnMatF);
+    mtnF.position.set(Math.cos(ang)*dist,8,Math.sin(ang)*dist);
+    mtnF.rotation.y=rnd()*3; g.add(mtnF);
+  }
+
+  buildColliders = mapColliders.training; /* restore default sink */
+  return g;
+}
+
+/* ================= Map switching / environment ================= */
+var MAP_ENV = {
+  training:{ half:34, bg:0x2a3550, fog:0x35405c, fogNear:38, fogFar:130,
+    sun:0xffb877, sunI:2.6, sunOff:[-34,30,-22],
+    hemiSky:0x8fa8d8, hemiGround:0x4a3b2c, hemiI:0.85, rim:0x6f9dff, rimI:0.7,
+    horizon:[0.98,0.55,0.30], mid:[0.36,0.40,0.58], top:[0.10,0.16,0.32],
+    sunCol:[1.0,0.55,0.25], exposure:1.12, shadowHalf:42 },
+  forest:{ half:FOREST_HALF, bg:0x8fb8d8, fog:0xa9c8b4, fogNear:36, fogFar:165,
+    sun:0xfff1d6, sunI:2.85, sunOff:[42,58,26],
+    hemiSky:0xcfe6ff, hemiGround:0x3f5c33, hemiI:0.95, rim:0xa8d8c8, rimI:0.35,
+    horizon:[0.82,0.90,0.84], mid:[0.48,0.70,0.90], top:[0.18,0.40,0.74],
+    sunCol:[1.0,0.93,0.75], exposure:1.06, shadowHalf:46 },
+  street:{ half:62, bg:0x2e3448, fog:0x4a4258, fogNear:30, fogFar:125,
+    sun:0xff9a5c, sunI:2.2, sunOff:[-40,26,-18],
+    hemiSky:0x7a86b8, hemiGround:0x3a322a, hemiI:0.8, rim:0x6f9dff, rimI:0.5,
+    horizon:[0.95,0.48,0.26], mid:[0.32,0.34,0.52], top:[0.08,0.12,0.28],
+    sunCol:[1.0,0.5,0.22], exposure:1.1, shadowHalf:46 }
+};
+var sunOffset = new THREE.Vector3(-34,30,-22);
+function applyMap(id){
+  id = (id==='forest' || id==='street') ? id : 'training';
+  if (id==='forest' && forestGroup && forestDirty){
+    /* survival felled trees / placed facilities: restore a pristine map */
+    scene.remove(forestGroup);
+    mapColliders.forest.length = 0;
+    forestGroup = null;
+    forestDirty = false;
+  }
+  if (id==='forest' && !forestGroup){
+    forestGroup = buildForestMap();
+    scene.add(forestGroup);
+  }
+  if (id==='street' && !streetGroup){
+    streetGroup = buildStreetMap();
+    scene.add(streetGroup);
+  }
+  currentMapId = id;
+  var env = MAP_ENV[id];
+  ARENA = env.half;
+  colliders = mapColliders[id];
+  trainingGroup.visible = (id==='training');
+  if (forestGroup) forestGroup.visible = (id==='forest');
+  if (streetGroup) streetGroup.visible = (id==='street');
+  scene.background.setHex(env.bg);
+  scene.fog.color.setHex(env.fog);
+  scene.fog.near = env.fogNear; scene.fog.far = env.fogFar;
+  sun.color.setHex(env.sun); sun.intensity = env.sunI;
+  sunOffset.set(env.sunOff[0], env.sunOff[1], env.sunOff[2]);
+  hemiLight.color.setHex(env.hemiSky);
+  hemiLight.groundColor.setHex(env.hemiGround);
+  hemiLight.intensity = env.hemiI;
+  rim.color.setHex(env.rim); rim.intensity = env.rimI;
+  skyMat.uniforms.sunDir.value.set(env.sunOff[0], env.sunOff[1], env.sunOff[2]).normalize();
+  skyMat.uniforms.uHorizon.value.setRGB(env.horizon[0], env.horizon[1], env.horizon[2]);
+  skyMat.uniforms.uMid.value.setRGB(env.mid[0], env.mid[1], env.mid[2]);
+  skyMat.uniforms.uTop.value.setRGB(env.top[0], env.top[1], env.top[2]);
+  skyMat.uniforms.uSunCol.value.setRGB(env.sunCol[0], env.sunCol[1], env.sunCol[2]);
+  renderer.toneMappingExposure = env.exposure;
+  var sc = sun.shadow.camera;
+  sc.left=-env.shadowHalf; sc.right=env.shadowHalf;
+  sc.top=env.shadowHalf; sc.bottom=-env.shadowHalf;
+  sc.updateProjectionMatrix();
+}
+/* keep the shadow frustum centred on the player so the big forest map
+   still gets crisp shadows (snapped to a grid to avoid shimmer) */
+function updateSunShadow(){
+  var fx=Math.round(player.pos.x/3)*3, fz=Math.round(player.pos.z/3)*3;
+  sun.position.set(fx+sunOffset.x, sunOffset.y, fz+sunOffset.z);
+  sun.target.position.set(fx,0,fz);
+}
 
 /* ================= Gun viewmodels =================
    Rebuilt from the user's low-poly Blender scripts (AK-47 & M4A1 display
@@ -2167,9 +2747,47 @@ function buildGlock19(){
   return g;
 }
 
+/* Survival tools: first-person axe (steel head, wood haft) and stone
+   pickaxe, built in the same view space as the guns. */
+function buildAxe(){
+  var g=new THREE.Group();
+  var haft=new THREE.Mesh(new THREE.CylinderGeometry(0.017,0.021,0.56,8),
+    new THREE.MeshStandardMaterial({ map:woodTex, roughness:0.8 }));
+  haft.position.set(0,-0.03,-0.20); haft.rotation.x=1.05; g.add(haft);
+  var head=new THREE.Mesh(new THREE.BoxGeometry(0.028,0.13,0.17),
+    new THREE.MeshStandardMaterial({ color:0x8b95a1, roughness:0.35, metalness:0.85 }));
+  head.position.set(0,0.13,-0.40); head.rotation.x=0.25; g.add(head);
+  var edge=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.15,0.05),
+    new THREE.MeshStandardMaterial({ color:0xd7dee6, roughness:0.2, metalness:0.9 }));
+  edge.position.set(0,0.115,-0.485); edge.rotation.x=0.25; g.add(edge);
+  var poll=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.07,0.06),
+    new THREE.MeshStandardMaterial({ color:0x4a5058, roughness:0.5, metalness:0.7 }));
+  poll.position.set(0,0.145,-0.315); poll.rotation.x=0.25; g.add(poll);
+  return g;
+}
+function buildPick(){
+  var g=new THREE.Group();
+  var haft=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.020,0.54,8),
+    new THREE.MeshStandardMaterial({ map:woodTex, roughness:0.8 }));
+  haft.position.set(0,-0.03,-0.19); haft.rotation.x=1.05; g.add(haft);
+  var stone=new THREE.MeshStandardMaterial({ color:0x7d838c, roughness:0.95, flatShading:true });
+  [-1,1].forEach(function(side){
+    var spike=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.30,6),stone);
+    spike.position.set(side*0.13,0.15,-0.38);
+    spike.rotation.z=side*(Math.PI/2+0.35); spike.rotation.x=0.2;
+    g.add(spike);
+  });
+  var collar=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.075,0.075),
+    new THREE.MeshStandardMaterial({ color:0x5a4230, roughness:0.9 }));
+  collar.position.set(0,0.13,-0.38); g.add(collar);
+  return g;
+}
 var akModel = buildAK47(), m4Model = buildM4A1(), glockModel = buildGlock19();
+var axeModel = buildAxe(), pickModel = buildPick();
 gun.add(akModel); gun.add(m4Model); gun.add(glockModel);
+gun.add(axeModel); gun.add(pickModel);
 m4Model.visible = false; glockModel.visible = false;
+axeModel.visible = false; pickModel.visible = false;
 gun.position.set(0.15,-0.17,-0.55);
 gun.rotation.y = 0.10;
 camera.add(gun);
@@ -2362,6 +2980,15 @@ var sfx = {
   },
   empty: function(){ tone(900,0.04,0.12,'square'); },
   pickup: function(){ tone(660,0.1,0.2,'sine'); setTimeout(function(){tone(990,0.14,0.2,'sine');},80); },
+  swing: function(){ noiseBurst(0.12,1400,0.16,'bandpass'); },
+  chop: function(){ noiseBurst(0.07,700,0.4); tone(140,0.08,0.3,'triangle',70); },
+  rockHit: function(){ noiseBurst(0.05,3200,0.3,'bandpass'); tone(900,0.05,0.12,'square',500); },
+  bushHit: function(){ noiseBurst(0.14,2400,0.22,'bandpass'); },
+  fell: function(){ noiseBurst(0.5,420,0.4); tone(70,0.4,0.35,'triangle',38); },
+  craft: function(){ tone(520,0.09,0.2,'triangle'); setTimeout(function(){tone(780,0.12,0.2,'triangle');},80); },
+  place: function(){ noiseBurst(0.12,500,0.35); tone(120,0.14,0.3,'triangle',60); },
+  scream: function(){ tone(880,0.5,0.16,'sawtooth',320); },
+  zombieGroan: function(){ tone(90,0.4,0.14,'sawtooth',55); },
   wave: function(){ tone(196,0.35,0.28,'sawtooth'); setTimeout(function(){tone(294,0.4,0.28,'sawtooth');},180); },
   jump: function(){ noiseBurst(0.08,700,0.1); }
 };
@@ -2371,7 +2998,9 @@ var TYPES = {
   grunt:  { hp:60,  speed:3.1, scale:1.0,  range:11, dmg:7,  fireEvery:1.7, score:100, body:0x5a4a3a, trim:0xb3542e, eye:0xffb020 },
   rusher: { hp:42,  speed:5.6, scale:0.92, range:1.7, dmg:13, fireEvery:0,   score:150, body:0x6e2f26, trim:0xff5a2e, eye:0xff3020 },
   heavy:  { hp:300, speed:1.85,scale:1.5,  range:13, dmg:12, fireEvery:2.4, score:400, body:0x39424f, trim:0xff7a1a, eye:0xff4020 },
-  drone:  { hp:38,  speed:4.3, scale:0.85, range:12, dmg:5,  fireEvery:2.1, score:200, body:0x2e4a56, trim:0x35c8d8, eye:0x40e8ff }
+  drone:  { hp:38,  speed:4.3, scale:0.85, range:12, dmg:5,  fireEvery:2.1, score:200, body:0x2e4a56, trim:0x35c8d8, eye:0x40e8ff },
+  /* 劇情模式僵屍：人形、搖晃走近、近身抓咬、爆頭雙倍（爆頭倍率同其他敵人） */
+  zombie: { hp:70,  speed:2.35,scale:1.0,  range:1.7, dmg:12, fireEvery:0,   score:120, body:0x6a7a5e, trim:0x4a4238, eye:0xd8e6a0 }
 };
 function roundedBox(w,h,d,r,mat){
   var geo;
@@ -2381,8 +3010,46 @@ function roundedBox(w,h,d,r,mat){
   m.castShadow = true; m.receiveShadow = true;
   return m;
 }
+function buildZombie(cfg){
+  var g=new THREE.Group();
+  var mats={
+    body:new THREE.MeshStandardMaterial({ color:cfg.body, roughness:0.95 }),
+    trim:new THREE.MeshStandardMaterial({ color:cfg.trim, roughness:1 }),
+    dark:new THREE.MeshStandardMaterial({ color:0x33302a, roughness:1 }),
+    eye:new THREE.MeshStandardMaterial({ color:0x111111, emissive:cfg.eye, emissiveIntensity:1.6 }),
+    skin:new THREE.MeshStandardMaterial({ color:0x8a9a72, roughness:0.95 })
+  };
+  var parts={ mats:mats };
+  ['legL','legR'].forEach(function(name,i){
+    var hip=new THREE.Group(); hip.position.set(i===0?-0.16:0.16,0.86,0);
+    var leg=roundedBox(0.19,0.8,0.22,0.05,mats.dark); leg.position.y=-0.42; hip.add(leg);
+    var foot=roundedBox(0.19,0.09,0.32,0.03,mats.trim); foot.position.set(0,-0.83,0.05); hip.add(foot);
+    g.add(hip); parts[name]=hip;
+  });
+  var torso=roundedBox(0.62,0.78,0.36,0.08,mats.trim); torso.position.y=1.3; torso.rotation.x=0.14; g.add(torso);
+  var tear=roundedBox(0.3,0.34,0.05,0.02,mats.skin); tear.position.set(0.1,1.32,0.2); tear.rotation.z=0.4; g.add(tear);
+  var headG=new THREE.Group(); headG.position.y=1.92; headG.rotation.z=0.28; headG.rotation.x=0.18;
+  var skull=roundedBox(0.36,0.42,0.38,0.1,mats.skin); headG.add(skull);
+  [-0.09,0.09].forEach(function(x){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,8),mats.eye);
+    eye.position.set(x,0.04,0.19); headG.add(eye);
+  });
+  var mouth=roundedBox(0.16,0.05,0.03,0.01,mats.dark); mouth.position.set(0,-0.12,0.19); headG.add(mouth);
+  g.add(headG); parts.head=headG; parts.eyeMesh=skull;
+  ['armL','armR'].forEach(function(name,i){
+    var sh=new THREE.Group(); sh.position.set(i===0?-0.4:0.4,1.62,0);
+    var arm=roundedBox(0.16,0.72,0.18,0.05,mats.skin); arm.position.y=-0.34; sh.add(arm);
+    var sleeve=roundedBox(0.19,0.3,0.21,0.05,mats.trim); sleeve.position.y=-0.14; sh.add(sleeve);
+    sh.rotation.x=-1.35; /* arms reaching forward */
+    g.add(sh); parts[name]=sh;
+  });
+  parts.muzzle=new THREE.Object3D(); parts.muzzle.position.set(0,1.4,0.4); g.add(parts.muzzle);
+  g.scale.setScalar(cfg.scale);
+  return { group:g, parts:parts };
+}
 function makeRobot(type){
   var cfg = TYPES[type];
+  if (type==='zombie') return buildZombie(cfg);
   var g = new THREE.Group();
   var mats = {
     body: new THREE.MeshStandardMaterial({ color:cfg.body, roughness:0.5, metalness:0.65 }),
@@ -2646,10 +3313,12 @@ function aliveTeammates(){
   return list;
 }
 function teamSpawnPoint(team, indexInTeam, teamSize, mode){
-  var spread = (indexInTeam - (teamSize-1)/2) * 2.4;
+  var forest = currentMapId==='forest';
+  var spread = (indexInTeam - (teamSize-1)/2) * (forest?3.4:2.4);
+  var z = forest ? 68 : 16; /* forest: A south clearing, B north clearing */
   if (mode==='pvp' && team==='B')
-    return { pos:new THREE.Vector3(spread,0,-16), yaw:Math.PI };
-  return { pos:new THREE.Vector3(spread,0,16), yaw:0 };
+    return { pos:new THREE.Vector3(spread,0,-z), yaw:Math.PI };
+  return { pos:new THREE.Vector3(spread,0,z), yaw:0 };
 }
 function spawnPartner(mode, name){
   removePartner();
@@ -2657,9 +3326,11 @@ function spawnPartner(mode, name){
   var built=makeSoldier(rival, rival?'teamB':'teamA');
   var plate=makeNameplate(name || (rival?'電腦對手':'AI 隊友'), rival, rival?'B':'A', mode);
   built.group.add(plate.sprite);
-  if (rival) built.group.position.set(5,0,-15);
-  else built.group.position.set(0.2,0,9.5);
-  built.group.rotation.y=rival?Math.atan2(0-5,16-(-15)):Math.PI;
+  var forestMap = currentMapId==='forest';
+  if (rival) built.group.position.set(5,0,forestMap?-64:-15);
+  else built.group.position.set(0.2,0,forestMap?65.5:9.5);
+  built.group.rotation.y=rival
+    ? Math.atan2(0-5,(forestMap?68:16)-(forestMap?-64:-15)) : Math.PI;
   scene.add(built.group);
   partner={
     id:rival?'p2':'p2', team:rival?'B':'A',
@@ -2860,7 +3531,7 @@ var lobbyDust = null;    /* floating dust motes in the hall light */
         g.fillStyle='#ffffff'; g.font='700 46px '+FONT;
         g.fillText('作戰地圖',44,58);
         g.fillStyle='#7fd4e8'; g.font='700 30px "Arial Narrow",sans-serif';
-        g.fillText('TACTICAL MAP · 訓練場 TRAINING GROUND',44,108);
+        g.fillText('TACTICAL MAP · TRAINING / FOREST',44,108);
         /* top-down schematic of the training ground */
         g.strokeStyle='#35c8d8'; g.lineWidth=6; g.strokeRect(120,160,520,300);
         g.fillStyle='rgba(53,200,216,0.20)';
@@ -3301,11 +3972,10 @@ function updateLobbyStage(dt){
 })();
 
 function partnerSpawnPoint(){
-  var points=[
-    new THREE.Vector3(0,0,-18), new THREE.Vector3(-18,0,-12),
-    new THREE.Vector3(18,0,-12), new THREE.Vector3(-18,0,12),
-    new THREE.Vector3(18,0,12), new THREE.Vector3(0,0,20)
-  ];
+  var pts = currentMapId==='forest'
+    ? [[0,-64],[-52,-44],[52,-44],[-52,44],[52,44],[0,72]]
+    : [[0,-18],[-18,-12],[18,-12],[-18,12],[18,12],[0,20]];
+  var points=pts.map(function(pt){ return new THREE.Vector3(pt[0],0,pt[1]); });
   points.sort(function(a,b){ return b.distanceTo(player.pos)-a.distanceTo(player.pos); });
   return points[0];
 }
@@ -3453,9 +4123,15 @@ function updatePartner(dt){
       desiredRange=0.7; speed=5.4;
     }
   } else {
-    targetPos=player.pos; facePos=player.pos; desiredRange=15; speed=4.35;
+    targetPos=player.pos; facePos=player.pos; desiredRange=15;
+    speed=p.distanceTo(player.pos)>42?6.4:4.35;
   }
 
+  if (game.playMode==='coop' && !nearestEnemy && p.distanceTo(player.pos)>46){
+    /* big forest map: don't leave the AI teammate stuck in the trees */
+    p.set(player.pos.x+2.6,0,player.pos.z+1.4);
+    collideCircle(p,0.45,0);
+  }
   var dx=targetPos.x-p.x, dz=targetPos.z-p.z;
   var dist=Math.sqrt(dx*dx+dz*dz)||0.001;
   var nx=dx/dist, nz=dz/dist;
@@ -3971,7 +4647,18 @@ var WEAPONS = {
         pitchKick:0.016, yawKick:0.0026, recoilCap:0.21, recoverDelay:0.45, recoverTime:1.15,
         spreadAdd:0.004, kick:0.55, flashY:0.053, flashZ:-0.385,
         adsZoom:9, adsY:-0.105, adsZ:-0.34,
-        hipX:0.14, hipY:-0.14, hipZ:-0.38, moveMult:1.16, adsMove:0.68 }
+        hipX:0.14, hipY:-0.14, hipZ:-0.38, moveMult:1.16, adsMove:0.68 },
+  /* Survival tools: melee swing instead of bullets (see meleeSwing) */
+  axe: { name:'斧頭', melee:true, dmg:34, interval:0.5, mag:0, reload:1, auto:true,
+        pitchKick:0, yawKick:0, recoilCap:0.1, recoverDelay:0.5, recoverTime:1,
+        spreadAdd:0, kick:0, flashY:0, flashZ:-0.5,
+        adsZoom:0, adsY:-0.16, adsZ:-0.42,
+        hipX:0.16, hipY:-0.16, hipZ:-0.42, moveMult:1.08, adsMove:0.8 },
+  pick: { name:'石鎬', melee:true, dmg:26, interval:0.42, mag:0, reload:1, auto:true,
+        pitchKick:0, yawKick:0, recoilCap:0.1, recoverDelay:0.5, recoverTime:1,
+        spreadAdd:0, kick:0, flashY:0, flashZ:-0.5,
+        adsZoom:0, adsY:-0.16, adsZ:-0.42,
+        hipX:0.16, hipY:-0.16, hipZ:-0.42, moveMult:1.08, adsMove:0.8 }
 };
 var WEAPON_ORDER = ['ak','m4','glock'];
 function curCfg(){ return WEAPONS[player.weapon]; }
@@ -3989,7 +4676,8 @@ var game = {
 };
 var player = {
   pos:new THREE.Vector3(0,0,16), velY:0, yaw:0, pitch:0,
-  hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30,glock:15}, switchT:0, reloadDur:1.9, semiLatch:false,
+  hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30,glock:15,axe:0,pick:0},
+  reserve:{glock:0,m4:0,ak:0}, switchT:0, reloadDur:1.9, semiLatch:false,
   reloading:0, fireCd:0, hurtT:9, bobT:0, boostT:0, deadT:0, ads:false, adsT:0
 };
 var enemies = [], pickups = [];
@@ -4230,6 +4918,14 @@ function losBlocked(ax,ay,az,bx,by,bz){
   return false;
 }
 
+function pointInCollider(x,z,pad){
+  for (var i=0;i<colliders.length;i++){
+    var c=colliders[i];
+    if (x>c.x1-pad && x<c.x2+pad && z>c.z1-pad && z<c.z2+pad) return true;
+  }
+  return false;
+}
+
 /* ================= HUD ================= */
 var hudEl=$('hud'), hpBar=$('hpBar'), hpNum=$('hpNum'), ammoEl=$('ammo');
 function formatClock(seconds){
@@ -4300,6 +4996,22 @@ function updateHUD(){
     $('scoreLab').textContent='隊友擊殺';
     $('scoreVal').textContent=game.partnerKills;
     $('combo').textContent='分數 '+game.score;
+  } else if (game.playMode==='story'){
+    $('killLab').textContent='擊殺 KILLS';
+    $('killVal').textContent=game.kills;
+    $('waveLab').textContent=story&&story.phase==='arena'?'波次 WAVE':'劇情 第一章';
+    $('waveVal').textContent=story&&story.phase==='arena'?Math.max(1,game.wave):'前往軍營';
+    $('scoreLab').textContent='分數 SCORE';
+    $('scoreVal').textContent=game.score;
+    $('combo').textContent=game.combo>=3 ? ('連殺 x'+game.combo) : '';
+  } else if (game.playMode==='survival'){
+    $('killLab').textContent='擊殺 KILLS';
+    $('killVal').textContent=game.kills;
+    $('waveLab').textContent='存活時間';
+    $('waveVal').textContent=formatClock(surv?surv.time:0);
+    $('scoreLab').textContent='分數 SCORE';
+    $('scoreVal').textContent=game.score;
+    $('combo').textContent=game.combo>=3 ? ('連殺 x'+game.combo) : '';
   } else {
     $('killLab').textContent='擊殺 KILLS';
     $('killVal').textContent=game.kills;
@@ -4316,12 +5028,21 @@ function updateHUD(){
   hpBar.className = hp<=30 ? 'low' : '';
   hpBar.id='hpBar';
   $('lowHp').style.opacity = (game.mode==='playing' && hp<=30) ? (0.55+0.35*Math.sin(game.time*6)) : 0;
-  ammoEl.innerHTML = player.ammo + '<small> / ∞</small>';
+  if (curCfg().melee) ammoEl.innerHTML = '近戰';
+  else if (game.playMode==='survival' || (game.playMode==='story' && story && story.phase==='street'))
+    ammoEl.innerHTML = player.ammo + '<small> / ' + (player.reserve[player.weapon]||0) + '</small>';
+  else ammoEl.innerHTML = player.ammo + '<small> / ∞</small>';
   $('weaponName').textContent = curCfg().name + (player.ads ? ' · 瞄準中' : '') +
-    (document.body.classList.contains('touch') ? '' : '  [1/2/3/Q 換槍]');
-  ammoEl.className = 'num' + (player.ammo===0 ? ' empty' : '');
+    (document.body.classList.contains('touch') ? ''
+      : (game.playMode==='survival' ? '  [Q 換武器 · C 合成]' : '  [1/2/3/Q 換槍]'));
+  ammoEl.className = 'num' + (!curCfg().melee && player.ammo===0 ? ' empty' : '');
   $('reloadHint').textContent = player.reloading>0 ? '換彈中…' :
-    (player.ammo===0 ? '按 R 換彈！' : (player.boostT>0 ? '火力強化 '+Math.ceil(player.boostT)+'s' : ''));
+    (!curCfg().melee && player.ammo===0
+      ? ((game.playMode==='survival' || (game.playMode==='story' && story && story.phase==='street'))
+          && (player.reserve[player.weapon]||0)<=0
+          ? (game.playMode==='story' ? '沒子彈了，找路上的彈藥箱！' : '沒子彈了，去工作台做！')
+          : '按 R 換彈！')
+      : (player.boostT>0 ? '火力強化 '+Math.ceil(player.boostT)+'s' : ''));
   updatePartnerHUD();
   refreshGodUI();
 }
@@ -4373,6 +5094,18 @@ function spawnEnemy(type, atPos, idle){
   var built=makeRobot(type);
   var pos;
   if (atPos) pos=atPos.clone();
+  else if (currentMapId==='forest'){
+    /* monsters emerge from the tree line in every direction, never
+       inside a trunk/rock and never on top of the player */
+    for (var ftries=0;ftries<20;ftries++){
+      var fang=Math.random()*Math.PI*2, frad=rand(34,80);
+      pos=new THREE.Vector3(
+        clamp(Math.cos(fang)*frad,-ARENA+3,ARENA-3), 0,
+        clamp(Math.sin(fang)*frad,-ARENA+3,ARENA-3));
+      if (pos.distanceTo(player.pos)>30 && !pointInCollider(pos.x,pos.z,0.9)) break;
+    }
+    burst(pos.x,1.2,pos.z,16,0x9fe870,2.6,0.5,3,1.5);
+  }
   else {
     for (var tries=0;tries<12;tries++){
       var side=Math.floor(Math.random()*4), along=rand(-ARENA+4,ARENA-4);
@@ -4578,6 +5311,8 @@ function updateRecoil(dt){
   if (recoilRecoverT>=recoilRecoverDur)clearRecoil();
 }
 function shoot(){
+  if (curCfg().melee){ meleeSwing(); return; }
+  if (surv && surv.craftOpen) return;
   player.semiLatch = true;   /* semi-auto: must release the trigger to fire again */
   if (player.ammo<=0){ sfx.empty(); startReload(); player.fireCd=0.3; return; }
   player.ammo--;
@@ -4644,7 +5379,7 @@ function shoot(){
       if (th2>0&&th2<bestT){bestT=th2;hitEnemy=null;hitPartner=true;hitRemote=ent;hitHead=true;}
     });
   }
-  var wallT=140;
+  var wallT=260;
   colliders.forEach(function(c){
     var t=rayBox(origin,dir,c);
     if (t>0&&t<wallT)wallT=t;
@@ -4653,7 +5388,7 @@ function shoot(){
     var gt=-origin.y/dir.y;
     if (gt>0&&gt<wallT)wallT=gt;
   }
-  var endT=Math.min(bestT,wallT,140);
+  var endT=Math.min(bestT,wallT,260);
   var end=origin.clone().addScaledVector(dir,endT);
   var muzzleWorld=new THREE.Vector3();
   flash.getWorldPosition(muzzleWorld);
@@ -4677,7 +5412,7 @@ function shoot(){
       if (hitHead)sfx.headshot(); else sfx.hit();
     }
     else damageEnemy(hitEnemy,dmg,hitHead,end,'player');
-  } else if (wallT<140){
+  } else if (wallT<260){
     burst(end.x,end.y,end.z,7,0xffcf90,2.2,0.35,5,0.6);
     burst(end.x,end.y,end.z,5,0x9aa4b2,1.4,0.5,3.5,0.8);
   }
@@ -4732,11 +5467,16 @@ function applyWeaponVisual(){
   akModel.visible = player.weapon==='ak';
   m4Model.visible = player.weapon==='m4';
   glockModel.visible = player.weapon==='glock';
+  axeModel.visible = player.weapon==='axe';
+  pickModel.visible = player.weapon==='pick';
   flash.position.set(0, curCfg().flashY, curCfg().flashZ);
 }
 function switchWeapon(id){
   if (game.mode!=='playing')return;
-  var next = id || WEAPON_ORDER[(WEAPON_ORDER.indexOf(player.weapon)+1)%WEAPON_ORDER.length];
+  var order = (game.playMode==='survival' && surv) ? surv.weapons
+    : (game.playMode==='story' && story && story.phase!=='arena') ? ['glock'] : WEAPON_ORDER;
+  var next = id || order[(order.indexOf(player.weapon)+1)%order.length];
+  if (order.indexOf(next)<0) return;
   if (next===player.weapon||player.switchT>0)return;
   player.ammoBy[player.weapon]=player.ammo;
   player.weapon=next;
@@ -4751,7 +5491,12 @@ function switchWeapon(id){
   updateHUD();
 }
 function startReload(){
+  if (curCfg().melee) return;
   if (player.reloading>0||player.switchT>0||player.ammo===curCfg().mag||game.mode!=='playing')return;
+  if ((game.playMode==='survival' || (game.playMode==='story' && story && story.phase==='street'))
+      && (player.reserve[player.weapon]||0)<=0){
+    scorePop('沒有備用子彈',false); sfx.empty(); return;
+  }
   player.reloadDur=curCfg().reload;
   player.reloading=player.reloadDur;
   player.reloadEmpty=(player.ammo===0);  /* Glock: slide locked back, released at the end */
@@ -4893,14 +5638,22 @@ window.addEventListener('keydown',function(e){
   if (tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT') return;
   keys[e.code]=true;
   if (['Space','ArrowUp','ArrowDown'].indexOf(e.code)>=0)e.preventDefault();
+  if (game.mode==='cinematic' && (e.code==='Space'||e.code==='Enter')){ skipCinematic(); return; }
   if (game.mode==='playing' && game.menuOpen){
     if (e.code==='KeyP'||e.code==='Escape')resumeGame();
   } else if (game.mode==='playing'){
     if (e.code==='KeyR')startReload();
-    if (e.code==='Digit1')switchWeapon('ak');
-    if (e.code==='Digit2')switchWeapon('m4');
-    if (e.code==='Digit3')switchWeapon('glock');
+    if (game.playMode==='survival' && surv && /^Digit[1-5]$/.test(e.code)){
+      var slotW=surv.weapons[Number(e.code.slice(-1))-1];
+      if (slotW)switchWeapon(slotW);
+    } else {
+      if (e.code==='Digit1')switchWeapon('ak');
+      if (e.code==='Digit2')switchWeapon('m4');
+      if (e.code==='Digit3')switchWeapon('glock');
+    }
     if (e.code==='KeyQ')switchWeapon();
+    if (game.playMode==='survival' && e.code==='KeyC')toggleCraft();
+    if (game.playMode==='survival' && e.code==='KeyH')useBandage();
     if (e.code==='Space')tryJump();
     if (e.code==='KeyP'||e.code==='Escape')pauseGame();
   } else if (game.mode==='paused' && (e.code==='KeyP'||e.code==='Escape'))resumeGame();
@@ -5102,7 +5855,7 @@ function updatePlayer(dt){
   var grounded=player.pos.y<=groundY+0.02;
   if (mag>0.1&&grounded)player.bobT+=dt*(sprint?11:8.5);
   player.hurtT+=dt;
-  if (player.hurtT>6.5&&player.hp>0&&player.hp<100){
+  if (game.playMode!=='survival'&&player.hurtT>6.5&&player.hp>0&&player.hp<100){
     player.hp=Math.min(100,player.hp+5.5*dt); updateHUD();
   }
   if (player.boostT>0){ player.boostT-=dt; if(player.boostT<=0)updateHUD(); }
@@ -5122,7 +5875,11 @@ function updatePlayer(dt){
       if (pBefore<cues[ci][0]&&pAfter>=cues[ci][0])sfx[cues[ci][1]]();
     }
     if (player.reloading<=0){
-      player.ammo=curCfg().mag; resetReloadParts(); updateHUD();
+      if (game.playMode==='survival' || (game.playMode==='story' && story && story.phase==='street')){
+        var take=Math.min(curCfg().mag-player.ammo, player.reserve[player.weapon]||0);
+        player.ammo+=take; player.reserve[player.weapon]-=take;
+      } else player.ammo=curCfg().mag;
+      resetReloadParts(); updateHUD();
     }
   }
   game.spread=Math.max(0.0015*(1-0.7*player.adsT),game.spread-dt*0.055*(1+player.adsT));
@@ -5202,15 +5959,20 @@ function updateEnemies(dt){
     e.strafeT-=dt;
     if (e.strafeT<=0){ e.strafeT=rand(1.4,3.2); e.strafeDir*=-1; }
     var nx=dx/dist, nz=dz/dist;
-    if (dist>range+0.4){ mx=nx; mz=nz; }
-    else if (dist<range-2.2&&e.type!=='rusher'){ mx=-nx*0.55; mz=-nz*0.55; }
-    if (e.type!=='rusher'&&dist<range+6){
+    if (e.type==='zombie' && dist>24){
+      /* far zombies just wander until the player gets close */
+      mx=Math.sin(game.time*0.25+e.hoverSeed*3)*0.5;
+      mz=Math.cos(game.time*0.21+e.hoverSeed*2)*0.5;
+    } else if (dist>range+0.4){ mx=nx; mz=nz; }
+    else if (dist<range-2.2&&e.type!=='rusher'&&e.type!=='zombie'){ mx=-nx*0.55; mz=-nz*0.55; }
+    if (e.type!=='rusher'&&e.type!=='zombie'&&dist<range+6){
       mx+=(-nz)*e.strafeDir*0.5; mz+=(nx)*e.strafeDir*0.5;
     }
     var mm=Math.sqrt(mx*mx+mz*mz);
     if (mm>0.01){
       mx/=Math.max(1,mm); mz/=Math.max(1,mm);
-      var sp=e.speed*(dist>range+14?1.35:1);
+      var sp=e.speed*(dist>55?1.85:(dist>range+14?1.35:1));
+      if (e.type==='zombie') sp=Math.min(sp,dist>24?0.7:3.0);
       p.x+=mx*sp*dt; p.z+=mz*sp*dt;
       e.walkT+=dt*sp*1.85;
     }
@@ -5235,12 +5997,18 @@ function updateEnemies(dt){
       e.parts.armL.rotation.x=-swing*0.75;
       e.group.position.y=Math.abs(Math.cos(e.walkT))*0.055*(mm>0.01?1:0.25);
       if (e.type==='rusher')e.group.rotation.x=0.16;
+      if (e.type==='zombie'){
+        e.group.rotation.z=Math.sin(e.walkT*0.55)*0.09;
+        e.group.rotation.x=0.10;
+        e.parts.armL.rotation.x=-1.35+Math.sin(e.walkT*0.8)*0.16;
+        e.parts.armR.rotation.x=-1.35+Math.cos(e.walkT*0.7)*0.16;
+      }
     }
     /* attacks */
-    if (e.type==='rusher'){
+    if (e.type==='rusher'||e.type==='zombie'){
       e.meleeT-=dt;
-      if (dist<1.85&&e.meleeT<=0){
-        e.meleeT=0.95;
+      if (dist<1.9&&e.meleeT<=0){
+        e.meleeT=e.type==='zombie'?1.1:0.95;
         e.parts.armL.rotation.x=-2.2;
         var meleeDmg=e.cfg.dmg*(1+(game.wave-1)*0.06);
         if (tgt.isPartner && tgt.ent && tgt.ent.remote) damageRemote(tgt.ent,meleeDmg,p);
@@ -5307,7 +6075,7 @@ function updatePickups(dt){
   }
 }
 function updateWaves(dt){
-  if (game.mode!=='playing' || game.playMode==='pvp')return;
+  if (game.mode!=='playing' || game.playMode==='pvp' || game.playMode==='survival')return;
   if (game.netOnline && !game.netHost && game.playMode==='coop')return;
   var cap=7+Math.min(6,game.wave)+(game.playMode==='coop'?2:0);
   if (game.spawnQueue.length>0){
@@ -5317,6 +6085,9 @@ function updateWaves(dt){
       spawnEnemy(game.spawnQueue.shift());
     }
   } else if (aliveCount()===0){
+    if (game.playMode==='story' && story && story.phase==='arena' && game.wave>=3 && !story.done){
+      story.done=true; finishStoryChapter(); return;
+    }
     if (game.betweenT===0){
       var bonus=250+game.wave*50;
       game.score+=bonus;
@@ -5476,6 +6247,7 @@ function applyReloadPose(p){
 /* ================= Camera & gun feel ================= */
 var gunBase={x:0.15,y:-0.17,z:-0.55};
 function updateCamera(dt, move){
+  if (game.mode==='cinematic') return; /* story cinematic drives the camera */
   /* ADS blend + FOV zoom (per-weapon sight height keeps irons centred).
      Reloading forces the gun out of the aim position until it finishes. */
   var adsTarget=(game.mode==='playing'&&player.ads&&player.reloading<=0)?1:0;
@@ -5533,6 +6305,10 @@ function updateCamera(dt, move){
       } else if (game.playMode==='coop'){
         if (game.matchOver || aliveTeammates().length===0) finishDuoMatch();
         else respawnPlayer();
+      } else if (game.playMode==='survival'){
+        finishSurvival();
+      } else if (game.playMode==='story'){
+        respawnStory();
       } else {
         gameOver();
       }
@@ -5573,8 +6349,982 @@ function updateCamera(dt, move){
   gun.rotation.y=0.10*(1-adsT)+(rPose?rPose.yaw:0);
   gun.rotation.x=recoil*0.09*(1-adsT*0.45)+(rPose?rPose.pitch:0)+switchDip*2.2;
   gun.rotation.z=rPose?rPose.roll:0;
+  if (surv && surv.swingT>0){ /* axe / pickaxe swing arc */
+    var sk=1-surv.swingT/0.32, sw=Math.sin(Math.min(1,sk)*Math.PI);
+    gun.rotation.x+=sw*0.9; gun.rotation.z-=sw*0.35; gun.position.y-=sw*0.05;
+  }
   flashMat.opacity=Math.max(0,flashMat.opacity-dt*16);
   flashLight.intensity=Math.max(0,flashLight.intensity-dt*260);
+}
+
+/* ================= Survival mode （生存模式） =================
+   Single-player on the forest map, starting with only an axe:
+   chop trees / smash rocks / dig orange-veined ore / strip bushes,
+   build a campfire, furnace and workbench, burn charcoal and iron
+   ingots, and craft a Glock 19 (the ~5 minute goal), then M4A1 /
+   AK-47. Monsters trickle in and grow stronger; survive as long as
+   possible. God mode works here (not PvP). Harvesting hides instanced
+   parts and removes colliders, so the forest is marked dirty and
+   rebuilt pristine before the next non-survival forest match. */
+var surv = null;
+var RES_NAMES = { wood:'木材', stone:'石頭', ore:'鐵礦石', fiber:'纖維',
+                  charcoal:'木炭', iron:'鐵錠', gunpowder:'火藥', bandage:'繃帶' };
+var RECIPES = [
+  { id:'pick', name:'石鎬', desc:'挖石頭與鐵礦更快', cost:{wood:4,stone:3}, once:'pick' },
+  { id:'campfire', name:'營火', desc:'放置在前方：燒木炭，站在附近回血', cost:{wood:5,stone:4}, place:'campfire' },
+  { id:'charcoal', name:'燒木炭', desc:'在營火旁：1 木材 → 1 木炭（4 秒，可排隊）', near:'campfire', burn:'charcoal' },
+  { id:'furnace', name:'熔爐', desc:'放置在前方：燒鐵錠', cost:{stone:10,wood:4}, place:'furnace' },
+  { id:'ingot', name:'燒鐵錠', desc:'在熔爐旁：1 鐵礦石 + 1 木炭 → 1 鐵錠（6 秒，可排隊）', near:'furnace', burn:'ingot' },
+  { id:'workbench', name:'工作台', desc:'放置在前方：在旁邊做槍和子彈', cost:{wood:8,stone:4}, place:'workbench' },
+  { id:'gunpowder', name:'火藥', desc:'木炭 2 + 石頭 1', cost:{charcoal:2,stone:1}, give:{gunpowder:1} },
+  { id:'bandage', name:'繃帶', desc:'纖維 3 · 按 H 或點背包使用，回血 35', cost:{fiber:3}, give:{bandage:1} },
+  { id:'glock', name:'Glock 19', desc:'工作台：鐵錠 4 + 木材 2', cost:{iron:4,wood:2}, near:'workbench', weapon:'glock' },
+  { id:'pistolAmmo', name:'手槍子彈 ×15', desc:'工作台：鐵錠 1 + 火藥 1', cost:{iron:1,gunpowder:1}, near:'workbench', ammo:['glock',15] },
+  { id:'m4', name:'M4A1', desc:'工作台：鐵錠 8 + 木材 4', cost:{iron:8,wood:4}, near:'workbench', weapon:'m4' },
+  { id:'ak', name:'AK-47', desc:'工作台：鐵錠 10 + 木材 5', cost:{iron:10,wood:5}, near:'workbench', weapon:'ak' },
+  { id:'rifleAmmo', name:'步槍子彈 ×30', desc:'工作台：鐵錠 1 + 火藥 2（M4A1 / AK-47 共用）', cost:{iron:1,gunpowder:2}, near:'workbench', ammo:['rifle',30] }
+];
+function initSurvivalState(){
+  surv = {
+    time:0, lastScoreSec:0, spawnT:40, minuteMark:0, swingT:0, craftOpen:false,
+    inv:{ wood:0, stone:0, ore:0, fiber:0, charcoal:0, iron:0, gunpowder:0, bandage:0 },
+    totals:{ charcoal:0, iron:0, pistolAmmo:0 },
+    weapons:['axe'], craftedGuns:[],
+    facilities:{ campfire:null, furnace:null, workbench:null },
+    burn:{ charcoal:{q:0,t:0,dur:4}, ingot:{q:0,t:0,dur:6} },
+    nodes:[], floats:[], questT:0, fireT:0, panelT:0
+  };
+  if (forestNodes){
+    [['trees',3],['rocks',4],['ore',6],['bushes',1]].forEach(function(pair){
+      forestNodes[pair[0]].forEach(function(n){
+        surv.nodes.push({ kind:n.kind, x:n.x, z:n.z, collider:n.collider,
+          parts:n.parts, hp:pair[1], maxHp:pair[1], alive:true, regrowT:0, saved:null });
+      });
+    });
+  }
+}
+function showSurvivalUI(on){
+  $('survHud').classList.toggle('on',!!on);
+  $('craftBtn').classList.toggle('on',!!on);
+  if (!on){ $('craftPanel').classList.remove('on'); if (surv) surv.craftOpen=false; }
+}
+function addRes(key,n,atPos){
+  surv.inv[key]+=n;
+  if (atPos) survFloat('+'+n+' '+RES_NAMES[key], atPos);
+  updateSurvHud();
+}
+function survFloat(text,pos){
+  var el=document.createElement('div');
+  el.className='survFloat'; el.textContent=text;
+  $('floatLayer').appendChild(el);
+  surv.floats.push({ el:el, pos:pos.clone(), t:0 });
+}
+function survQuest(){
+  var inv=surv.inv, f=surv.facilities;
+  if (surv.weapons.indexOf('pick')<0)
+    return '任務：砍樹（木材 '+inv.wood+'/4）、砸石頭（石頭 '+inv.stone+'/3），按 C 做石鎬';
+  if (!f.campfire)
+    return '任務：做營火放在地上（木材 '+inv.wood+'/5、石頭 '+inv.stone+'/4）';
+  if (!f.furnace && surv.totals.charcoal<3)
+    return '任務：在營火旁燒木炭（已燒 '+surv.totals.charcoal+'/3），並挖帶橘色紋路的鐵礦石';
+  if (!f.furnace)
+    return '任務：做熔爐（石頭 '+inv.stone+'/10、木材 '+inv.wood+'/4），繼續挖鐵礦石';
+  if (surv.totals.iron<5)
+    return '任務：在熔爐旁燒鐵錠（已燒 '+surv.totals.iron+'/5），鐵礦石 '+inv.ore+'、木炭 '+inv.charcoal;
+  if (!f.workbench)
+    return '任務：做工作台（木材 '+inv.wood+'/8、石頭 '+inv.stone+'/4）';
+  if (surv.weapons.indexOf('glock')<0)
+    return '任務：在工作台旁做 Glock 19（鐵錠 '+inv.iron+'/4、木材 '+inv.wood+'/2）';
+  if (surv.totals.pistolAmmo<15)
+    return '任務：做手槍子彈（鐵錠 1 + 火藥 1；火藥 = 木炭 2 + 石頭 1）';
+  return '活下去！做 M4A1 / AK-47 強化火力，撐得越久分數越高';
+}
+function updateSurvHud(){
+  if (!surv) return;
+  Object.keys(RES_NAMES).forEach(function(key){
+    var el=$('inv-'+key);
+    if (el) el.textContent=RES_NAMES[key]+' '+surv.inv[key];
+  });
+  $('survQuest').textContent=survQuest();
+}
+/* ---- harvesting / melee ---- */
+var _zeroM = null;
+function setNodeVisible(node,visible){
+  if (!_zeroM) _zeroM=new THREE.Matrix4().makeScale(0,0,0);
+  if (!node.saved){
+    node.saved=node.parts.map(function(part){
+      var m=new THREE.Matrix4();
+      part.mesh.getMatrixAt(part.idx,m);
+      return m;
+    });
+  }
+  node.parts.forEach(function(part,i){
+    part.mesh.setMatrixAt(part.idx, visible?node.saved[i]:_zeroM);
+    part.mesh.instanceMatrix.needsUpdate=true;
+  });
+}
+function meleeSwing(){
+  if (!surv || surv.craftOpen) return;
+  var cfg=curCfg();
+  player.fireCd=cfg.interval;
+  surv.swingT=0.32;
+  sfx.swing();
+  var fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+  /* enemy first: nearest within reach and roughly in front */
+  var bestE=null, bestED=2.8;
+  enemies.forEach(function(e){
+    if (e.state!=='alive') return;
+    var dx=e.group.position.x-player.pos.x, dz=e.group.position.z-player.pos.z;
+    var d=Math.sqrt(dx*dx+dz*dz);
+    if (d<bestED && (d<0.9 || (dx*fx+dz*fz)/Math.max(d,0.01)>0.3)){ bestE=e; bestED=d; }
+  });
+  if (bestE){
+    var p=bestE.group.position;
+    damageEnemy(bestE,cfg.dmg,false,new THREE.Vector3(p.x,p.y+1.2,p.z),'player');
+    p.x+=fx*0.55; p.z+=fz*0.55; /* knockback */
+    collideCircle(p,0.5*bestE.cfg.scale,0);
+    return;
+  }
+  var bestN=null, bestND=3.0;
+  surv.nodes.forEach(function(n){
+    if (!n.alive) return;
+    var dx=n.x-player.pos.x, dz=n.z-player.pos.z;
+    var d=Math.sqrt(dx*dx+dz*dz);
+    if (d<bestND && (d<1.1 || (dx*fx+dz*fz)/Math.max(d,0.01)>0.25)){ bestN=n; bestND=d; }
+  });
+  if (bestN) harvestHit(bestN);
+}
+function harvestHit(node){
+  var tool=player.weapon;
+  var power=1;
+  if (tool==='pick' && (node.kind==='rock'||node.kind==='ore')) power=2;
+  node.hp-=power;
+  var at=new THREE.Vector3(node.x,1.3,node.z);
+  if (node.kind==='tree'){ addRes('wood',2,at); sfx.chop(); burst(node.x,1.6,node.z,7,0x8a6a42,2.2,0.45,5,1); }
+  else if (node.kind==='rock'){ addRes('stone',tool==='pick'?3:2,at); sfx.rockHit(); burst(node.x,1.0,node.z,7,0xb8bcc2,2.4,0.4,6,1); }
+  else if (node.kind==='ore'){ addRes('ore',tool==='pick'?2:1,at); sfx.rockHit(); burst(node.x,1.1,node.z,8,0xff9a3c,2.4,0.4,6,1); }
+  else if (node.kind==='bush'){ addRes('fiber',2,at); sfx.bushHit(); burst(node.x,0.7,node.z,9,0x5da24a,2.0,0.5,3,1); }
+  if(!reducedMotion) game.shake=Math.min(0.3,game.shake+0.05);
+  if (node.hp>0) return;
+  node.alive=false;
+  setNodeVisible(node,false);
+  forestDirty=true;
+  if (node.collider){
+    var idx=mapColliders.forest.indexOf(node.collider);
+    if (idx>=0) mapColliders.forest.splice(idx,1);
+    node.collider=null;
+  }
+  if (node.kind==='tree'){ sfx.fell(); burst(node.x,2.5,node.z,22,0x4a7a38,3.4,0.8,4,1); }
+  if (node.kind==='bush') node.regrowT=75; /* bushes regrow */
+}
+/* ---- facilities ---- */
+function facilityModel(kind){
+  var g=new THREE.Group();
+  var stoneMat=new THREE.MeshStandardMaterial({ color:0x7d838c, roughness:0.95, flatShading:true });
+  var woodMat=new THREE.MeshStandardMaterial({ map:woodTex, roughness:0.85 });
+  function add(geo,mat,x,y,z,rx,ry,rz){
+    var m=new THREE.Mesh(geo,mat);
+    m.position.set(x,y,z);
+    if (rx)m.rotation.x=rx; if (ry)m.rotation.y=ry; if (rz)m.rotation.z=rz;
+    m.castShadow=m.receiveShadow=true; g.add(m); return m;
+  }
+  if (kind==='campfire'){
+    for (var i=0;i<8;i++){
+      var a=i/8*Math.PI*2;
+      add(new THREE.DodecahedronGeometry(0.22,0),stoneMat,Math.cos(a)*0.62,0.14,Math.sin(a)*0.62,0,a,0);
+    }
+    for (var j=0;j<4;j++){
+      var la=j/4*Math.PI*2+0.4;
+      add(new THREE.CylinderGeometry(0.07,0.08,0.95,7),woodMat,
+        Math.cos(la)*0.18,0.16,Math.sin(la)*0.18,Math.PI/2,0,la);
+    }
+    var flame=add(new THREE.ConeGeometry(0.34,0.95,8),
+      new THREE.MeshBasicMaterial({ color:0xff8a2a, transparent:true, opacity:0.85 }),
+      0,0.62,0);
+    flame.castShadow=false;
+    var core=add(new THREE.ConeGeometry(0.18,0.6,8),
+      new THREE.MeshBasicMaterial({ color:0xffd23e, transparent:true, opacity:0.9 }),
+      0,0.55,0);
+    core.castShadow=false;
+    var light=new THREE.PointLight(0xff8a30,14,13,1.8);
+    light.position.set(0,1.1,0); g.add(light);
+    g.userData.flame=flame; g.userData.core=core; g.userData.light=light;
+  } else if (kind==='furnace'){
+    add(new THREE.BoxGeometry(1.15,1.25,1.15),stoneMat,0,0.62,0);
+    add(new THREE.CylinderGeometry(0.20,0.26,0.8,8),stoneMat,0.28,1.6,-0.28);
+    var mouth=add(new THREE.BoxGeometry(0.55,0.5,0.1),
+      new THREE.MeshBasicMaterial({ color:0xff7a1a }),0,0.45,0.58);
+    mouth.castShadow=false;
+    g.userData.mouth=mouth;
+  } else { /* workbench */
+    add(new THREE.BoxGeometry(1.9,0.13,0.95),woodMat,0,0.92,0);
+    [[-0.82,-0.36],[0.82,-0.36],[-0.82,0.36],[0.82,0.36]].forEach(function(p){
+      add(new THREE.BoxGeometry(0.11,0.9,0.11),woodMat,p[0],0.45,p[1]);
+    });
+    add(new THREE.BoxGeometry(0.4,0.22,0.3),
+      new THREE.MeshStandardMaterial({ color:0x4a5058, roughness:0.5, metalness:0.7 }),
+      -0.55,1.1,0);
+    add(new THREE.BoxGeometry(0.7,0.05,0.22),woodMat,0.35,1.02,0.1,0,0.4,0);
+  }
+  return g;
+}
+function placeFacility(kind){
+  var fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+  var dists=[2.5,1.9,3.1], placed=null;
+  for (var i=0;i<dists.length;i++){
+    var x=clamp(player.pos.x+fx*dists[i],-ARENA+1.5,ARENA-1.5);
+    var z=clamp(player.pos.z+fz*dists[i],-ARENA+1.5,ARENA-1.5);
+    if (!pointInCollider(x,z,0.75)){ placed={x:x,z:z}; break; }
+  }
+  if (!placed){ scorePop('前方被擋住了，換個位置',false); return false; }
+  var model=facilityModel(kind);
+  model.position.set(placed.x,0,placed.z);
+  model.rotation.y=player.yaw;
+  forestGroup.add(model);
+  var horiz=Math.abs(Math.sin(player.yaw))<0.5;
+  buildColliders=mapColliders.forest;
+  var col = kind==='campfire' ? addCollider(placed.x,placed.z,1.5,1.5,0.55)
+    : kind==='furnace' ? addCollider(placed.x,placed.z,1.3,1.3,1.25)
+    : addCollider(placed.x,placed.z,horiz?2.0:1.1,horiz?1.1:2.0,0.95);
+  buildColliders=mapColliders.training; /* addCollider sink safety */
+  surv.facilities[kind]={ kind:kind, x:placed.x, z:placed.z, group:model, collider:col };
+  forestDirty=true;
+  sfx.place();
+  scorePop(kind==='campfire'?'營火放好了':kind==='furnace'?'熔爐放好了':'工作台放好了',false);
+  return true;
+}
+function nearFacility(kind){
+  var f=surv.facilities[kind];
+  if (!f) return false;
+  var dx=f.x-player.pos.x, dz=f.z-player.pos.z;
+  return dx*dx+dz*dz<3.4*3.4;
+}
+/* ---- crafting ---- */
+function canAfford(cost){
+  return Object.keys(cost).every(function(k){ return surv.inv[k]>=cost[k]; });
+}
+function payCost(cost){
+  Object.keys(cost).forEach(function(k){ surv.inv[k]-=cost[k]; });
+}
+function costText(cost){
+  return Object.keys(cost).map(function(k){
+    return RES_NAMES[k]+' '+surv.inv[k]+'/'+cost[k];
+  }).join(' · ');
+}
+function recipeState(r){
+  if (r.once && surv.weapons.indexOf(r.once)>=0) return { ok:false, note:'已擁有' };
+  if (r.place && surv.facilities[r.place]) return { ok:false, note:'已放置' };
+  if (r.weapon && surv.weapons.indexOf(r.weapon)>=0) return { ok:false, note:'已擁有' };
+  if (r.near && !surv.facilities[r.near])
+    return { ok:false, note:'需要先放置'+(r.near==='campfire'?'營火':r.near==='furnace'?'熔爐':'工作台') };
+  if (r.near && !nearFacility(r.near))
+    return { ok:false, note:'走到'+(r.near==='campfire'?'營火':r.near==='furnace'?'熔爐':'工作台')+'旁邊' };
+  if (r.burn==='charcoal')
+    return { ok:surv.inv.wood>=1, note:'木材 '+surv.inv.wood+'/1'
+      +(surv.burn.charcoal.q?' · 燒製中 ×'+surv.burn.charcoal.q:'') };
+  if (r.burn==='ingot')
+    return { ok:surv.inv.ore>=1&&surv.inv.charcoal>=1,
+      note:'鐵礦石 '+surv.inv.ore+'/1 · 木炭 '+surv.inv.charcoal+'/1'
+      +(surv.burn.ingot.q?' · 燒製中 ×'+surv.burn.ingot.q:'') };
+  return { ok:canAfford(r.cost), note:costText(r.cost) };
+}
+function craftRecipe(r){
+  var st=recipeState(r);
+  if (!st.ok){ sfx.empty(); return; }
+  if (r.burn==='charcoal'){
+    surv.inv.wood-=1; surv.burn.charcoal.q++;
+    if (surv.burn.charcoal.q===1) surv.burn.charcoal.t=surv.burn.charcoal.dur;
+    sfx.craft();
+  } else if (r.burn==='ingot'){
+    surv.inv.ore-=1; surv.inv.charcoal-=1; surv.burn.ingot.q++;
+    if (surv.burn.ingot.q===1) surv.burn.ingot.t=surv.burn.ingot.dur;
+    sfx.craft();
+  } else if (r.place){
+    if (!placeFacility(r.place)) return;
+    payCost(r.cost);
+  } else {
+    payCost(r.cost);
+    if (r.once){ surv.weapons.push(r.once); scorePop('做出了'+r.name+'（Q 切換）',false); }
+    if (r.give) Object.keys(r.give).forEach(function(k){ surv.inv[k]+=r.give[k]; });
+    if (r.weapon){
+      surv.weapons.push(r.weapon);
+      surv.craftedGuns.push(r.name);
+      player.ammoBy[r.weapon]=0;
+      scorePop('做出了 '+r.name+'！（Q 切換，記得做子彈）',true);
+      showBanner(r.name+' 完成','去做子彈，然後活下去',2.2);
+    }
+    if (r.ammo){
+      if (r.ammo[0]==='rifle'){ player.reserve.m4+=r.ammo[1]; player.reserve.ak+=r.ammo[1]; }
+      else { player.reserve[r.ammo[0]]+=r.ammo[1]; surv.totals.pistolAmmo+=r.ammo[1]; }
+      scorePop(r.name+' 完成',false);
+    }
+    sfx.craft();
+  }
+  updateSurvHud(); updateHUD(); renderCraft();
+}
+function renderCraft(){
+  var list=$('craftList');
+  if (!list || !surv) return;
+  list.innerHTML='';
+  RECIPES.forEach(function(r){
+    var st=recipeState(r);
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='craftRow'+(st.ok?' ready':'');
+    btn.disabled=!st.ok;
+    var title=document.createElement('strong'); title.textContent=r.name;
+    var desc=document.createElement('span'); desc.textContent=r.desc;
+    var note=document.createElement('em'); note.textContent=st.note;
+    btn.appendChild(title); btn.appendChild(desc); btn.appendChild(note);
+    btn.addEventListener('click',function(){ craftRecipe(r); });
+    list.appendChild(btn);
+  });
+}
+function toggleCraft(force){
+  if (!surv || game.playMode!=='survival') return;
+  surv.craftOpen = force!==undefined ? !!force : !surv.craftOpen;
+  $('craftPanel').classList.toggle('on',surv.craftOpen);
+  if (surv.craftOpen){
+    clearInputs();
+    if (document.exitPointerLock)document.exitPointerLock();
+    renderCraft();
+  }
+}
+function useBandage(){
+  if (!surv || surv.inv.bandage<=0 || player.hp>=100 || game.mode!=='playing') return;
+  surv.inv.bandage--;
+  player.hp=Math.min(100,player.hp+35);
+  sfx.pickup();
+  survFloat('+35 生命',new THREE.Vector3(player.pos.x,1.9,player.pos.z));
+  updateSurvHud(); updateHUD();
+}
+/* ---- survival tick ---- */
+function updateSurvival(dt){
+  if (!surv) return;
+  surv.time+=dt;
+  if (surv.swingT>0) surv.swingT-=dt;
+  var sec=Math.floor(surv.time);
+  if (sec>surv.lastScoreSec){ game.score+=10*(sec-surv.lastScoreSec); surv.lastScoreSec=sec; updateHUD(); }
+  game.wave=Math.min(12,1+Math.floor(surv.time/90)); /* monster HP/dmg scaling */
+  var minute=Math.floor(surv.time/60);
+  if (minute>surv.minuteMark){
+    surv.minuteMark=minute;
+    if (minute>=1) showBanner('生存 '+minute+' 分鐘','怪物越來越強，撐住！',2);
+  }
+  /* monster trickle: quiet start, then stronger & more numerous */
+  surv.spawnT-=dt;
+  if (surv.spawnT<=0){
+    var cap=Math.min(12,2+Math.floor(surv.time/55));
+    if (aliveCount()<cap){
+      var roll=Math.random(), type='grunt';
+      if (surv.time>420 && roll<0.10) type='heavy';
+      else if (surv.time>240 && roll<0.28) type='drone';
+      else if (surv.time>120 && roll<0.45) type='rusher';
+      spawnEnemy(type);
+      if (surv.time<50) showBanner('怪物來了！','用斧頭打退牠們，繼續發育',2.2);
+    }
+    surv.spawnT=Math.max(7,26-surv.time/18)*rand(0.8,1.25);
+  }
+  /* burning queues */
+  [['charcoal','charcoal'],['ingot','iron']].forEach(function(pair){
+    var b=surv.burn[pair[0]];
+    if (b.q<=0) return;
+    b.t-=dt;
+    if (b.t<=0){
+      b.q--;
+      surv.totals[pair[1]]++;
+      var fac=surv.facilities[pair[0]==='charcoal'?'campfire':'furnace'];
+      addRes(pair[1],1,fac?new THREE.Vector3(fac.x,1.6,fac.z):null);
+      sfx.craft();
+      if (b.q>0) b.t=b.dur;
+      if (surv.craftOpen) renderCraft();
+    }
+  });
+  /* campfire: flicker, embers, heal aura */
+  var fire=surv.facilities.campfire;
+  if (fire){
+    var u=fire.group.userData, fl=0.9+Math.sin(game.time*11)*0.12+Math.random()*0.06;
+    if (u.flame){ u.flame.scale.set(fl,1+Math.sin(game.time*13)*0.15,fl); }
+    if (u.light) u.light.intensity=13+Math.sin(game.time*9)*3;
+    surv.fireT-=dt;
+    if (surv.fireT<=0){ surv.fireT=0.14; burst(fire.x,0.8,fire.z,2,0xff9a3c,0.5,0.8,-1.2,1.4); }
+    var fdx=fire.x-player.pos.x, fdz=fire.z-player.pos.z;
+    if (fdx*fdx+fdz*fdz<4.5*4.5 && player.hp>0 && player.hp<100){
+      player.hp=Math.min(100,player.hp+3.5*dt);
+      if (Math.random()<dt*2) updateHUD();
+    }
+  }
+  /* bush regrowth */
+  surv.nodes.forEach(function(n){
+    if (!n.alive && n.regrowT>0){
+      n.regrowT-=dt;
+      if (n.regrowT<=0){ n.alive=true; n.hp=n.maxHp; setNodeVisible(n,true); }
+    }
+  });
+  /* facility prompt */
+  var prompt='';
+  [['campfire','營火：按 C 燒木炭 · 附近回血中'],
+   ['furnace','熔爐：按 C 燒鐵錠'],
+   ['workbench','工作台：按 C 做槍和子彈']].forEach(function(pair){
+    if (!prompt && nearFacility(pair[0])) prompt=pair[1];
+  });
+  var promptEl=$('survPrompt');
+  if (promptEl.textContent!==prompt) promptEl.textContent=prompt;
+  promptEl.classList.toggle('on',!!prompt);
+  /* quest + panel refresh */
+  surv.questT-=dt;
+  if (surv.questT<=0){ surv.questT=0.3; updateSurvHud(); }
+  if (surv.craftOpen){
+    surv.panelT-=dt;
+    if (surv.panelT<=0){ surv.panelT=0.6; renderCraft(); }
+  }
+  /* floating resource text */
+  for (var i=surv.floats.length-1;i>=0;i--){
+    var fl2=surv.floats[i];
+    fl2.t+=dt;
+    if (fl2.t>1.0){ fl2.el.remove(); surv.floats.splice(i,1); continue; }
+    var v=fl2.pos.clone(); v.y+=fl2.t*0.9; v.project(camera);
+    if (v.z>1){ fl2.el.style.opacity=0; continue; }
+    fl2.el.style.left=((v.x*0.5+0.5)*window.innerWidth)+'px';
+    fl2.el.style.top=((-v.y*0.5+0.5)*window.innerHeight)+'px';
+    fl2.el.style.opacity=String(1-fl2.t);
+  }
+}
+function startSurvival(){
+  initAudio();
+  lobbyStage.visible=false;
+  GameNet.disconnect();
+  game.netOnline=false; game.netHost=false; game.menuOpen=false;
+  game.peerGone=false; game.aiTeam=false;
+  game.playMode='survival';
+  game.mapId='forest';
+  applyMap('forest');
+  fadeInScene();
+  clearField(); resetPlayer();
+  player.weapon='axe'; player.ammo=0;
+  initSurvivalState();
+  game.mode='playing';
+  enterPlayUI();
+  showSurvivalUI(true);
+  updateSurvHud(); updateHUD();
+  showBanner('生存模式','森林 · 只有一把斧頭：砍樹、砸石頭，做出槍活下去',3.2);
+  sfx.wave();
+  pauseIfPortrait();
+}
+function finishSurvival(){
+  showSurvivalUI(false);
+  var guns=surv && surv.craftedGuns.length ? surv.craftedGuns.join('、') : '還沒做出槍';
+  showEndScreen({
+    kicker:'SURVIVAL OVER', title:'生存結束',
+    summary:'你在森林裡活了 '+formatClock(surv?surv.time:0)+'，擊殺 '+game.kills
+      +' 名怪物，做出的槍：'+guns+'。',
+    stats:[[formatClock(surv?surv.time:0),'存活時間'],[game.kills,'擊殺'],[game.score,'分數']],
+    primaryText:'再活一次', showLobby:true
+  });
+}
+
+/* ================= Story mode ch.1 （劇情模式第一章） =================
+   A retired soldier at home when the zombie outbreak hits. In-engine
+   cinematic (house interior: TV news, screams outside, grab the
+   Glock 19, run out the door), then free control on a street map
+   (houses, road, barricades, flipped cars) fighting wandering
+   zombies with limited pistol ammo toward the camp gate. Entering
+   the gate loads the training ground for the first battle against
+   the original robots (waves 1-3); clearing it completes chapter 1.
+   Death respawns per segment (house door / training spawn).
+   God mode works throughout (not PvP). */
+var story = null;
+var STORY_GATE = { x:0, z:-54 };
+var STORY_ZOMBIE_SPOTS = [[-3,20],[4,6],[-4,-10],[3,-30],[-2,-44],[5,-38],[-5,-22],[2,32]];
+
+function buildStreetMap(){
+  var g=new THREE.Group();
+  buildColliders=mapColliders.street;
+  function box(w,h,d,mat,x,y,z,ry){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    m.position.set(x,y,z); if(ry)m.rotation.y=ry;
+    m.castShadow=true; m.receiveShadow=true; g.add(m); return m;
+  }
+  function col(cx,cz,w,d,h){ return addCollider(cx,cz,w,d,h); }
+
+  /* ground + road */
+  var groundM=new THREE.Mesh(new THREE.PlaneGeometry(150,150),
+    new THREE.MeshStandardMaterial({ color:0x3d4438, roughness:1 }));
+  groundM.rotation.x=-Math.PI/2; groundM.position.y=-0.03; groundM.receiveShadow=true; g.add(groundM);
+  var roadTex=canvasTex(256,function(c,s){
+    c.fillStyle='#2c2f36'; c.fillRect(0,0,s,s);
+    for(var i=0;i<2600;i++){
+      var v=38+Math.random()*30;
+      c.fillStyle='rgba('+v+','+v+','+(v+6)+','+(0.3+Math.random()*0.4)+')';
+      c.fillRect(Math.random()*s,Math.random()*s,2.4,2.4);
+    }
+    c.fillStyle='rgba(240,220,150,0.85)';
+    c.fillRect(s/2-4,10,8,86); /* centre dash */
+    c.fillStyle='rgba(230,230,230,0.5)';
+    c.fillRect(8,0,5,s); c.fillRect(s-13,0,5,s);
+  },1);
+  roadTex.repeat.set(1,14);
+  var road=new THREE.Mesh(new THREE.PlaneGeometry(11,112),
+    new THREE.MeshStandardMaterial({ map:roadTex, roughness:0.95 }));
+  road.rotation.x=-Math.PI/2; road.position.set(0,0.01,-4); road.receiveShadow=true; g.add(road);
+  [-6.9,6.9].forEach(function(x){
+    var walk=new THREE.Mesh(new THREE.PlaneGeometry(2.8,112),
+      new THREE.MeshStandardMaterial({ color:0x5a5e63, roughness:1 }));
+    walk.rotation.x=-Math.PI/2; walk.position.set(x,0.02,-4); walk.receiveShadow=true; g.add(walk);
+  });
+
+  /* ----- hero's house (interior for the cinematic, door faces north) ----- */
+  var wallMat=new THREE.MeshStandardMaterial({ color:0x9a8a76, roughness:0.95 });
+  var wallInMat=new THREE.MeshStandardMaterial({ color:0xb8a88e, roughness:0.95 });
+  var floor=new THREE.Mesh(new THREE.PlaneGeometry(12.4,12.4),
+    new THREE.MeshStandardMaterial({ map:woodTex, color:0xb99f7e, roughness:0.9 }));
+  floor.rotation.x=-Math.PI/2; floor.position.set(0,0.03,56); floor.receiveShadow=true; g.add(floor);
+  /* north wall with door gap x -1..1 at z=50 */
+  box(5,3.4,0.4,wallMat,-3.5,1.7,50); col(-3.5,50,5,0.6,3.4);
+  box(5,3.4,0.4,wallMat, 3.5,1.7,50); col( 3.5,50,5,0.6,3.4);
+  box(2.2,1.1,0.4,wallMat,0,2.85,50); /* lintel */
+  box(12.4,3.4,0.4,wallMat,0,1.7,62); col(0,62,12.4,0.6,3.4);
+  box(0.4,3.4,12.4,wallMat,-6,1.7,56); col(-6,56,0.6,12.4,3.4);
+  box(0.4,3.4,12.4,wallMat, 6,1.7,56); col( 6,56,0.6,12.4,3.4);
+  var ceiling=new THREE.Mesh(new THREE.PlaneGeometry(12.4,12.4),
+    new THREE.MeshStandardMaterial({ color:0x8a7c66, roughness:1 }));
+  ceiling.rotation.x=Math.PI/2; ceiling.position.set(0,3.4,56); g.add(ceiling);
+  var roofH=new THREE.Mesh(new THREE.ConeGeometry(9.4,3.2,4),
+    new THREE.MeshStandardMaterial({ color:0x6e3b2a, roughness:0.9, flatShading:true }));
+  roofH.position.set(0,5.0,56); roofH.rotation.y=Math.PI/4; roofH.castShadow=true; g.add(roofH);
+  /* TV with emergency news */
+  var tvTex=canvasTex(512,function(c,s){
+    var grad=c.createLinearGradient(0,0,0,s);
+    grad.addColorStop(0,'#1c3a5e'); grad.addColorStop(1,'#0e1e33');
+    c.fillStyle=grad; c.fillRect(0,0,s,s);
+    c.fillStyle='#28486e'; c.fillRect(40,60,300,240);
+    c.fillStyle='#d8b48f'; c.beginPath(); c.arc(190,170,52,0,7); c.fill(); /* anchor */
+    c.fillStyle='#22344c'; c.fillRect(120,225,140,90);
+    c.fillStyle='#7a1f1f'; c.fillRect(360,60,112,240);
+    c.fillStyle='#f2f2f2'; c.font='bold 44px sans-serif';
+    c.fillText('僵屍',378,140); c.fillText('爆發',378,200);
+    c.fillStyle='#c0272d'; c.fillRect(0,s-92,s,92);
+    c.fillStyle='#fff'; c.font='bold 40px sans-serif';
+    c.fillText('緊急新聞：全市多處攻擊事件，請留在家中',24,s-34);
+  });
+  tvTex.wrapS=tvTex.wrapT=THREE.ClampToEdgeWrapping;
+  var tvMat=new THREE.MeshStandardMaterial({ map:tvTex, emissive:0xffffff,
+    emissiveMap:tvTex, emissiveIntensity:0.85, roughness:0.4 });
+  box(0.18,1.5,3.1,new THREE.MeshStandardMaterial({color:0x14161a,roughness:0.5}),5.75,1.5,56);
+  var tvScreen=new THREE.Mesh(new THREE.PlaneGeometry(2.85,1.35),tvMat);
+  tvScreen.position.set(5.64,1.52,56); tvScreen.rotation.y=-Math.PI/2; g.add(tvScreen);
+  box(0.7,0.5,3.2,wallInMat,5.5,0.25,56); col(5.5,56,0.9,3.2,0.5);
+  /* sofa, table with the Glock, lamp, window glow */
+  var sofaMat=new THREE.MeshStandardMaterial({ color:0x4a5a6e, roughness:1 });
+  box(1.1,0.55,3.0,sofaMat,-4.2,0.42,56); box(0.35,0.95,3.0,sofaMat,-4.75,0.75,56);
+  col(-4.4,56,1.3,3.1,0.9);
+  box(1.7,0.1,0.95,wallInMat,0,0.78,55.5);
+  [[-0.75,-0.38],[0.75,-0.38],[-0.75,0.38],[0.75,0.38]].forEach(function(p){
+    box(0.09,0.75,0.09,wallInMat,p[0],0.38,55.5+p[1]);
+  });
+  col(0,55.5,1.8,1.05,0.85);
+  var glockProp=box(0.09,0.07,0.34,new THREE.MeshStandardMaterial({color:0x17191c,roughness:0.5,metalness:0.6}),0.2,0.87,55.5,0.5);
+  var lampLight=new THREE.PointLight(0xffc98a,16,15,1.8);
+  lampLight.position.set(-4.5,2.6,60); g.add(lampLight);
+  box(0.08,1.6,0.08,wallInMat,-4.5,0.8,60);
+  var shade=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.4,10),
+    new THREE.MeshBasicMaterial({ color:0xffd9a0 }));
+  shade.position.set(-4.5,1.75,60); g.add(shade);
+  var winGlow=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.7),
+    new THREE.MeshBasicMaterial({ color:0xff9a5c }));
+  winGlow.position.set(0,1.8,61.75); winGlow.rotation.y=Math.PI; g.add(winGlow);
+  box(3.6,0.12,0.1,wallInMat,0,2.7,61.7); box(3.6,0.12,0.1,wallInMat,0,0.9,61.7);
+  box(0.12,1.9,0.1,wallInMat,0,1.8,61.7);
+
+  /* ----- street houses ----- */
+  var houseColors=[0x8a7a68,0x7a6a72,0x6e7a72,0x94826a,0x74655a,0x68788a];
+  var winMat=new THREE.MeshStandardMaterial({ color:0x1a2738, roughness:0.2, metalness:0.6,
+    emissive:0xffb060, emissiveIntensity:0.55 });
+  var seedS=777;
+  function srnd(){ seedS=(seedS*1103515245+12345)&0x7fffffff; return seedS/0x7fffffff; }
+  [-15.5,15.5].forEach(function(hx){
+    for (var hz=40;hz>=-40;hz-=13.5){
+      if (srnd()<0.16) continue;
+      var hh=4.6+srnd()*1.6;
+      var mat=new THREE.MeshStandardMaterial({
+        color:houseColors[Math.floor(srnd()*houseColors.length)], roughness:0.95 });
+      box(9,hh,8.5,mat,hx,hh/2,hz);
+      col(hx,hz,9.2,8.7,hh);
+      var roof=new THREE.Mesh(new THREE.ConeGeometry(7.2,2.6,4),
+        new THREE.MeshStandardMaterial({ color:0x5a4038, roughness:0.95, flatShading:true }));
+      roof.position.set(hx,hh+1.3,hz); roof.rotation.y=Math.PI/4;
+      roof.castShadow=true; g.add(roof);
+      for (var wi=0;wi<3;wi++){
+        if (srnd()<0.4) continue;
+        var win=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.3),winMat);
+        win.position.set(hx+(hx<0?4.53:-4.53),1.6+wi*0.1,hz-2.4+wi*2.4);
+        win.rotation.y=hx<0?Math.PI/2:-Math.PI/2;
+        g.add(win);
+      }
+    }
+  });
+  /* side fences keep the fight on the street */
+  [-10.2,10.2].forEach(function(fx){
+    box(0.25,1.5,104,new THREE.MeshStandardMaterial({color:0x5c5648,roughness:1}),fx,0.75,-2);
+    col(fx,-2,0.5,104,1.5);
+  });
+  /* barricades with a gap to slip through */
+  var bagMat=new THREE.MeshStandardMaterial({ color:0x8a7a58, roughness:1 });
+  [[-2.6,18],[2.6,-16]].forEach(function(cfg){
+    box(6.4,1.15,1.1,bagMat,cfg[0],0.57,cfg[1]);
+    box(6.0,0.5,0.9,bagMat,cfg[0],1.35,cfg[1]);
+    col(cfg[0],cfg[1],6.5,1.2,1.6);
+  });
+  /* cars: parked + flipped */
+  function car(x,z,ry,color,flipped){
+    var cg=new THREE.Group();
+    var bodyM=new THREE.MeshStandardMaterial({ color:color, roughness:0.4, metalness:0.6 });
+    var body=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.62,4.4),bodyM);
+    body.position.y=0.55; body.castShadow=body.receiveShadow=true; cg.add(body);
+    var cabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.55,2.2),
+      new THREE.MeshStandardMaterial({ color:0x1c2733, roughness:0.25, metalness:0.6 }));
+    cabin.position.set(0,1.08,-0.2); cabin.castShadow=true; cg.add(cabin);
+    [[-0.85,1.45],[0.85,1.45],[-0.85,-1.45],[0.85,-1.45]].forEach(function(p){
+      var wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.24,12),
+        new THREE.MeshStandardMaterial({ color:0x14161a, roughness:0.9 }));
+      wheel.rotation.z=Math.PI/2; wheel.position.set(p[0],0.36,p[1]);
+      wheel.castShadow=true; cg.add(wheel);
+    });
+    cg.position.set(x,flipped?0.85:0,z);
+    cg.rotation.y=ry;
+    if (flipped) cg.rotation.z=Math.PI;
+    g.add(cg);
+    var horiz=Math.abs(Math.sin(ry))<0.5;
+    col(x,z,horiz?2.1:4.6,horiz?4.6:2.1,flipped?1.5:1.35);
+  }
+  car(-3.6,30,0.12,0x7a3030,false);
+  car(3.8,12,-0.2,0x2e5d6e,false);
+  car(1.8,-2,0.7,0x8a8f96,true);
+  car(-3.4,-28,0.08,0x54683c,false);
+  car(2.6,-40,-0.5,0x71563a,true);
+  /* streetlights */
+  for (var lz=42;lz>=-46;lz-=17.6){
+    [-7.6,7.6].forEach(function(lx){
+      box(0.16,5.6,0.16,new THREE.MeshStandardMaterial({color:0x2e3642,roughness:0.6,metalness:0.6}),lx,2.8,lz);
+      var head=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.14,0.3),
+        new THREE.MeshBasicMaterial({ color:0xffd9a0 }));
+      head.position.set(lx+(lx<0?0.4:-0.4),5.65,lz); g.add(head);
+      col(lx,lz,0.4,0.4,5.6);
+    });
+  }
+  /* debris + a few pines */
+  for (var di=0;di<16;di++){
+    var dx=(srnd()-0.5)*15, dz=44-srnd()*92;
+    if (Math.abs(dx)<1.6) dx+=2.4;
+    box(0.5+srnd()*0.9,0.3+srnd()*0.5,0.5+srnd()*0.9,
+      new THREE.MeshStandardMaterial({ color:0x5c5648, roughness:1 }),
+      dx,0.25,dz,srnd()*3);
+  }
+  [[-8.6,24],[8.6,-8],[-8.6,-34],[8.6,36]].forEach(function(p){
+    var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.3,2.6,7),
+      new THREE.MeshStandardMaterial({ color:0x4a3826, roughness:1 }));
+    trunk.position.set(p[0],1.3,p[1]); trunk.castShadow=true; g.add(trunk);
+    var cone=new THREE.Mesh(new THREE.ConeGeometry(1.8,4.4,8),
+      new THREE.MeshStandardMaterial({ color:0x2e4d2a, roughness:1, flatShading:true }));
+    cone.position.set(p[0],4.6,p[1]); cone.castShadow=true; g.add(cone);
+    col(p[0],p[1],0.66,0.66,7);
+  });
+
+  /* ----- camp gate at the north end ----- */
+  var campWallMat=new THREE.MeshStandardMaterial({ color:0x5c6658, roughness:0.9 });
+  box(26,4.6,1.2,campWallMat,-17,2.3,-54); col(-17,-54,26,1.4,4.6);
+  box(26,4.6,1.2,campWallMat, 17,2.3,-54); col( 17,-54,26,1.4,4.6);
+  box(1.1,5.6,1.4,campWallMat,-4.4,2.8,-54); col(-4.4,-54,1.3,1.6,5.6);
+  box(1.1,5.6,1.4,campWallMat, 4.4,2.8,-54); col( 4.4,-54,1.3,1.6,5.6);
+  var signTex=canvasTex(512,function(c,s){
+    c.fillStyle='#2e3a2c'; c.fillRect(0,0,s,s/2);
+    c.strokeStyle='#c8d8b8'; c.lineWidth=8; c.strokeRect(14,14,s-28,s/2-28);
+    c.fillStyle='#e8f2d8'; c.font='bold 120px sans-serif'; c.textAlign='center';
+    c.fillText('軍 營',s/2,s/2-58);
+  });
+  signTex.wrapS=signTex.wrapT=THREE.ClampToEdgeWrapping;
+  var sign=new THREE.Mesh(new THREE.PlaneGeometry(7.6,1.9),
+    new THREE.MeshStandardMaterial({ map:signTex, roughness:0.8 }));
+  sign.position.set(0,5.1,-53.3); g.add(sign);
+  box(9.8,0.5,1.0,campWallMat,0,6.2,-54);
+  [-9.5,9.5].forEach(function(tx){
+    box(2.6,7.2,2.6,campWallMat,tx,3.6,-56.5); col(tx,-56.5,2.8,2.8,7.2);
+    var troof=new THREE.Mesh(new THREE.ConeGeometry(2.5,1.4,4),
+      new THREE.MeshStandardMaterial({ color:0x44503e, roughness:0.9, flatShading:true }));
+    troof.position.set(tx,7.9,-56.5); troof.rotation.y=Math.PI/4; troof.castShadow=true; g.add(troof);
+    var twin=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.8),winMat);
+    twin.position.set(tx,6.2,-55.15); g.add(twin);
+  });
+  /* objective marker: light beam + bouncing arrow at the gate */
+  var beam=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,30,18,1,true),
+    new THREE.MeshBasicMaterial({ color:0xffd23e, transparent:true, opacity:0.26,
+      side:THREE.DoubleSide, depthWrite:false }));
+  beam.position.set(STORY_GATE.x,15,STORY_GATE.z); g.add(beam);
+  var arrow=new THREE.Mesh(new THREE.ConeGeometry(0.85,1.7,4),
+    new THREE.MeshBasicMaterial({ color:0xffd23e }));
+  arrow.rotation.x=Math.PI; arrow.position.set(STORY_GATE.x,6.8,STORY_GATE.z); g.add(arrow);
+
+  /* ammo boxes along the road */
+  var ammoBoxes=[];
+  [[3,28],[-4,2],[4,-26],[-3,-42]].forEach(function(p){
+    var bg=new THREE.Group();
+    var crate=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.45,0.5),
+      new THREE.MeshStandardMaterial({ color:0x3d5a34, roughness:0.8 }));
+    crate.castShadow=true; bg.add(crate);
+    var stripe=new THREE.Mesh(new THREE.BoxGeometry(0.74,0.12,0.52),
+      new THREE.MeshBasicMaterial({ color:0xffd23e }));
+    stripe.position.y=0.1; bg.add(stripe);
+    bg.position.set(p[0],0.55,p[1]);
+    g.add(bg);
+    ammoBoxes.push({ x:p[0], z:p[1], group:bg, taken:false });
+  });
+
+  /* distant silhouettes */
+  var silMatS=new THREE.MeshBasicMaterial({ color:0x39415c, fog:true });
+  for (var mi=0;mi<9;mi++){
+    var ang=mi/9*Math.PI*2+0.4, dist=105+srnd()*40;
+    var blk=new THREE.Mesh(new THREE.BoxGeometry(12+srnd()*10,16+srnd()*22,12),silMatS);
+    blk.position.set(Math.cos(ang)*dist,9,Math.sin(ang)*dist);
+    g.add(blk);
+  }
+
+  streetRefs={ tvMat:tvMat, beam:beam, arrow:arrow, ammoBoxes:ammoBoxes,
+               glockProp:glockProp, lampLight:lampLight };
+  buildColliders=mapColliders.training;
+  return g;
+}
+
+var STORY_CINE_KEYS=[
+  /* [t, camPos, lookAt] */
+  [0,  [-3.9,1.55,59.6], [5.7,1.45,56]],
+  [5,  [-1.6,1.55,58.2], [5.7,1.45,56]],
+  [8,  [0.4,1.55,58.6],  [0,1.8,62]],
+  [11, [0,1.5,57.6],     [0.2,0.87,55.5]],
+  [13, [0,1.55,56.4],    [0,1.4,50]],
+  [16, [0,1.62,51.5],    [0,1.5,42]],
+  [20, [0,1.65,46.5],    [0,2.2,-54]],
+  [24, [0,1.65,46],      [0,2.6,-54]]
+];
+var STORY_SUBS=[
+  [0.4,'退伍後的日子很平靜——直到今天傍晚。'],
+  [3.2,'電視新聞：「緊急快訊，全市多處傳出攻擊事件，傷者出現異常行為，請市民留在家中，鎖好門窗。」'],
+  [8.2,'窗外傳來尖叫聲，還有人在街上奔跑。'],
+  [11.2,'他打開抽屜，拿起退伍後收起的 Glock 19。'],
+  [13.6,'不能留在這裡。北邊的軍營有部隊、有武器——去那裡。'],
+  [17.5,'跑出家門，街道已經亂了。'],
+  [20.5,'目標：活著抵達北邊的軍營大門。']
+];
+function showStoryUI(on){
+  $('storyObjective').classList.toggle('on',!!on);
+  if (!on){
+    $('storySub').classList.remove('on');
+    $('skipCineBtn').classList.remove('on');
+  }
+}
+function startStory(){
+  initAudio();
+  lobbyStage.visible=false;
+  GameNet.disconnect();
+  game.netOnline=false; game.netHost=false; game.menuOpen=false;
+  game.peerGone=false; game.aiTeam=false;
+  game.playMode='story';
+  game.mapId='street';
+  applyMap('street');
+  fadeInScene();
+  clearField(); resetPlayer();
+  player.pos.set(0,0,56); player.yaw=0; player.pitch=0;
+  player.weapon='glock'; player.ammo=15;
+  player.ammoBy={ak:0,m4:0,glock:15,axe:0,pick:0};
+  player.reserve={glock:15,m4:0,ak:0};
+  game.wave=1;
+  story={ phase:'cinematic', t:0, subIdx:-1, spawnT:18, done:false,
+          screamed:false, objT:0, groanT:3 };
+  if (streetRefs){
+    streetRefs.ammoBoxes.forEach(function(b){
+      b.taken=false; b.group.visible=true;
+    });
+    if (streetRefs.glockProp) streetRefs.glockProp.visible=true;
+  }
+  hideAllOverlays();
+  showSurvivalUI(false);
+  hudEl.classList.remove('on');
+  $('touchUI').classList.remove('playing');
+  $('storySub').classList.add('on');
+  $('skipCineBtn').classList.add('on');
+  $('storyObjective').classList.remove('on');
+  gun.visible=false; /* appears when he picks it up */
+  applyWeaponVisual();
+  game.mode='cinematic';
+  sfx.wave();
+}
+function skipCinematic(){
+  if (story && story.phase==='cinematic') endCinematic();
+}
+function endCinematic(){
+  if (!story || story.phase!=='cinematic') return;
+  story.phase='street';
+  story.t=0;
+  player.pos.set(0,0,46); player.yaw=0; player.pitch=0; player.hp=100;
+  gun.visible=true;
+  $('storySub').classList.remove('on');
+  $('skipCineBtn').classList.remove('on');
+  game.mode='playing';
+  enterPlayUI();
+  showStoryUI(true);
+  STORY_ZOMBIE_SPOTS.forEach(function(p){
+    spawnEnemy('zombie',new THREE.Vector3(p[0],0,p[1]));
+  });
+  showBanner('第一章 · 僵屍爆發','前往北邊軍營大門 · 小心街上的僵屍',3);
+  updateHUD();
+  pauseIfPortrait();
+}
+function enterCampArena(){
+  story.phase='arena';
+  applyMap('training');
+  fadeInScene();
+  clearField();
+  player.pos.set(0,0,16); player.yaw=0; player.pitch=0; player.hp=100;
+  player.weapon='ak'; player.ammo=30;
+  player.ammoBy={ak:30,m4:30,glock:15,axe:0,pick:0};
+  applyWeaponVisual();
+  game.wave=0; game.spawnQueue=[]; game.betweenT=0; game.spawnT=0;
+  showStoryUI(true);
+  $('storyObjective').textContent='目標：守住訓練場，撐過 3 波怪物';
+  showBanner('抵達軍營','拿起步槍——第一場戰鬥開始',2.8);
+  sfx.wave();
+  startWave(1);
+  updateHUD();
+}
+function respawnStory(){
+  clearInputs(); clearRecoil(); recoil=0;
+  player.velY=0; player.pitch=0; player.reloading=0; player.switchT=0;
+  player.hurtT=9; player.adsT=0; player.deadT=0; player.hp=100;
+  if (story && story.phase==='arena'){
+    clearField();
+    player.pos.set(0,0,16); player.yaw=0;
+    player.weapon='ak'; player.ammo=30;
+    player.ammoBy={ak:30,m4:30,glock:15,axe:0,pick:0};
+    applyWeaponVisual();
+    game.betweenT=0;
+    showBanner('你倒下了','在訓練場重新迎戰這一波',2);
+    startWave(Math.max(1,game.wave));
+  } else {
+    player.pos.set(0,0,46); player.yaw=0;
+    player.weapon='glock'; player.ammo=15;
+    player.reserve.glock=Math.max(player.reserve.glock,15);
+    applyWeaponVisual();
+    /* push zombies back to their spots so the door is safe */
+    var zi=0;
+    enemies.forEach(function(e){
+      if (e.type==='zombie' && e.state==='alive'){
+        var p=STORY_ZOMBIE_SPOTS[zi++%STORY_ZOMBIE_SPOTS.length];
+        e.group.position.set(p[0],0,p[1]);
+      }
+    });
+    showBanner('你倒下了','從家門口重新出發，前往軍營',2.2);
+  }
+  game.mode='playing';
+  updateHUD(); drawCrosshair();
+}
+function finishStoryChapter(){
+  showStoryUI(false);
+  showEndScreen({
+    kicker:'CHAPTER 1 COMPLETE', title:'第一章完成',
+    summary:'你活著抵達軍營，守住了訓練場的第一場戰鬥。僵屍爆發只是開始——第二章敬請期待。',
+    stats:[[game.kills,'擊殺'],[game.score,'分數'],['3','撐過波次']],
+    primaryText:'再玩一次', showLobby:true
+  });
+}
+function updateStory(dt){
+  if (!story) return;
+  if (story.phase==='cinematic'){
+    story.t+=dt;
+    var t=story.t, keys=STORY_CINE_KEYS;
+    var i=0;
+    while (i<keys.length-2 && t>keys[i+1][0]) i++;
+    var a=keys[i], b=keys[i+1];
+    var k=clamp((t-a[0])/Math.max(0.01,b[0]-a[0]),0,1);
+    k=k*k*(3-2*k); /* smoothstep */
+    var px=a[1][0]+(b[1][0]-a[1][0])*k;
+    var py=a[1][1]+(b[1][1]-a[1][1])*k;
+    var pz=a[1][2]+(b[1][2]-a[1][2])*k;
+    if (t>13.5 && t<20.5) py+=Math.abs(Math.sin(t*7.5))*0.055; /* running bob */
+    camera.position.set(px,py,pz);
+    camera.lookAt(
+      a[2][0]+(b[2][0]-a[2][0])*k,
+      a[2][1]+(b[2][1]-a[2][1])*k,
+      a[2][2]+(b[2][2]-a[2][2])*k);
+    player.pos.set(px,0,pz); /* shadow frustum follows */
+    if (t>=12.4 && !gun.visible){
+      gun.visible=true;
+      if (streetRefs && streetRefs.glockProp) streetRefs.glockProp.visible=false;
+      sfx.reload1();
+    }
+    if (t>=8.2 && !story.screamed){ story.screamed=true; sfx.scream(); }
+    if (streetRefs && streetRefs.tvMat)
+      streetRefs.tvMat.emissiveIntensity=0.8+Math.random()*0.25;
+    var subIdx=-1;
+    STORY_SUBS.forEach(function(sub,idx){ if (t>=sub[0]) subIdx=idx; });
+    if (subIdx!==story.subIdx){
+      story.subIdx=subIdx;
+      $('storySub').textContent=subIdx>=0?STORY_SUBS[subIdx][1]:'';
+    }
+    if (t>=24) endCinematic();
+    return;
+  }
+  if (story.phase!=='street') return;
+  /* objective marker + distance */
+  if (streetRefs){
+    streetRefs.arrow.position.y=6.8+Math.sin(game.time*2.6)*0.55;
+    streetRefs.arrow.rotation.y+=dt*1.8;
+    streetRefs.beam.material.opacity=0.2+Math.sin(game.time*3)*0.08;
+    streetRefs.ammoBoxes.forEach(function(b){
+      if (b.taken) return;
+      b.group.rotation.y+=dt*2;
+      b.group.position.y=0.55+Math.sin(game.time*3+b.x)*0.1;
+      var dx=player.pos.x-b.x, dz=player.pos.z-b.z;
+      if (game.mode==='playing' && dx*dx+dz*dz<2.6){
+        b.taken=true; b.group.visible=false;
+        player.reserve.glock+=15;
+        scorePop('手槍子彈 +15',false);
+        sfx.pickup(); updateHUD();
+      }
+    });
+  }
+  story.objT-=dt;
+  if (story.objT<=0){
+    story.objT=0.2;
+    var dist=Math.round(Math.sqrt(
+      Math.pow(player.pos.x-STORY_GATE.x,2)+Math.pow(player.pos.z-STORY_GATE.z,2)));
+    $('storyObjective').textContent='目標：前往軍營大門 · 距離 '+dist+'m';
+  }
+  /* zombie trickle + groans */
+  story.spawnT-=dt;
+  if (story.spawnT<=0){
+    story.spawnT=18;
+    if (aliveCount()<5){
+      var far=STORY_ZOMBIE_SPOTS.filter(function(p){
+        var dx=p[0]-player.pos.x, dz=p[1]-player.pos.z;
+        return dx*dx+dz*dz>18*18;
+      });
+      if (far.length){
+        var p=far[Math.floor(Math.random()*far.length)];
+        spawnEnemy('zombie',new THREE.Vector3(p[0],0,p[1]));
+      }
+    }
+  }
+  story.groanT-=dt;
+  if (story.groanT<=0){
+    story.groanT=rand(3,7);
+    var nearZombie=enemies.some(function(e){
+      return e.type==='zombie'&&e.state==='alive'&&
+        e.group.position.distanceTo(player.pos)<20;
+    });
+    if (nearZombie) sfx.zombieGroan();
+  }
+  /* entering the camp gate starts the training-ground battle */
+  if (game.mode==='playing' && player.pos.z<-52 && Math.abs(player.pos.x)<5)
+    enterCampArena();
 }
 
 /* ================= Flow ================= */
@@ -5590,8 +7340,9 @@ function clearField(){
   game.spawnQueue=[]; game.spawnT=0; game.betweenT=0;
 }
 function resetPlayer(){
-  player.pos.set(0,0,16); player.velY=0; player.yaw=0; player.pitch=0;
-  player.hp=100; player.weapon='ak'; player.ammoBy={ak:30,m4:30,glock:15}; player.ammo=30; player.semiLatch=false;
+  player.pos.set(0,0,currentMapId==='forest'?68:16); player.velY=0; player.yaw=0; player.pitch=0;
+  player.hp=100; player.weapon='ak'; player.ammoBy={ak:30,m4:30,glock:15,axe:0,pick:0}; player.ammo=30; player.semiLatch=false;
+  player.reserve={glock:0,m4:0,ak:0};
   player.reloading=0; player.fireCd=0; player.switchT=0; player.deadT=0; player.respawnDelay=1.5;
   clearRecoil(); recoil=0;
   resetReloadParts(); applyWeaponVisual();
@@ -5610,6 +7361,9 @@ function hideAllOverlays(){
 }
 function enterPlayUI(){
   hideAllOverlays();
+  showSurvivalUI(false);
+  showStoryUI(false);
+  gun.visible=true;
   hudEl.classList.add('on');
   $('touchUI').classList.add('playing');
   updateHUD(); drawCrosshair();
@@ -5621,6 +7375,7 @@ function startSingleGame(){
   game.netOnline=false; game.netHost=false; game.menuOpen=false; game.peerGone=false; game.aiTeam=false;
   game.playMode='single';
   game.mapId=GameNet.cleanMap(selectedMap);
+  applyMap(game.mapId);
   fadeInScene(); /* leave the hall, arrive on the chosen map */
   clearField(); resetPlayer();
   game.mode='playing';
@@ -5633,6 +7388,7 @@ function startDuoMatch(mode, netState){
   mode=mode==='coop'?'coop':'pvp';
   game.playMode=mode;
   game.mapId=GameNet.cleanMap(netState && netState.map);
+  applyMap(game.mapId);
   lobbyStage.visible=false;
   fadeInScene(); /* leave the hall, arrive on the chosen map */
   clearField(); resetPlayer();
@@ -5712,11 +7468,13 @@ function respawnPlayer(){
   player.hurtT=9; player.adsT=0; player.deadT=0;
   if (game.playMode==='pvp'){
     /* 重生在自己隊伍的出生側，面向戰場中央 */
-    var sideZ = game.myTeam==='B' ? -18 : 18;
+    var forest = currentMapId==='forest';
+    var sideZ = (game.myTeam==='B' ? -1 : 1) * (forest?68:18);
+    var px = forest?15:9, px2 = forest?27:16;
     var points=[
-      new THREE.Vector3(0,0,sideZ), new THREE.Vector3(-9,0,sideZ*0.78),
-      new THREE.Vector3(9,0,sideZ*0.78), new THREE.Vector3(-16,0,sideZ*0.62),
-      new THREE.Vector3(16,0,sideZ*0.62)
+      new THREE.Vector3(0,0,sideZ), new THREE.Vector3(-px,0,sideZ*0.82),
+      new THREE.Vector3(px,0,sideZ*0.82), new THREE.Vector3(-px2,0,sideZ*0.66),
+      new THREE.Vector3(px2,0,sideZ*0.66)
     ];
     var enemiesAlive = remoteList.filter(function(r){
       return r.team!==game.myTeam && r.state==='alive';
@@ -5741,7 +7499,7 @@ function respawnPlayer(){
     if (mates.length){
       player.pos.set(mates[0].group.position.x-2.4,0,mates[0].group.position.z+1.2);
       collideCircle(player.pos,0.45,0);
-    } else player.pos.set(0,0,16);
+    } else player.pos.set(0,0,currentMapId==='forest'?68:16);
     player.yaw=0;
     showBanner('已在隊友身邊復活','生命 65 · 繼續掩護彼此',1.8);
   }
@@ -5777,7 +7535,7 @@ function pauseGame(){
   $('pauseLobbyBtn').classList.remove('hiddenPanel');
   $('resumeBtn').classList.remove('hiddenPanel');
   $('restartBtn1').classList.remove('hiddenPanel');
-  var modeText=game.playMode==='pvp'?'分隊對打':(game.playMode==='coop'?(game.aiTeam?'AI組隊合作打怪物':'合作打怪物'):'單人模式');
+  var modeText=game.playMode==='pvp'?'分隊對打':(game.playMode==='coop'?(game.aiTeam?'AI組隊合作打怪物':'合作打怪物'):(game.playMode==='survival'?'生存模式':(game.playMode==='story'?'劇情模式':'單人模式')));
   if (game.netOnline){
     /* a real opponent keeps playing: menu only, no freeze */
     game.menuOpen=true;
@@ -5885,6 +7643,10 @@ function cleanupToMenu(){
   game.mode='menu';
   game.playMode='single';
   game.netOnline=false; game.netHost=false; game.menuOpen=false; game.peerGone=false; game.aiTeam=false;
+  showSurvivalUI(false);
+  showStoryUI(false);
+  gun.visible=true;
+  applyMap('training'); /* title backdrop + showcase robots live here */
   resetPlayer();
   spawnShowcase();
   hudEl.classList.remove('on');
@@ -5915,17 +7677,27 @@ function returnToLobby(){
 function setHubChoice(which){
   var single = which==='single';
   var ai = which==='ai';
+  var survMode = which==='survival';
+  var storyMode = which==='story';
   $('hubSingleBtn').classList.toggle('selected',single);
-  $('hubDuoBtn').classList.toggle('selected',!single && !ai);
+  $('hubDuoBtn').classList.toggle('selected',!single && !ai && !survMode && !storyMode);
   $('hubAiBtn').classList.toggle('selected',ai);
+  $('hubSurvBtn').classList.toggle('selected',survMode);
+  $('hubStoryBtn').classList.toggle('selected',storyMode);
   $('singlePanel').classList.toggle('hiddenPanel',!single);
-  $('duoEntryPanel').classList.toggle('hiddenPanel',single || ai);
-  $('connNotice').style.display = single ? 'none' : '';
+  $('survivalPanel').classList.toggle('hiddenPanel',!survMode);
+  $('storyPanel').classList.toggle('hiddenPanel',!storyMode);
+  $('duoEntryPanel').classList.toggle('hiddenPanel',single || ai || survMode || storyMode);
+  $('connNotice').style.display = (single || survMode || storyMode) ? 'none' : '';
   $('lobbyStatus').textContent = single
     ? '單人模式：選好地圖後按下「開始單人遊戲」。'
     : (ai
       ? 'AI組隊：AI 隊友已就位，馬上出發合作打怪物，不用連線。'
-      : '多人模式：建立房間，或輸入代碼加入朋友的房間。想跟電腦隊友玩，點上方「AI組隊」。');
+      : (survMode
+        ? '生存模式：固定森林地圖，只有斧頭開局，採集合成做出槍，活得越久分數越高。'
+        : (storyMode
+          ? '劇情模式第一章：僵屍爆發，拿起 Glock 19 跑出家門，抵達軍營打第一場戰鬥。'
+          : '多人模式：建立房間，或輸入代碼加入朋友的房間。想跟電腦隊友玩，點上方「AI組隊」。')));
 }
 function openLobby(){
   initAudio();
@@ -5940,6 +7712,12 @@ function openLobby(){
   if (!GameNet.getState().roomCode && $('hubAiBtn').classList.contains('selected')) setHubChoice('duo');
 }
 function restartCurrent(){
+  if (game.playMode==='story'){
+    startStory(); return;
+  }
+  if (game.playMode==='survival'){
+    startSurvival(); return;
+  }
   if (game.playMode==='single'){
     startSingleGame(); return;
   }
@@ -5967,6 +7745,13 @@ function setSelectedMap(map){
   document.querySelectorAll('[data-map]').forEach(function(btn){
     btn.classList.toggle('selected',btn.getAttribute('data-map')===selectedMap);
   });
+  var desc=$('singleMapDesc');
+  if (desc) desc.textContent = selectedMap==='forest'
+    ? '開始後離開大廳、前往森林迎戰一波波敵人：大型地圖有松樹、闊葉樹與岩石掩體，敵人會從林間各方向接近，撐得越久越強。'
+    : '開始後離開大廳、前往訓練場迎戰一波波敵人：步兵、突襲者、飛行無人機與重型單位，撐得越久越強。';
+  var aiDesc=$('hubAiDesc');
+  if (aiDesc) aiDesc.textContent='不用連線，電腦隊友陪你合作打怪物，點了直接開始 · 地圖：'
+    +GameNet.mapName(selectedMap)+'（在單人模式切換）';
 }
 function renderLobby(state){
   state=state||GameNet.getState();
@@ -6012,7 +7797,7 @@ function renderLobby(state){
   var localAi = state.transport==='local-ai';
   $('inviteBox').classList.toggle('hiddenPanel',localAi);
   $('roomCodeLab').textContent = localAi
-    ? (state.mode==='coop' ? 'AI組隊 · 訓練場' : '電腦陪玩房間')
+    ? (state.mode==='coop' ? 'AI組隊 · '+GameNet.mapName(state.map) : '電腦陪玩房間')
     : '房間代碼';
   $('roomCodeText').textContent = localAi
     ? (state.mode==='coop' ? 'AI 隊友' : state.roomCode)
@@ -6104,7 +7889,7 @@ function renderLobby(state){
   document.querySelectorAll('#roomModeChoices [data-duo-mode]').forEach(function(btn){
     btn.disabled=!isHost || state.phase!=='lobby';
   });
-  document.querySelectorAll('#roomMapChoices [data-map="training"]').forEach(function(btn){
+  document.querySelectorAll('#roomMapChoices .mapBtn:not(.locked)').forEach(function(btn){
     btn.disabled=!isHost || state.phase!=='lobby';
   });
 }
@@ -6137,7 +7922,7 @@ document.querySelectorAll('#roomModeChoices [data-duo-mode]').forEach(function(b
     }
   });
 });
-document.querySelectorAll('#roomMapChoices [data-map="training"]').forEach(function(btn){
+document.querySelectorAll('#roomMapChoices .mapBtn:not(.locked)').forEach(function(btn){
   btn.addEventListener('click',function(){
     if (!GameNet.setMap(btn.getAttribute('data-map'))){
       $('lobbyStatus').textContent='只有房主可以更改地圖。';
@@ -6246,7 +8031,15 @@ $('hubAiBtn').addEventListener('click',function(){
   GameNet.startAiTeam({ name:name, map:selectedMap });
 });
 $('singleStartBtn').addEventListener('click',startSingleGame);
-document.querySelectorAll('#singleMapChoices [data-map="training"]').forEach(function(btn){
+$('hubSurvBtn').addEventListener('click',function(){ setHubChoice('survival'); });
+$('survivalStartBtn').addEventListener('click',startSurvival);
+$('hubStoryBtn').addEventListener('click',function(){ setHubChoice('story'); });
+$('storyStartBtn').addEventListener('click',startStory);
+$('skipCineBtn').addEventListener('click',skipCinematic);
+$('craftBtn').addEventListener('click',function(){ toggleCraft(); });
+$('craftCloseBtn').addEventListener('click',function(){ toggleCraft(false); });
+$('inv-bandage').addEventListener('click',useBandage);
+document.querySelectorAll('#singleMapChoices .mapBtn:not(.locked)').forEach(function(btn){
   btn.addEventListener('click',function(){ setSelectedMap(btn.getAttribute('data-map')); });
 });
 $('resumeBtn').addEventListener('click',resumeGame);
@@ -6261,7 +8054,7 @@ $('pauseBtn').addEventListener('click',function(e){ e.stopPropagation(); pauseGa
 /* showcase robots for the menu backdrop */
 spawnShowcase();
 
-/* Invite links: ?room=ABC123&mode=pvp|coop&map=training opens the lobby prefilled. */
+/* Invite links: ?room=ABC123&mode=pvp|coop&map=training|forest opens the lobby prefilled. */
 try {
   var inviteParams=new URLSearchParams(window.location.search);
   var inviteMode=inviteParams.get('mode');
@@ -6318,6 +8111,8 @@ function frame(nowMs){
         updateNetSync(STEP);
         updateDuo(STEP);
         updateEnemies(STEP);
+        if (game.playMode==='survival' && game.mode==='playing')updateSurvival(STEP);
+        if (game.playMode==='story' && (game.mode==='playing'||game.mode==='cinematic'))updateStory(STEP);
         updatePickups(STEP);
         updateWaves(STEP);
         updateParticles(STEP);
@@ -6336,6 +8131,7 @@ function frame(nowMs){
       }
     }
     if (steps===4)acc=0;
+    updateSunShadow();
     renderer.render(lobbyActive() ? lobbyScene : scene, camera);
   }catch(err){
     errBox.style.display='block';

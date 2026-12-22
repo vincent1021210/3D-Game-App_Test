@@ -25,8 +25,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="鋼鐵前線" />
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="apple-touch-icon" href="icons/icon.svg" />
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon.svg" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
 <title>3D 槍戰遊戲 — 鋼鐵前線</title>
 <script>
 /* PWA：安裝提示 + service worker。任何失敗都靜默，絕不影響遊戲本身
@@ -402,6 +402,29 @@
   .textBtn { min-height:44px; cursor:pointer; background:transparent; border:0; color:#b9c9dd;
     font:inherit; font-weight:700; padding:8px 12px; text-decoration:underline; text-underline-offset:4px; }
   .hiddenPanel { display:none !important; }
+  /* 暫停畫面：官方代碼兌換 + 已解鎖功能開關 */
+  .codePanel { max-width:340px; margin:0 auto 14px; text-align:left;
+    background:rgba(255,210,62,.07); border:1px solid rgba(255,210,62,.4); padding:12px 14px; }
+  .codePanel .fieldLabel { color:#ffe0a6; }
+  .codePanel .joinRow { grid-template-columns:1fr auto; }
+  .codePanel .textInput { min-height:46px; }
+  .codeStatus { min-height:20px; font-size:13px; line-height:1.45; margin-top:8px; color:#c3d2e6; }
+  .codeStatus.ok { color:#8ff0ae; font-weight:700; }
+  .codeStatus.err { color:#ff9a85; font-weight:700; }
+  .codeToggleBtn { width:100%; max-width:none; margin-top:4px; }
+  .codeToggleBtn.on { background:rgba(255,210,62,.22); border-color:#ffd23e; color:#ffe9a8; }
+  .codeNote { font-size:12.5px; line-height:1.55; color:#b9c9dd; margin:8px 0 0; }
+  /* HUD：上帝功能啟用標示 */
+  #godHud { position:absolute; top:calc(82px + env(safe-area-inset-top,0px)); right:16px;
+    display:none; background:rgba(60,44,4,.62); border:1px solid rgba(255,210,62,.75);
+    color:#ffe9a8; font-size:12.5px; font-weight:700; letter-spacing:.06em;
+    padding:6px 11px; backdrop-filter:blur(4px); }
+  #godHud.on { display:block; }
+  #crosshair.god .dot { background:#ffd23e; box-shadow:0 0 6px rgba(255,210,62,.95); }
+  @media (max-width:560px){
+    #godHud { top:calc(86px + env(safe-area-inset-top,0px)); right:10px; font-size:11.5px; padding:5px 8px; }
+    .codePanel { padding:10px 12px; margin-bottom:12px; }
+  }
   #errBox { position:fixed; left:12px; right:12px; top:12px; z-index:50; display:none;
     background:#5c1408; color:#ffe2d9; border:1px solid #ff7a5c; padding:12px 14px; font-size:14px; }
   @media (max-width:560px){
@@ -463,6 +486,7 @@
     <div class="partnerTop"><span id="partnerName">電腦隊友</span><span id="partnerStatus">存活</span></div>
     <div id="partnerHpWrap"><div id="partnerHpBar"></div></div>
   </div>
+  <div id="godHud" aria-live="polite">上帝功能啟用中 · 自動鎖頭</div>
   <div id="crosshair"><div class="c dot"></div></div>
   <div id="hitmark"><span></span><span></span><span></span><span></span></div>
   <div id="hitDir"><div class="arc"></div></div>
@@ -659,6 +683,18 @@
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
       <div><b>開火</b>步槍連發／手槍連點</div><div><b>瞄準</b>切換瞄準</div>
       <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換 AK-47／M4A1／Glock 19</div>
+    </div>
+    <div class="codePanel">
+      <label class="fieldLabel" for="officialCodeInput">官方代碼（輸入後解鎖功能）</label>
+      <div class="joinRow">
+        <input class="textInput codeInput" id="officialCodeInput" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="輸入官方代碼" />
+        <button type="button" class="compactBtn" id="redeemCodeBtn">兌換</button>
+      </div>
+      <div class="codeStatus" id="codeStatus" aria-live="polite"></div>
+      <div id="godToggleRow" class="hiddenPanel">
+        <button type="button" class="secondaryBtn codeToggleBtn" id="godToggleBtn" aria-pressed="false">上帝功能：關</button>
+        <p class="codeNote" id="godNote">上帝功能（自動鎖頭）：準心會不斷平滑對準離你最近的敵人頭部，擊殺後自動改鎖下一隻；沒有怪物時視角自動回到水平。鎖定中手動轉向會暫時讓位給鎖定，移動、射擊、換彈照常。對打模式（真人與電腦陪玩皆同）不適用，會自動停用。</p>
+      </div>
     </div>
     <div class="buttonStack">
       <button class="bigBtn" id="resumeBtn">繼續戰鬥</button>
@@ -3540,6 +3576,137 @@ var player = {
 };
 var enemies = [], pickups = [];
 var partner = null; /* second player: remote human online, or AI in local fallback */
+
+/* ================= 官方代碼 / 上帝功能 =================
+   暫停畫面輸入官方代碼解鎖功能；之後要加新功能，只要在 OFFICIAL_CODES
+   多加一組「代碼 -> feature」對應，再實作該 feature 的效果即可。
+   解鎖與開關狀態存在 localStorage，下次開啟遊戲仍保留。
+   上帝功能（自動鎖頭）：啟用時視角不斷平滑對準離玩家最近的存活敵人
+   頭部（無人機對準其弱點眼睛），目標死亡後自動改鎖最近的下一隻；
+   沒有怪物時俯仰平滑回到水平（保持目前朝向）。鎖定中手動轉向讓位
+   給鎖定（applyLookInput 會忽略），無目標時可左右轉向、俯仰自動回正。
+   公平性：對打模式（真人與電腦陪玩皆同）一律停用，只在單人與合作
+   打怪物時生效。 */
+var OFFICIAL_CODES = {
+  'STEELGOD': { feature:'god', name:'上帝功能' }
+};
+var codeFeatures = { god:{ unlocked:false, enabled:false } };
+var godTarget = null;      /* enemy currently locked onto, or null */
+var godHudText = '';
+(function loadCodeFeatures(){
+  try {
+    var raw = window.localStorage.getItem('steel-frontline-official-codes-v1');
+    if (!raw) return;
+    var saved = JSON.parse(raw);
+    Object.keys(codeFeatures).forEach(function(key){
+      if (saved && saved[key]){
+        codeFeatures[key].unlocked = !!saved[key].unlocked;
+        codeFeatures[key].enabled = !!saved[key].enabled && codeFeatures[key].unlocked;
+      }
+    });
+  } catch (e) { /* localStorage 不可用（隱私模式等）時照常遊玩，只是不保留 */ }
+})();
+function saveCodeFeatures(){
+  try {
+    window.localStorage.setItem('steel-frontline-official-codes-v1',
+      JSON.stringify(codeFeatures));
+  } catch (e) { /* 存不了就只在本次遊玩有效 */ }
+}
+function godApplicable(){ return game.playMode!=='pvp'; }
+function godActive(){
+  return codeFeatures.god.unlocked && codeFeatures.god.enabled && godApplicable();
+}
+function refreshGodUI(){
+  var row=$('godToggleRow'), btn=$('godToggleBtn'), hud=$('godHud');
+  if (!row || !btn || !hud) return;
+  row.classList.toggle('hiddenPanel', !codeFeatures.god.unlocked);
+  var applicable=godApplicable();
+  btn.disabled = !applicable;
+  btn.setAttribute('aria-pressed', codeFeatures.god.enabled ? 'true' : 'false');
+  btn.classList.toggle('on', codeFeatures.god.enabled && applicable);
+  btn.textContent = !applicable
+    ? '上帝功能：對打模式停用中'
+    : ('上帝功能：'+(codeFeatures.god.enabled ? '開（自動鎖頭）' : '關'));
+  var showHud = godActive() && (game.mode==='playing' || game.mode==='paused');
+  hud.classList.toggle('on', showHud);
+  if (!showHud){
+    var ch=$('crosshair'); if (ch) ch.classList.remove('god');
+  }
+}
+function redeemOfficialCode(){
+  var input=$('officialCodeInput'), status=$('codeStatus');
+  var code=String(input.value || '').replace(/\s+/g,'').toUpperCase();
+  var entry=OFFICIAL_CODES[code];
+  if (!entry){
+    status.className='codeStatus err';
+    status.textContent='代碼錯誤，請確認官方代碼後再試一次。';
+    return;
+  }
+  var feature=codeFeatures[entry.feature];
+  var already=feature.unlocked;
+  feature.unlocked=true;
+  feature.enabled=true;   /* 兌換成功立即開啟；對打模式仍會自動停用 */
+  saveCodeFeatures();
+  input.value='';
+  status.className='codeStatus ok';
+  status.textContent=(already?'此代碼已兌換過：':'兌換成功！已解鎖')+entry.name+
+    (godApplicable() ? '，已開啟。' : '；對打模式不適用，回到單人／合作模式會自動生效。');
+  refreshGodUI();
+}
+function enemyHeadPoint(e){
+  /* 與 shoot() 的爆頭判定同一位置：一般敵人頭部中心、無人機弱點眼睛 */
+  var p=e.group.position, s=e.cfg.scale;
+  if (e.type==='drone'){
+    return { x:p.x-Math.sin(e.group.rotation.y)*-0.44*s, y:p.y,
+             z:p.z-Math.cos(e.group.rotation.y)*-0.44*s };
+  }
+  return { x:p.x, y:p.y+1.98*s, z:p.z };
+}
+function updateGodAim(dt){
+  if (!godActive() || game.mode!=='playing'){
+    if (godTarget){ godTarget=null; }
+    return;
+  }
+  /* 選目標：離自己最近的存活敵人；已有目標時加一點遲滯，
+     避免兩隻距離接近時準心在兩邊跳來跳去，目標死了立刻改鎖最近的 */
+  var best=null, bestD2=Infinity, curD2=Infinity;
+  for (var i=0;i<enemies.length;i++){
+    var e=enemies[i];
+    if (e.state!=='alive') continue;
+    var hp=enemyHeadPoint(e);
+    var dx=hp.x-player.pos.x, dy=hp.y-(player.pos.y+1.65), dz=hp.z-player.pos.z;
+    var d2=dx*dx+dy*dy+dz*dz;
+    if (e===godTarget) curD2=d2;
+    if (d2<bestD2){ bestD2=d2; best=e; }
+  }
+  if (!best || curD2===Infinity || bestD2 < curD2*0.72) godTarget=best;
+  var hud=$('godHud'), ch=$('crosshair');
+  if (godTarget){
+    var head=enemyHeadPoint(godTarget);
+    var tx=head.x-player.pos.x, ty=head.y-(player.pos.y+1.65), tz=head.z-player.pos.z;
+    var horiz=Math.sqrt(tx*tx+tz*tz) || 0.0001;
+    /* 與 shoot() 相同的方向慣例：dir=(-sin(yaw)cos(pitch), sin(pitch), -cos(yaw)cos(pitch)) */
+    var wantYaw=Math.atan2(-tx,-tz);
+    var wantPitch=clamp(Math.atan2(ty,horiz),-1.45,1.45);
+    /* 把後座力偏移算進去：連發抬槍時準心仍貼著頭部 */
+    wantYaw-=recoilYaw; wantPitch=clamp(wantPitch-recoilPitch,-1.45,1.45);
+    var dyaw=wantYaw-player.yaw;
+    while (dyaw>Math.PI) dyaw-=Math.PI*2;
+    while (dyaw<-Math.PI) dyaw+=Math.PI*2;
+    var k=1-Math.exp(-dt*14);   /* 平滑但跟得上移動中的敵人 */
+    player.yaw+=dyaw*k;
+    player.pitch+=(wantPitch-player.pitch)*k;
+    if (ch) ch.classList.add('god');
+    if (godHudText!=='lock'){ godHudText='lock'; hud.textContent='上帝功能啟用中 · 鎖定最近敵人頭部'; }
+  } else {
+    /* 沒有怪物：俯仰平滑回到水平，朝向保持不變 */
+    var level=-recoilPitch;
+    player.pitch+=(level-player.pitch)*(1-Math.exp(-dt*6));
+    if (Math.abs(player.pitch-level)<0.0005) player.pitch=level;
+    if (ch) ch.classList.remove('god');
+    if (godHudText!=='level'){ godHudText='level'; hud.textContent='上帝功能啟用中 · 無敵人，視角回水平'; }
+  }
+}
 var keys = {};
 var joyVec = { x:0, y:0 };
 var firing = false;
@@ -3661,6 +3828,7 @@ function updateHUD(){
   $('reloadHint').textContent = player.reloading>0 ? '換彈中…' :
     (player.ammo===0 ? '按 R 換彈！' : (player.boostT>0 ? '火力強化 '+Math.ceil(player.boostT)+'s' : ''));
   updatePartnerHUD();
+  refreshGodUI();
 }
 function comboMult(){ return Math.min(3, 1 + Math.floor(game.combo/5)*0.5); }
 var bannerT = 0;
@@ -3859,6 +4027,12 @@ function resyncRecovery(){
   recoilFromYaw=recoilYaw/f;
 }
 function applyLookInput(dYaw,dPitch){
+  /* 上帝功能鎖定中：手動轉向讓位給鎖定，避免準心被拉走又彈回來打架；
+     沒有目標時可左右轉向，俯仰由 updateGodAim 平滑帶回水平 */
+  if (godActive() && game.mode==='playing'){
+    if (godTarget && godTarget.state==='alive') return;
+    dPitch=0;
+  }
   if (dPitch<0 && recoilPitch>0){
     var consumeP=Math.min(recoilPitch,-dPitch);
     recoilPitch-=consumeP; dPitch+=consumeP;
@@ -4392,6 +4566,7 @@ function updatePlayer(dt){
   player.fireCd-=dt;
   if (player.switchT>0)player.switchT-=dt;
   updateRecoil(dt);   /* after the post-shot delay, ease the view back to level */
+  updateGodAim(dt);   /* 上帝功能：開火前先把準心對準最近敵人頭部（或回水平） */
   syncFiring();   /* held left button / touch fire, ADS or not */
   if (!firing)player.semiLatch=false;
   if (firing&&(curCfg().auto||!player.semiLatch)&&player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
@@ -5023,6 +5198,7 @@ function pauseGame(){
     $('pauseScreen').querySelector('p').textContent=modeText+'已暫停，準備好再繼續。';
     $('restartBtn1').textContent='重新開始';
   }
+  refreshGodUI();   /* 依目前模式更新上帝功能開關（對打模式顯示停用） */
   $('pauseScreen').classList.remove('hidden');
 }
 function resumeGame(){
@@ -5329,6 +5505,25 @@ $('joinCodeInput').addEventListener('input',function(){
 $('joinCodeInput').addEventListener('keydown',function(e){
   if (e.key==='Enter') $('joinRoomBtn').click();
 });
+/* 暫停畫面：官方代碼兌換 + 上帝功能開關 */
+$('redeemCodeBtn').addEventListener('click',redeemOfficialCode);
+$('officialCodeInput').addEventListener('keydown',function(e){
+  if (e.key==='Enter') redeemOfficialCode();
+  e.stopPropagation();
+});
+$('godToggleBtn').addEventListener('click',function(){
+  if (!codeFeatures.god.unlocked || !godApplicable()) return;
+  codeFeatures.god.enabled=!codeFeatures.god.enabled;
+  if (!codeFeatures.god.enabled) godTarget=null;
+  saveCodeFeatures();
+  var status=$('codeStatus');
+  status.className='codeStatus ok';
+  status.textContent=codeFeatures.god.enabled
+    ? '上帝功能已開啟：準心會自動對準最近敵人的頭部。'
+    : '上帝功能已關閉，恢復手動瞄準。';
+  refreshGodUI();
+});
+refreshGodUI();
 $('playerNameInput').addEventListener('keydown',function(e){
   if (e.key==='Enter' && !$('lobbyEntry').classList.contains('hiddenPanel')){
     if (GameNet.cleanCode($('joinCodeInput').value).length===6) $('joinRoomBtn').click();

@@ -47,6 +47,13 @@
 - `Shift` 衝刺，空白鍵跳躍
 - `1` / `2` / `3` 直接換槍，`Q` 三把輪換，`R` 換彈，`M` 音效開關
 
+## 官方代碼與上帝功能
+
+遊戲進行中打開**暫停畫面**，在「官方代碼」欄位輸入官方發放的代碼並按「兌換」，即可解鎖對應功能（不分大小寫、空白會自動忽略；代碼錯誤會顯示提示）。解鎖與開關狀態會存在瀏覽器裡，下次開啟仍保留。
+
+- **上帝功能（自動鎖頭）**：兌換後可在暫停畫面開／關。開啟時準心會不斷平滑對準離你最近的敵人頭部（飛行無人機對準弱點），擊殺後自動改鎖最近的下一隻；沒有怪物時視角自動回到水平。鎖定中手動轉向會暫時讓位給鎖定，移動、射擊、換彈照常；HUD 右上角會顯示「上帝功能啟用中」標示。
+- **公平性限制**：上帝功能只在單人與合作打怪物時生效；對打模式（真人與電腦陪玩皆同）會自動停用，暫停畫面會顯示停用狀態，避免對真人作弊。
+
 ## 技術
 
-遊戲本體是單一靜態網頁（`index.html`，內含 Three.js），透過 GitHub Pages 發布，並以 PWA 包裝（`manifest.webmanifest`、`sw.js`、`icons/icon.svg`、`icons/icon.svg`），可安裝到主畫面全螢幕遊玩；雙人真人連線另外連到 `server/` 的 Node + Socket.IO 伺服器（Render Web Service），Socket.IO client 由伺服器動態載入。單人模式不需連線。
+遊戲本體是單一靜態網頁（`index.html`，內含 Three.js），透過 GitHub Pages 發布，並以 PWA 包裝（`manifest.webmanifest`、`sw.js`、`icons/icon.svg`、`icons/icon-192.png`、`icons/icon-512.png`），可安裝到主畫面全螢幕遊玩；雙人真人連線另外連到 `server/` 的 Node + Socket.IO 伺服器（Render Web Service），Socket.IO client 由伺服器動態載入。單人模式不需連線。

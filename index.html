@@ -272,6 +272,30 @@
   #ammo.empty { color:#ff4b33; }
   #weaponName { display:inline-block; font-size:14px; letter-spacing:.18em; color:#fff; font-weight:700;
     background:rgba(10,14,22,.6); border:1px solid rgba(255,255,255,.2); padding:3px 10px; margin-top:4px; }
+  #attachHud { font-size:11.5px; letter-spacing:.06em; color:#fcd34d; font-weight:700;
+    text-shadow:0 1px 3px #000; margin-top:3px; min-height:14px; }
+  /* ADS sight pictures: red-dot frame / 4x scope circle+crosshair.
+     No optic = plain iron sights (neither overlay). */
+  #adsRedDot { position:absolute; left:50%; top:50%; width:min(46vmin,340px);
+    height:min(46vmin,340px); transform:translate(-50%,-50%); opacity:0;
+    pointer-events:none; border:5px solid rgba(12,14,18,.88); border-radius:14%;
+    box-shadow:0 0 0 2px rgba(255,255,255,.14) inset, 0 6px 24px rgba(0,0,0,.45); }
+  #adsRedDot .rdDot { position:absolute; left:50%; top:50%; width:7px; height:7px;
+    margin:-3.5px 0 0 -3.5px; border-radius:50%; background:#ff2a1a;
+    box-shadow:0 0 9px 2px rgba(255,42,26,.85); }
+  #adsScope { position:absolute; inset:0; opacity:0; pointer-events:none;
+    background:radial-gradient(circle at center,
+      transparent 0, transparent 31vmin, rgba(0,0,0,.96) 33.5vmin); }
+  #adsScope .scopeH, #adsScope .scopeV { position:absolute; background:rgba(8,10,12,.92); }
+  #adsScope .scopeH { left:calc(50% - 31vmin); right:calc(50% - 31vmin);
+    top:50%; height:2px; margin-top:-1px; }
+  #adsScope .scopeV { top:calc(50% - 31vmin); bottom:calc(50% - 31vmin);
+    left:50%; width:2px; margin-left:-1px; }
+  #adsScope .scopeMil { position:absolute; width:5px; height:5px; border-radius:50%;
+    background:rgba(8,10,12,.92); }
+  #adsScope .scopeMilL { left:calc(50% - 13vmin); top:50%; margin:-2.5px 0 0 -2.5px; }
+  #adsScope .scopeMilR { left:calc(50% + 13vmin); top:50%; margin:-2.5px 0 0 -2.5px; }
+  #adsScope .scopeMilB { left:50%; top:calc(50% + 13vmin); margin:-2.5px 0 0 -2.5px; }
   #reloadHint { font-size:13px; color:#ffd23e; font-weight:700; height:17px; letter-spacing:.08em; text-shadow:0 1px 3px #000; }
 
   #banner {
@@ -429,6 +453,15 @@
     background:rgba(0,0,0,.62); color:#fff; font-size:clamp(15px,2.6vw,20px);
     font-weight:700; line-height:1.55; padding:10px 18px; letter-spacing:.03em; }
   #storySub.on { display:block; }
+  #storySub.dlg { cursor:pointer; text-align:left; padding:12px 20px 10px;
+    border:1px solid rgba(252,211,77,.45); }
+  #storySub .dlgSpeaker { display:block; color:#fcd34d; font-size:13px;
+    font-weight:900; letter-spacing:.22em; margin-bottom:3px; }
+  #storySub .dlgHint { display:block; text-align:right; color:rgba(253,230,138,.85);
+    font-size:12px; font-weight:800; letter-spacing:.12em; margin-top:4px;
+    animation:dlgHintPulse 1.2s ease-in-out infinite; }
+  @keyframes dlgHintPulse { 0%,100%{opacity:.45} 50%{opacity:1} }
+  @media (prefers-reduced-motion: reduce){ #storySub .dlgHint{ animation:none; } }
   #skipCineBtn { position:absolute; right:18px;
     bottom:calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     display:none; pointer-events:auto; cursor:pointer; font-family:inherit;
@@ -531,6 +564,31 @@
   .textBtn { min-height:44px; cursor:pointer; background:transparent; border:0; color:#b9c9dd;
     font:inherit; font-weight:700; padding:8px 12px; text-decoration:underline; text-underline-offset:4px; }
   .hiddenPanel { display:none !important; }
+  /* 武器配件介面 */
+  .attachCard { width:min(640px,96vw); text-align:left; }
+  .attachCard h2, .attachCard .kicker { text-align:center; }
+  .attachIntro { text-align:center; font-size:13.5px !important; }
+  .attachTabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:4px 0 10px; }
+  .attachTab { pointer-events:auto; cursor:pointer; font-family:inherit;
+    background:rgba(16,24,38,.85); border:1px solid rgba(255,255,255,.22);
+    color:#dbe7f5; font-size:16px; font-weight:800; letter-spacing:.06em;
+    padding:11px 6px; }
+  .attachTab.selected { background:rgba(124,52,8,.95); border-color:#ffb066; color:#fff; }
+  #attachSummary { font-size:13px; font-weight:700; color:#fcd34d;
+    background:rgba(40,28,4,.55); border:1px solid rgba(251,191,36,.4);
+    padding:8px 12px; margin-bottom:12px; line-height:1.5; }
+  .attachCat { margin-bottom:12px; }
+  .attachCatName { font-size:13px; font-weight:900; letter-spacing:.24em;
+    color:#ffb066; margin-bottom:6px; }
+  .attachOpts { display:grid; grid-template-columns:repeat(auto-fit,minmax(158px,1fr)); gap:8px; }
+  .attachOpt { pointer-events:auto; cursor:pointer; font-family:inherit; text-align:left;
+    background:rgba(16,24,38,.85); border:1px solid rgba(255,255,255,.2);
+    color:#e6eef8; padding:10px 12px; }
+  .attachOpt strong { display:block; font-size:15px; letter-spacing:.04em; }
+  .attachOpt span { display:block; font-size:12px; line-height:1.5; color:#a9bcd4; margin-top:3px; }
+  .attachOpt.selected { background:rgba(20,70,44,.92); border-color:#53d769; }
+  .attachOpt.selected span { color:#c9ecd2; }
+  .attachCard .buttonStack { align-items:center; }
   /* 暫停畫面：官方代碼兌換 + 已解鎖功能開關 */
   .codePanel { max-width:340px; margin:0 auto 14px; text-align:left;
     background:rgba(255,210,62,.07); border:1px solid rgba(255,210,62,.4); padding:12px 14px; }
@@ -723,6 +781,12 @@
     <button type="button" id="craftCloseBtn">關閉（C）</button>
   </div>
   <div id="crosshair"><div class="c dot"></div></div>
+  <div id="adsRedDot" aria-hidden="true"><div class="rdDot"></div></div>
+  <div id="adsScope" aria-hidden="true">
+    <div class="scopeH"></div><div class="scopeV"></div>
+    <div class="scopeMil scopeMilL"></div><div class="scopeMil scopeMilR"></div>
+    <div class="scopeMil scopeMilB"></div>
+  </div>
   <div id="hitmark"><span></span><span></span><span></span><span></span></div>
   <div id="hitDir"><div class="arc"></div></div>
   <div id="banner"><div class="big num" id="bannerBig">WAVE 1</div><div class="sub" id="bannerSub">敵人接近中</div></div>
@@ -735,6 +799,7 @@
     <div id="reloadHint"></div>
     <div id="ammo" class="num">30<small> / ∞</small></div>
     <div id="weaponName">AK-47</div>
+    <div id="attachHud"></div>
   </div>
   <div id="popLayer"></div>
 </div>
@@ -839,10 +904,10 @@
         <div class="singlePanel">
           <div>
             <span class="fieldLabel">劇情模式 · 第一章「僵屍爆發」</span>
-            <p style="text-align:left;margin:0">你是一名退伍軍人，傍晚在家看電視時，新聞播報全市僵屍爆發。拿起 Glock 19 跑出家門，穿過滿是僵屍的街道前往北邊軍營；進入軍營大門後，在訓練場迎戰第一場怪物波次（撐過 3 波完成第一章）。</p>
+            <p style="text-align:left;margin:0">你是一名退伍軍人，傍晚在家看電視時，新聞播報全市僵屍爆發。拿起 Glock 19 跑出家門，穿過滿是僵屍的街道前往北邊軍營；進入軍營後先向將軍報到、接受徵召，再進訓練場迎戰第一場怪物波次（撐過 3 波完成第一章）。</p>
           </div>
           <div>
-            <p style="text-align:left;margin:0 0 12px">開頭有 3D 過場（可跳過）。街道上子彈有限，記得撿路上的彈藥箱；僵屍爆頭傷害雙倍。死亡會在該段重生（家門口／訓練場）。</p>
+            <p style="text-align:left;margin:0 0 12px">開頭與將軍對話都是 3D 過場（可跳過，對話點按下一句）。街道上子彈有限，記得撿路上的彈藥箱；僵屍爆頭傷害雙倍。死亡會在該段重生（家門口／訓練場），不會重播將軍對話。</p>
             <button type="button" class="bigBtn lobbyAction" id="storyStartBtn">開始第一章</button>
           </div>
         </div>
@@ -919,6 +984,7 @@
     <div class="lobbyStatus" id="lobbyStatus" aria-live="polite">建立房間，或輸入代碼加入房間。</div>
     <div class="lobbyFooter">
       <button type="button" class="textBtn" id="lobbyBackBtn">回標題畫面</button>
+      <button type="button" class="secondaryBtn" id="lobbyAttachBtn">武器配件</button>
       <button id="soundBtnLobby" class="soundToggle menuSound" aria-label="音效開關">音效：開</button>
     </div>
   </div>
@@ -952,10 +1018,25 @@
     </div>
     <div class="buttonStack">
       <button class="bigBtn" id="resumeBtn">繼續戰鬥</button>
+      <button class="secondaryBtn" id="pauseAttachBtn">武器配件</button>
       <button class="secondaryBtn" id="restartBtn1">重新開始</button>
       <button class="secondaryBtn hiddenPanel" id="pauseLobbyBtn">回 3D 大廳</button>
       <button class="secondaryBtn" id="pauseMenuBtn">回標題畫面</button>
       <button id="soundBtnPause" class="soundToggle menuSound" aria-label="音效開關">音效：開</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="attachScreen">
+  <div class="card attachCard">
+    <div class="kicker">WEAPON ATTACHMENTS</div>
+    <h2>武器配件</h2>
+    <p class="attachIntro">每把槍分開選，每個類別選一個或不用。選擇會保存，下次進遊戲還在；單人、AI組隊、生存、劇情、多人都能用。</p>
+    <div class="attachTabs" id="attachTabs" role="tablist" aria-label="選擇武器"></div>
+    <div id="attachSummary" aria-live="polite"></div>
+    <div id="attachList"></div>
+    <div class="buttonStack">
+      <button type="button" class="bigBtn" id="attachCloseBtn">完成</button>
     </div>
   </div>
 </div>
@@ -2356,7 +2437,7 @@ var MAP_ENV = {
     hemiSky:0xcfe6ff, hemiGround:0x3f5c33, hemiI:0.95, rim:0xa8d8c8, rimI:0.35,
     horizon:[0.82,0.90,0.84], mid:[0.48,0.70,0.90], top:[0.18,0.40,0.74],
     sunCol:[1.0,0.93,0.75], exposure:1.06, shadowHalf:46 },
-  street:{ half:62, bg:0x2e3448, fog:0x4a4258, fogNear:30, fogFar:125,
+  street:{ half:84, bg:0x2e3448, fog:0x4a4258, fogNear:30, fogFar:125,
     sun:0xff9a5c, sunI:2.2, sunOff:[-40,26,-18],
     hemiSky:0x7a86b8, hemiGround:0x3a322a, hemiI:0.8, rim:0x6f9dff, rimI:0.5,
     horizon:[0.95,0.48,0.26], mid:[0.32,0.34,0.52], top:[0.08,0.12,0.28],
@@ -2406,6 +2487,7 @@ function applyMap(id){
   sc.left=-env.shadowHalf; sc.right=env.shadowHalf;
   sc.top=env.shadowHalf; sc.bottom=-env.shadowHalf;
   sc.updateProjectionMatrix();
+  setAudioEnvironment(id); /* gunshot reverb follows the map */
 }
 /* keep the shadow frustum centred on the player so the big forest map
    still gets crisp shadows (snapped to a grid to avoid shimmer) */
@@ -2788,6 +2870,215 @@ gun.add(akModel); gun.add(m4Model); gun.add(glockModel);
 gun.add(axeModel); gun.add(pickModel);
 m4Model.visible = false; glockModel.visible = false;
 axeModel.visible = false; pickModel.visible = false;
+
+/* Attachment models, built in the same blender coords as each gun and
+   toggled by refreshAttachmentModels() to match the saved loadout.
+   Extended magazines parent to the reload magazine part so they rock /
+   drop / seat with it during the reload animation. */
+var attachParts = { ak:{}, m4:{}, glock:{} };
+(function buildAttachmentModels(){
+  var M = gunMats;
+  var poly = new THREE.MeshStandardMaterial({ color:0x22262b, roughness:0.82, metalness:0.15 });
+  var darkMetal = new THREE.MeshStandardMaterial({ color:0x191c20, roughness:0.45, metalness:0.75 });
+  var glassMat = new THREE.MeshStandardMaterial({ color:0x2a4a66, roughness:0.12,
+    metalness:0.4, transparent:true, opacity:0.55, emissive:0x11324a, emissiveIntensity:0.7 });
+  var dotMat = new THREE.MeshBasicMaterial({ color:0xff2a1a });
+  function grp(parent){
+    var g=new THREE.Group(); g.visible=false; parent.add(g); return g;
+  }
+  function reddot(parent, x, zc, s){
+    var g = grp(parent);
+    bBox(g,x,0,zc-0.24*s, 0.5*s,0.30*s,0.14*s, darkMetal);          /* mount */
+    bBox(g,x,0,zc+0.20*s, 0.58*s,0.36*s,0.09*s, darkMetal);        /* top bar */
+    bBox(g,x,0,zc-0.13*s, 0.58*s,0.36*s,0.08*s, darkMetal);        /* bottom bar */
+    [1,-1].forEach(function(side){
+      bBox(g,x,side*0.165*s,zc+0.03*s, 0.58*s,0.05*s,0.42*s, darkMetal);
+    });
+    var glass = bBox(g,x+0.20*s,0,zc+0.03*s, 0.03,0.30*s,0.34*s, glassMat);
+    glass.castShadow = false;
+    var dot = new THREE.Mesh(new THREE.SphereGeometry(0.035*s*GS*4,8,8), dotMat);
+    dot.position.set(0, (zc+0.03*s)*GS, -(x+0.16*s)*GS+GZ); g.add(dot);
+    bCyl(g,x-0.05*s,0.20*s,zc+0.10*s, 0.07*s,0.10*s, darkMetal, 10); /* dial */
+    return g;
+  }
+  function scope4(parent, x, zc){
+    var g = grp(parent);
+    bCyl(g,x,0,zc, 0.155,1.25, darkMetal, 14);                      /* tube */
+    bCyl(g,x+0.62,0,zc, 0.215,0.30, darkMetal, 14);                 /* objective bell */
+    var lens = bCyl(g,x+0.78,0,zc, 0.185,0.03, glassMat, 14);
+    lens.castShadow = false;
+    bCyl(g,x-0.66,0,zc, 0.19,0.26, poly, 14);                       /* eyepiece */
+    bBox(g,x+0.05,0,zc+0.20, 0.24,0.20,0.16, darkMetal);            /* elevation turret */
+    bBox(g,x+0.05,0.20,zc, 0.24,0.14,0.20, darkMetal);              /* windage turret */
+    [-0.32,0.38].forEach(function(dx){
+      bBox(g,x+dx,0,zc-0.24, 0.16,0.24,0.20, darkMetal);            /* mounts */
+    });
+    return g;
+  }
+  function suppressor(parent, x, zc, r, len){
+    var g = grp(parent);
+    bCyl(g,x,0,zc, r,len, darkMetal, 14);
+    bCyl(g,x-len/2+0.06,0,zc, r*1.12,0.12, poly, 14);
+    bCyl(g,x+len/2-0.05,0,zc, r*0.92,0.10, poly, 14);
+    [-0.22,0.05,0.32].forEach(function(f){
+      bCyl(g,x+f*len,0,zc, r*1.04,0.045, poly, 14);                 /* ribs */
+    });
+    return g;
+  }
+  function compensator(parent, x, zc){
+    var g = grp(parent);
+    bCyl(g,x,0,zc, 0.14,0.44, darkMetal, 12);
+    [-0.12,0.02,0.16].forEach(function(dx){
+      bBox(g,x+dx,0,zc+0.13, 0.07,0.16,0.10, poly);                 /* top ports */
+      [1,-1].forEach(function(side){
+        bBox(g,x+dx,side*0.13,zc, 0.07,0.05,0.12, poly);            /* side ports */
+      });
+    });
+    return g;
+  }
+  function laserUnit(parent, x, y, z){
+    var g = grp(parent);
+    bBox(g,x,y,z, 0.52,0.24,0.26, darkMetal);
+    bBox(g,x+0.28,y,z, 0.06,0.16,0.18, poly);
+    var lens = new THREE.Mesh(new THREE.SphereGeometry(0.045*GS*3.2,8,8), dotMat);
+    lens.position.set(y*GS, z*GS, -(x+0.32)*GS+GZ); g.add(lens);
+    return g;
+  }
+  function extMag(w, build){
+    var mag = reloadParts[w].mag;
+    var g = grp(mag.grp);
+    build(function(x,y,z,sx,sy,sz,mat,rot){
+      return bBox(g, x-mag.px, y-mag.py, z-mag.pz, sx,sy,sz, mat, rot);
+    });
+    return g;
+  }
+  /* ---- AK-47 (sight line z=0.62, barrel z=0.12, muzzle x=2.63) ---- */
+  attachParts.ak.reddot = reddot(akModel, 0.05, 0.62, 1);
+  attachParts.ak.scope4 = scope4(akModel, -0.05, 0.72);
+  attachParts.ak.suppressor = suppressor(akModel, 3.12, 0.12, 0.165, 1.0);
+  attachParts.ak.compensator = compensator(akModel, 2.86, 0.12);
+  attachParts.ak.vertical = (function(){
+    var g = grp(akModel);
+    bBox(g,1.05,0,-0.42, 0.24,0.26,0.68, poly, 0.10);
+    bBox(g,1.02,0,-0.10, 0.34,0.34,0.14, darkMetal);
+    return g;
+  })();
+  attachParts.ak.extended = extMag('ak', function(box){
+    box(1.14,0,-1.80, 0.33,0.26,0.44, M.blued, 0.92);
+    box(1.30,0,-1.94, 0.34,0.28,0.12, M.bluedEdge, 0.92);
+  });
+  attachParts.ak.laser = laserUnit(akModel, 1.22, 0.33, 0.07);
+  attachParts.ak.tactical = (function(){
+    var g = grp(akModel);
+    bBox(g,-2.02,0,0.05, 1.80,0.42,0.56, poly, 0.15);              /* polymer shell over wood */
+    bBox(g,-1.95,0,0.40, 1.0,0.34,0.16, darkMetal, 0.10);          /* cheek riser */
+    bBox(g,-2.94,0,-0.11, 0.16,0.44,0.64, M.rubber, 0.15);         /* butt pad */
+    return g;
+  })();
+  /* ---- M4A1 (sight line z=0.72, barrel z=0.20, muzzle x=2.14) ---- */
+  attachParts.m4.reddot = reddot(m4Model, 0.42, 0.72, 0.92);
+  attachParts.m4.scope4 = scope4(m4Model, -0.35, 0.86);
+  attachParts.m4.suppressor = suppressor(m4Model, 2.62, 0.20, 0.16, 0.95);
+  attachParts.m4.compensator = compensator(m4Model, 2.36, 0.20);
+  attachParts.m4.vertical = (function(){
+    var g = grp(m4Model);
+    bBox(g,0.88,0,-0.40, 0.24,0.26,0.66, poly, 0.08);
+    bBox(g,0.86,0,-0.10, 0.36,0.36,0.14, darkMetal);
+    return g;
+  })();
+  attachParts.m4.extended = extMag('m4', function(box){
+    box(0.14,0,-1.34, 0.42,0.31,0.56, M.m4Poly, 0.10);
+    box(0.17,0,-1.64, 0.44,0.33,0.11, M.m4Rubber, 0.10);
+  });
+  attachParts.m4.laser = laserUnit(m4Model, 1.02, 0.34, 0.20);
+  attachParts.m4.tactical = (function(){
+    var g = grp(m4Model);
+    bBox(g,-2.18,0,0.26, 0.86,0.38,0.50, poly);
+    bBox(g,-2.10,0,0.56, 0.72,0.32,0.14, darkMetal);               /* cheek riser */
+    bBox(g,-2.64,0,0.18, 0.15,0.40,0.64, M.rubber);
+    return g;
+  })();
+  /* ---- Glock 19 (sight line z=0.60, muzzle x=0.94, rail z=-0.11) ---- */
+  attachParts.glock.reddot = reddot(glockSlide, -0.38, 0.66, 0.72);
+  attachParts.glock.suppressor = suppressor(glockModel, 1.36, 0.325, 0.145, 0.82);
+  attachParts.glock.stipple = (function(){
+    var g = grp(glockModel);
+    [1,-1].forEach(function(side){
+      bBox(g,-0.47,side*0.196,-0.37, 0.41,0.03,0.74, M.glockGrip, -0.34);
+    });
+    bBox(g,-0.285,0,-0.39, 0.16,0.37,0.74, M.glockGrip, -0.34);
+    [-0.18,-0.38,-0.58].forEach(function(gz){
+      bBox(g,-0.27+gz*0.28,0,gz, 0.10,0.38,0.07, M.glockDark, -0.34); /* finger grooves */
+    });
+    return g;
+  })();
+  attachParts.glock.extended = extMag('glock', function(box){
+    box(-0.71,0,-1.04, 0.50,0.37,0.44, M.glockFrame, -0.34);
+    box(-0.76,0,-1.27, 0.54,0.40,0.10, M.glockDark, -0.34);
+  });
+  attachParts.glock.laser = laserUnit(glockModel, 0.55, 0, -0.30);
+})();
+/* Laser sight beam + dot in the world (hip fire, near range only). */
+var laserBeam = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.006,0.006,1,6,1,true),
+  new THREE.MeshBasicMaterial({ color:0xff2a1a, transparent:true, opacity:0.55,
+    blending:THREE.AdditiveBlending, depthWrite:false }));
+laserBeam.visible = false; scene.add(laserBeam);
+var laserDot = new THREE.Sprite(new THREE.SpriteMaterial({
+  color:0xff3524, transparent:true, opacity:0.95, depthTest:true }));
+laserDot.scale.set(0.09,0.09,1); laserDot.visible = false; scene.add(laserDot);
+var _laserFrom = new THREE.Vector3(), _laserDir = new THREE.Vector3(),
+    _laserTo = new THREE.Vector3(), _laserUp = new THREE.Vector3(0,1,0);
+function updateLaser(){
+  var on = game.mode==='playing' && !curCfg().melee &&
+    attachMods(player.weapon).laser && player.adsT<0.6;
+  laserBeam.visible = on; laserDot.visible = on;
+  if (!on) return;
+  flash.getWorldPosition(_laserFrom);
+  var yaw = effectiveYaw(), pitch = effectivePitch();
+  _laserDir.set(-Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch),
+    -Math.cos(yaw)*Math.cos(pitch));
+  var origin = camera.position;
+  var bestT = 20;
+  for (var i=0;i<colliders.length;i++){
+    var t = rayBox(origin, _laserDir, colliders[i]);
+    if (t>0.4 && t<bestT) bestT = t;
+  }
+  if (_laserDir.y < -0.01){
+    var tg = -(origin.y-0.02)/_laserDir.y;
+    if (tg>0.4 && tg<bestT) bestT = tg;
+  }
+  enemies.forEach(function(e){
+    if (e.state!=='alive') return;
+    var p = e.group.position, s = e.cfg.scale;
+    var cx = p.x-origin.x, cy = p.y+1.1*s-origin.y, cz = p.z-origin.z;
+    var t = cx*_laserDir.x + cy*_laserDir.y + cz*_laserDir.z;
+    if (t<0.4 || t>bestT) return;
+    var dx = cx-_laserDir.x*t, dy = cy-_laserDir.y*t, dz = cz-_laserDir.z*t;
+    if (dx*dx+dy*dy+dz*dz < 0.36*s*s) bestT = t;
+  });
+  _laserTo.copy(origin).addScaledVector(_laserDir, bestT);
+  var len = _laserFrom.distanceTo(_laserTo);
+  laserBeam.position.copy(_laserFrom).lerp(_laserTo, 0.5);
+  laserBeam.scale.set(1, len, 1);
+  laserBeam.quaternion.setFromUnitVectors(_laserUp,
+    _laserTo.clone().sub(_laserFrom).normalize());
+  laserBeam.material.opacity = bestT>14 ? 0.22 : 0.55;
+  laserDot.position.copy(_laserTo);
+  var ds = 0.05 + bestT*0.008;
+  laserDot.scale.set(ds, ds, 1);
+  laserDot.visible = bestT<20;
+}
+function refreshAttachmentModels(){
+  WEAPON_ORDER.forEach(function(w){
+    var sel = loadout[w], parts = attachParts[w];
+    Object.keys(parts).forEach(function(key){
+      var on = false;
+      ATTACH_CATS.forEach(function(c){ if (sel[c.id]===key) on = true; });
+      parts[key].visible = on;
+    });
+  });
+}
 gun.position.set(0.15,-0.17,-0.55);
 gun.rotation.y = 0.10;
 camera.add(gun);
@@ -2914,14 +3205,64 @@ function updateTracers(dt){
   }
 }
 
-/* ================= Audio (synthesized) ================= */
+/* ================= Audio (synthesized) =================
+   Graph: everything -> masterGain -> compressor/limiter -> destination,
+   so full-auto fire stacks without clipping or turning to mush. Gunshots
+   also feed a generated-impulse convolver reverb + a feedback-delay slap
+   echo whose character follows the map (forest = long leafy tail,
+   street = building slap, training = shorter arena ring). */
 var AC = null, masterGain = null;
+var verbIn = null, verbOut = null, echoIn = null, noiseBuf = null;
+var audioEnv = 'training', gunVoices = 0;
+function makeImpulse(dur, decay){
+  var rate = AC.sampleRate, len = Math.floor(rate*dur);
+  var buf = AC.createBuffer(2, len, rate);
+  for (var ch=0; ch<2; ch++){
+    var d = buf.getChannelData(ch);
+    for (var i=0;i<len;i++)
+      d[i] = (Math.random()*2-1) * Math.pow(1-i/len, decay);
+  }
+  return buf;
+}
+function setAudioEnvironment(mapId){
+  audioEnv = mapId || 'training';
+  if (!AC || !verbIn) return;
+  var conf = audioEnv==='forest' ? { dur:2.3, decay:3.0, wet:0.55, echo:0.16 }
+    : audioEnv==='street' ? { dur:1.7, decay:3.6, wet:0.42, echo:0.22 }
+    : { dur:1.25, decay:4.2, wet:0.32, echo:0.08 };
+  verbIn.buffer = makeImpulse(conf.dur, conf.decay);
+  verbOut.gain.value = conf.wet;
+  if (echoIn) echoIn.gain.value = conf.echo;
+}
 function initAudio(){
   if (AC) { if (AC.state==='suspended') AC.resume(); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     masterGain = AC.createGain(); masterGain.gain.value = window.__soundOn ? 0.5 : 0;
-    window.__applySound = function(on){ if (masterGain) masterGain.gain.value = on ? 0.5 : 0; }; masterGain.connect(AC.destination);
+    window.__applySound = function(on){ if (masterGain) masterGain.gain.value = on ? 0.5 : 0; };
+    var comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 9;
+    comp.attack.value = 0.002; comp.release.value = 0.13;
+    masterGain.connect(comp); comp.connect(AC.destination);
+    /* reverb send */
+    verbIn = AC.createConvolver();
+    verbOut = AC.createGain(); verbOut.gain.value = 0.32;
+    verbIn.connect(verbOut); verbOut.connect(masterGain);
+    /* slap echo send: delay + lowpassed feedback */
+    echoIn = AC.createGain(); echoIn.gain.value = 0.08;
+    var delay = AC.createDelay(0.5); delay.delayTime.value = 0.13;
+    var fb = AC.createGain(); fb.gain.value = 0.27;
+    var fbFilter = AC.createBiquadFilter();
+    fbFilter.type = 'lowpass'; fbFilter.frequency.value = 1700;
+    echoIn.connect(delay); delay.connect(fbFilter);
+    fbFilter.connect(fb); fb.connect(delay);
+    delay.connect(masterGain);
+    /* shared white-noise buffer for every burst layer */
+    var n = Math.floor(AC.sampleRate*1.2);
+    noiseBuf = AC.createBuffer(1, n, AC.sampleRate);
+    var nd = noiseBuf.getChannelData(0);
+    for (var i=0;i<n;i++) nd[i] = Math.random()*2-1;
+    setAudioEnvironment(audioEnv);
   } catch(e) {}
 }
 function noiseBurst(dur, filterFreq, gain, type, pan){
@@ -2950,17 +3291,105 @@ function tone(freq, dur, gain, type, slideTo){
   g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+dur);
   o.connect(g); g.connect(masterGain); o.start(); o.stop(AC.currentTime+dur+0.02);
 }
+/* Layered gunshot synth. Each gun has its own voice:
+   AK-47  deep, heavy boom + chunky bolt clack (low crack, long body)
+   M4A1   crisp, fast snap (bright crack, short body, light click)
+   Glock  short, sharp bark + slide snap-snap
+   Layers per shot: muzzle crack (noise, presence band for phone
+   speakers), low body boom (pitch-dropping triangle + low noise so it
+   still reads on small speakers), delayed mechanical cycle clicks, and
+   a reverb/echo tail send. Per-shot pitch/volume jitter keeps full-auto
+   from sounding like a loop; distance attenuates and lowpasses (far =
+   smaller and muffled) and pans; ADS slightly muffles your own gun;
+   a suppressor makes it much smaller/muffled with the mechanism left
+   audible, a compensator makes it louder and crisper. */
+var GUN_VOICES = {
+  ak:    { crackF:2300, crackDur:0.175, crackG:0.95, presG:0.30,
+           boomF:96,  boomTo:40, boomG:0.88, boomDur:0.24,
+           mechF:820,  mechT:0.058, mechG:0.36, tail:0.55 },
+  m4:    { crackF:5300, crackDur:0.105, crackG:0.80, presG:0.42,
+           boomF:152, boomTo:56, boomG:0.54, boomDur:0.145,
+           mechF:2350, mechT:0.040, mechG:0.25, tail:0.34 },
+  glock: { crackF:6900, crackDur:0.082, crackG:0.78, presG:0.46,
+           boomF:208, boomTo:84, boomG:0.42, boomDur:0.105,
+           mechF:3200, mechT:0.050, mechG:0.30, tail:0.24 }
+};
+function gunshot(w, o){
+  if (!AC || !masterGain) return;
+  o = o || {};
+  var p = GUN_VOICES[w] || GUN_VOICES.m4;
+  var dist = o.dist || 0;
+  var t0 = AC.currentTime;
+  var jitter = 0.93 + Math.random()*0.14;          /* pitch variation */
+  var vol = (o.vol===undefined ? 1 : o.vol) * (0.92 + Math.random()*0.16);
+  vol *= 1/(1 + dist*0.16);                        /* distance falloff */
+  var lpMul = Math.max(0.13, Math.exp(-dist*0.05));/* far = muffled */
+  if (o.ads) { lpMul *= 1 - 0.3*o.ads; vol *= 1 - 0.1*o.ads; }
+  var boomMul = 1, tailMul = 0.45 + Math.min(0.75, dist*0.03);
+  if (o.sup){ vol *= 0.30; lpMul *= 0.34; boomMul = 0.38; tailMul *= 0.35; }
+  if (o.comp){ vol *= 1.16; lpMul *= 1.4; }
+  var out = AC.createGain(); out.gain.value = vol;
+  if (o.pan && AC.createStereoPanner){
+    var pn = AC.createStereoPanner(); pn.pan.value = clamp(o.pan,-1,1);
+    out.connect(pn); pn.connect(masterGain);
+  } else out.connect(masterGain);
+  var tailSend = null;
+  if (gunVoices < 16 && verbIn){
+    tailSend = AC.createGain();
+    tailSend.gain.value = p.tail * tailMul * vol;
+    tailSend.connect(verbIn);
+    if (echoIn) tailSend.connect(echoIn);
+  }
+  function noiseLayer(dur, peak, filterType, freq, q, delay){
+    var src = AC.createBufferSource(); src.buffer = noiseBuf;
+    src.playbackRate.value = jitter;
+    var f = AC.createBiquadFilter(); f.type = filterType;
+    f.frequency.value = clamp(freq, 90, 14000); f.Q.value = q || 0.7;
+    var g = AC.createGain();
+    var ts = t0 + (delay || 0);
+    g.gain.setValueAtTime(0.0001, ts);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), ts + 0.0025);
+    g.gain.exponentialRampToValueAtTime(0.0001, ts + dur);
+    src.connect(f); f.connect(g); g.connect(out);
+    if (tailSend && !delay) g.connect(tailSend);
+    src.start(ts, Math.random()*0.7, dur + 0.05);
+  }
+  /* muzzle crack + presence band (what a phone speaker reproduces) */
+  noiseLayer(p.crackDur, p.crackG, 'lowpass', p.crackF*lpMul*jitter, 0.6);
+  noiseLayer(p.crackDur*0.55, p.presG*(o.comp?1.35:1), 'bandpass',
+    (o.comp?3600:2800)*Math.min(1,lpMul+0.25), 0.9);
+  /* low body boom */
+  var osc = AC.createOscillator(), og = AC.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(p.boomF*jitter, t0);
+  osc.frequency.exponentialRampToValueAtTime(p.boomTo, t0 + p.boomDur);
+  og.gain.setValueAtTime(p.boomG*boomMul, t0);
+  og.gain.exponentialRampToValueAtTime(0.0001, t0 + p.boomDur);
+  osc.connect(og); og.connect(out);
+  if (tailSend) og.connect(tailSend);
+  osc.start(t0); osc.stop(t0 + p.boomDur + 0.03);
+  noiseLayer(p.boomDur, p.boomG*0.55*boomMul, 'lowpass', 520*lpMul+120, 0.5);
+  /* mechanical cycle: bolt / slide clicks after the shot */
+  if (gunVoices < 16){
+    var mechG = p.mechG * (o.sup ? 1.5 : 1);
+    noiseLayer(0.035, mechG, 'bandpass', p.mechF*Math.min(1,lpMul+0.3), 2.2, p.mechT);
+    noiseLayer(0.028, mechG*0.75, 'bandpass', p.mechF*1.35*Math.min(1,lpMul+0.3), 2.2,
+      p.mechT + (w==='glock' ? 0.045 : 0.062));
+  }
+  gunVoices++;
+  setTimeout(function(){ gunVoices = Math.max(0, gunVoices-1); }, 260);
+}
 var sfx = {
   shoot: function(w){
-    if (w==='ak'){ noiseBurst(0.16, 2100, 0.62); tone(105,0.12,0.42,'triangle',45); }
-    else if (w==='glock'){ noiseBurst(0.09, 4700, 0.42); tone(225,0.07,0.24,'triangle',92); }
-    else { noiseBurst(0.11, 3800, 0.48); tone(175,0.08,0.28,'triangle',70); }
+    var mods = attachMods(w);
+    gunshot(w, { sup:mods.suppressed, comp:mods.compensator,
+                 ads:(typeof player!=='undefined' ? player.adsT : 0) });
   },
-  enemyShoot: function(){ noiseBurst(0.1, 1800, 0.16); },
-  remoteShoot: function(dist, pan, weapon){
-    var g = clamp(0.55 - dist*0.013, 0.05, 0.55);
-    var f = weapon==='ak' ? 1900 : (weapon==='glock' ? 4200 : 3400);
-    noiseBurst(0.11, f, g, 'lowpass', pan);
+  enemyShoot: function(dist, pan){
+    gunshot('m4', { dist:dist||14, pan:pan||0, vol:0.72 });
+  },
+  remoteShoot: function(dist, pan, weapon, sup, comp){
+    gunshot(weapon, { dist:dist, pan:pan, vol:0.95, sup:!!sup, comp:!!comp });
   },
   hit: function(){ tone(1150,0.05,0.14,'square'); },
   headshot: function(){ tone(1650,0.07,0.18,'square'); },
@@ -2968,15 +3397,32 @@ var sfx = {
   hurt: function(){ tone(110,0.18,0.4,'sawtooth',60); noiseBurst(0.12,600,0.3); },
   reload1: function(){ noiseBurst(0.06,2600,0.25,'bandpass'); },
   reload2: function(){ noiseBurst(0.06,1800,0.3,'bandpass'); tone(300,0.05,0.12,'square'); },
-  /* staged reload mechanics, one per animation beat */
-  magRelease: function(){ noiseBurst(0.03,3200,0.20,'bandpass'); tone(1450,0.03,0.07,'square'); },
-  magOut: function(){ noiseBurst(0.10,850,0.15,'bandpass'); },
-  magIn: function(){ noiseBurst(0.05,520,0.30); tone(175,0.07,0.20,'triangle',88); },
-  magSeat: function(){ noiseBurst(0.04,1500,0.24,'bandpass'); tone(330,0.045,0.11,'square'); },
-  chargeBack: function(){ noiseBurst(0.11,2300,0.17,'bandpass'); tone(720,0.09,0.05,'square',480); },
+  /* staged reload mechanics, one per animation beat: dry metallic
+     clicks and scrapes, deliberately no boom/crack so they never blur
+     into the gunshot layers */
+  magRelease: function(){
+    noiseBurst(0.028,3400,0.22,'bandpass'); tone(1500,0.028,0.06,'square');
+    setTimeout(function(){ noiseBurst(0.02,2100,0.10,'bandpass'); },32);
+  },
+  magOut: function(){
+    noiseBurst(0.11,820,0.16,'bandpass');
+    setTimeout(function(){ noiseBurst(0.05,1500,0.08,'bandpass'); },70);
+  },
+  magIn: function(){
+    noiseBurst(0.05,520,0.30); tone(172,0.07,0.20,'triangle',86);
+    noiseBurst(0.03,2600,0.12,'bandpass');
+  },
+  magSeat: function(){
+    noiseBurst(0.04,1500,0.26,'bandpass'); tone(325,0.045,0.11,'square');
+    setTimeout(function(){ noiseBurst(0.025,900,0.14,'bandpass'); },38);
+  },
+  chargeBack: function(){
+    noiseBurst(0.11,2300,0.18,'bandpass'); tone(715,0.09,0.05,'square',475);
+    setTimeout(function(){ noiseBurst(0.03,3200,0.12,'bandpass'); },85);
+  },
   chargeRelease: function(){
-    noiseBurst(0.05,3600,0.32,'bandpass'); tone(540,0.055,0.15,'square',230);
-    setTimeout(function(){ noiseBurst(0.035,1900,0.16,'bandpass'); },45);
+    noiseBurst(0.05,3650,0.34,'bandpass'); tone(535,0.055,0.15,'square',228);
+    setTimeout(function(){ noiseBurst(0.04,1850,0.20,'bandpass'); tone(290,0.04,0.09,'square'); },45);
   },
   empty: function(){ tone(900,0.04,0.12,'square'); },
   pickup: function(){ tone(660,0.1,0.2,'sine'); setTimeout(function(){tone(990,0.14,0.2,'sine');},80); },
@@ -4058,12 +4504,14 @@ function partnerShootAt(targetPos, damage, accuracy, tracerColor){
     var mid=from.clone().lerp(target,0.55);
     tracer(from,mid,tracerColor);
     burst(mid.x,mid.y,mid.z,6,0xffcf90,2,0.35,5,0.6);
-    sfx.enemyShoot();
+    var pp1=remotePanGain(partner.group.position);
+    sfx.remoteShoot(pp1.dist, pp1.pan, partner.weapon||'m4');
     return false;
   }
   tracer(from,target,tracerColor);
   burst(from.x,from.y,from.z,5,0xffc060,1.3,0.18,0,0);
-  sfx.enemyShoot();
+  var pp2=remotePanGain(partner.group.position);
+  sfx.remoteShoot(pp2.dist, pp2.pan, partner.weapon||'m4');
   return willHit ? target : false;
 }
 function updatePartner(dt){
@@ -4480,7 +4928,7 @@ function handleNetGameEvent(m){
       tracer(from,to,enemyShot?0xff5040:0x35c8d8);
       burst(from.x,from.y,from.z,6,0xffc060,1.5,0.2,0,0);
       var pg=remotePanGain(shooter.group.position);
-      sfx.remoteShoot(pg.dist, pg.pan, m.weapon);
+      sfx.remoteShoot(pg.dist, pg.pan, m.weapon, m.sup, m.comp);
       break;
     }
     case 'hit':
@@ -4543,7 +4991,7 @@ function handleNetGameEvent(m){
         scorePop('醫療 +38',false);
         burst(player.pos.x,1.4,player.pos.z,16,0x3fe070,2.4,0.6,2,1.6);
       } else {
-        player.boostT=9; player.ammo=curCfg().mag; player.reloading=0;
+        player.boostT=9; player.ammo=curMag(); player.reloading=0;
         scorePop('火力強化！',true);
         burst(player.pos.x,1.4,player.pos.z,16,0xffa028,2.4,0.6,2,1.6);
       }
@@ -4662,6 +5110,203 @@ var WEAPONS = {
 };
 var WEAPON_ORDER = ['ak','m4','glock'];
 function curCfg(){ return WEAPONS[player.weapon]; }
+
+/* ================= 武器配件系統 =================
+   每把槍（AK-47 / M4A1 / Glock 19）各自選配件，每個類別選一個或不用，
+   相容性不同（4倍鏡/補償器/垂直握把/戰術槍托僅步槍、防滑握把貼僅
+   Glock）。選擇存 localStorage，下次進遊戲保留；單人/AI/生存（做出槍
+   後套用）/劇情/多人皆可用（彈匣與後座本機計算，消音器聲音同步給
+   對方變小）。每件配件的效果幅度都不同且看得出來：擴容改變彈匣
+   容量與 HUD 數字、消音器槍聲明顯變小變悶、補償器更響更脆、紅點
+   與 4倍鏡 ADS 畫面各有鏡框、握把/槍托/補償器以不同幅度降低後座
+   上跳與壓槍回復，裝越多越穩。 */
+var ATTACH_CATS = [
+  { id:'optic', name:'瞄具', options:[
+    { id:'none', name:'機瞄（無）', desc:'原廠鐵瞄，ADS 機瞄畫面' },
+    { id:'reddot', name:'紅點瞄具', desc:'開鏡速度 +25% · ADS 散布 -30% · 放大 +3 · ADS 紅點鏡框' },
+    { id:'scope4', name:'4倍鏡', rifles:true, desc:'4 倍放大（ADS 放大 +30）· ADS 散布 -45% · 開鏡速度 -20% · 倍鏡圓框+十字線' }
+  ]},
+  { id:'muzzle', name:'槍口', options:[
+    { id:'none', name:'無', desc:'原廠槍口' },
+    { id:'suppressor', name:'消音器', desc:'槍聲音量 -70% 且變悶 · 後座上跳 -8% · 槍口火光變小' },
+    { id:'compensator', name:'補償器', rifles:true, desc:'壓槍回復速度 +35% · 後座上跳 -10% · 槍聲更響更脆' }
+  ]},
+  { id:'grip', name:'握把', options:[
+    { id:'none', name:'無', desc:'原廠握把' },
+    { id:'vertical', name:'垂直握把', rifles:true, desc:'後座上跳 -22%' },
+    { id:'stipple', name:'防滑握把貼', glockOnly:true, desc:'後座上跳 -18%' }
+  ]},
+  { id:'mag', name:'彈匣', options:[
+    { id:'none', name:'標準彈匣', desc:function(w){ return '彈匣 '+WEAPONS[w].mag+' 發'; } },
+    { id:'extended', name:'擴容彈匣', desc:function(w){
+        return '彈匣 '+WEAPONS[w].mag+' → '+EXT_MAG[w]+' 發 · 換彈時間 +12%'; } }
+  ]},
+  { id:'laser', name:'雷射', options:[
+    { id:'none', name:'無', desc:'無雷射' },
+    { id:'laser', name:'雷射瞄準器', desc:'腰射散布 -45% · 近距離紅色雷射點/線' }
+  ]},
+  { id:'stock', name:'槍托', options:[
+    { id:'none', name:'原廠槍托', desc:'原廠槍托' },
+    { id:'tactical', name:'戰術槍托', rifles:true, desc:'後座上跳 -12% · 壓槍回復 +15% · 開鏡移動速度 +25%' }
+  ]}
+];
+var EXT_MAG = { ak:40, m4:40, glock:24 };
+function defaultLoadout(){
+  var out = {};
+  WEAPON_ORDER.forEach(function(w){
+    out[w] = {};
+    ATTACH_CATS.forEach(function(c){ out[w][c.id] = 'none'; });
+  });
+  return out;
+}
+var loadout = defaultLoadout();
+function attachOptionValid(w, cat, optId){
+  for (var i=0;i<cat.options.length;i++){
+    var o = cat.options[i];
+    if (o.id !== optId) continue;
+    if (o.rifles && w==='glock') return false;
+    if (o.glockOnly && w!=='glock') return false;
+    return true;
+  }
+  return false;
+}
+(function loadLoadout(){
+  try {
+    var raw = window.localStorage.getItem('steel-frontline-attachments-v1');
+    if (!raw) return;
+    var saved = JSON.parse(raw);
+    WEAPON_ORDER.forEach(function(w){
+      if (!saved || !saved[w]) return;
+      ATTACH_CATS.forEach(function(c){
+        if (attachOptionValid(w, c, saved[w][c.id])) loadout[w][c.id] = saved[w][c.id];
+      });
+    });
+  } catch (e) { /* localStorage 不可用時用預設，只是不保留 */ }
+})();
+function saveLoadout(){
+  try {
+    window.localStorage.setItem('steel-frontline-attachments-v1',
+      JSON.stringify(loadout));
+  } catch (e) { /* 存不了就只在本次遊玩有效 */ }
+}
+refreshAttachmentModels(); /* show the saved loadout on the title gun */
+/* Combined numeric effect of one gun's attachments. Every factor is a
+   multiplier/addend applied at the real gameplay site (recoil climb,
+   recovery, ADS speed/zoom/spread, hip spread, magazine, reload). */
+function attachMods(w){
+  var m = { pitchMul:1, recoverMul:1, recoverDelayMul:1, adsSpeedMul:1,
+            adsZoomAdd:0, adsSpreadMul:1, hipSpreadMul:1, reloadMul:1,
+            adsMoveMul:1, suppressed:false, compensator:false, optic:'none',
+            laser:false, magSize:(WEAPONS[w] ? WEAPONS[w].mag : 0) };
+  var sel = loadout[w];
+  if (!sel) return m;
+  m.optic = sel.optic;
+  if (sel.optic==='reddot'){ m.adsSpeedMul*=1.25; m.adsSpreadMul*=0.70; m.adsZoomAdd+=3; }
+  if (sel.optic==='scope4'){ m.adsSpeedMul*=0.80; m.adsSpreadMul*=0.55; m.adsZoomAdd+=30; }
+  if (sel.muzzle==='suppressor'){ m.suppressed=true; m.pitchMul*=0.92; }
+  if (sel.muzzle==='compensator'){
+    m.compensator=true; m.pitchMul*=0.90;
+    m.recoverMul*=0.72; m.recoverDelayMul*=0.65;
+  }
+  if (sel.grip==='vertical') m.pitchMul*=0.78;
+  if (sel.grip==='stipple') m.pitchMul*=0.82;
+  if (sel.mag==='extended'){ m.magSize=EXT_MAG[w]; m.reloadMul*=1.12; }
+  if (sel.laser==='laser'){ m.laser=true; m.hipSpreadMul*=0.55; }
+  if (sel.stock==='tactical'){
+    m.pitchMul*=0.88; m.recoverMul*=0.87; m.adsMoveMul*=1.25;
+  }
+  return m;
+}
+function effMag(w){ return attachMods(w).magSize; }
+function curMag(){ return effMag(player.weapon); }
+function fullAmmoBy(){
+  return { ak:effMag('ak'), m4:effMag('m4'), glock:effMag('glock'), axe:0, pick:0 };
+}
+var attachTabWeapon = 'ak';
+function attachCombinedText(w){
+  var m = attachMods(w), parts = ['彈匣 '+m.magSize+' 發'];
+  var pitch = Math.round((1-m.pitchMul)*100);
+  if (pitch) parts.push('後座上跳 -'+pitch+'%');
+  var rec = Math.round((1/m.recoverMul-1)*100);
+  if (rec) parts.push('壓槍回復 +'+rec+'%');
+  var ads = Math.round((m.adsSpeedMul-1)*100);
+  if (ads) parts.push('開鏡速度 '+(ads>0?'+':'')+ads+'%');
+  if (m.adsZoomAdd) parts.push('ADS 放大 +'+m.adsZoomAdd);
+  var hip = Math.round((1-m.hipSpreadMul)*100);
+  if (hip) parts.push('腰射散布 -'+hip+'%');
+  if (m.suppressed) parts.push('槍聲 -70%');
+  if (m.compensator) parts.push('槍聲更響更脆');
+  return WEAPONS[w].name+' 目前：'+parts.join(' · ');
+}
+function renderAttachPanel(){
+  var w = attachTabWeapon;
+  var tabs = $('attachTabs'); tabs.innerHTML = '';
+  WEAPON_ORDER.forEach(function(id){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'attachTab' + (id===w ? ' selected' : '');
+    b.textContent = WEAPONS[id].name;
+    b.addEventListener('click', function(){ attachTabWeapon = id; renderAttachPanel(); });
+    tabs.appendChild(b);
+  });
+  $('attachSummary').textContent = attachCombinedText(w) +
+    (attachSummary(w) ? '（'+attachSummary(w)+'）' : '（全原廠）');
+  var list = $('attachList'); list.innerHTML = '';
+  ATTACH_CATS.forEach(function(cat){
+    var opts = cat.options.filter(function(o){
+      return attachOptionValid(w, cat, o.id);
+    });
+    if (opts.length < 2) return; /* e.g. Glock has no stock choices */
+    var wrap = document.createElement('div'); wrap.className = 'attachCat';
+    var title = document.createElement('div'); title.className = 'attachCatName';
+    title.textContent = cat.name; wrap.appendChild(title);
+    var row = document.createElement('div'); row.className = 'attachOpts';
+    opts.forEach(function(o){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'attachOpt' + (loadout[w][cat.id]===o.id ? ' selected' : '');
+      var desc = typeof o.desc==='function' ? o.desc(w) : o.desc;
+      b.innerHTML = '<strong></strong><span></span>';
+      b.querySelector('strong').textContent = o.name;
+      b.querySelector('span').textContent = desc;
+      b.addEventListener('click', function(){
+        loadout[w][cat.id] = o.id;
+        saveLoadout();
+        refreshAttachmentModels();
+        applyWeaponVisual();
+        /* clamp loaded ammo if the magazine shrank */
+        var cap = effMag(w);
+        if (player.ammoBy[w] > cap) player.ammoBy[w] = cap;
+        if (player.weapon===w && player.ammo > cap) player.ammo = cap;
+        sfx.reload1();
+        renderAttachPanel();
+        updateHUD();
+      });
+      row.appendChild(b);
+    });
+    wrap.appendChild(row);
+    list.appendChild(wrap);
+  });
+}
+function openAttachPanel(){
+  initAudio();
+  attachTabWeapon = WEAPON_ORDER.indexOf(player.weapon)>=0 ? player.weapon : 'ak';
+  renderAttachPanel();
+  $('attachScreen').classList.remove('hidden');
+}
+function closeAttachPanel(){
+  $('attachScreen').classList.add('hidden');
+}
+function attachSummary(w){
+  var sel = loadout[w];
+  if (!sel) return '';
+  var names = [];
+  ATTACH_CATS.forEach(function(c){
+    if (sel[c.id]==='none') return;
+    c.options.forEach(function(o){ if (o.id===sel[c.id]) names.push(o.name); });
+  });
+  return names.join(' · ');
+}
 var game = {
   mode:'menu', /* menu | playing | paused | dying | over */
   playMode:'single', /* single | pvp | coop */
@@ -5000,7 +5645,8 @@ function updateHUD(){
     $('killLab').textContent='擊殺 KILLS';
     $('killVal').textContent=game.kills;
     $('waveLab').textContent=story&&story.phase==='arena'?'波次 WAVE':'劇情 第一章';
-    $('waveVal').textContent=story&&story.phase==='arena'?Math.max(1,game.wave):'前往軍營';
+    $('waveVal').textContent=story&&story.phase==='arena'?Math.max(1,game.wave)
+      :(story&&story.campEntered?'向將軍報到':'前往軍營');
     $('scoreLab').textContent='分數 SCORE';
     $('scoreVal').textContent=game.score;
     $('combo').textContent=game.combo>=3 ? ('連殺 x'+game.combo) : '';
@@ -5030,11 +5676,13 @@ function updateHUD(){
   $('lowHp').style.opacity = (game.mode==='playing' && hp<=30) ? (0.55+0.35*Math.sin(game.time*6)) : 0;
   if (curCfg().melee) ammoEl.innerHTML = '近戰';
   else if (game.playMode==='survival' || (game.playMode==='story' && story && story.phase==='street'))
-    ammoEl.innerHTML = player.ammo + '<small> / ' + (player.reserve[player.weapon]||0) + '</small>';
-  else ammoEl.innerHTML = player.ammo + '<small> / ∞</small>';
+    ammoEl.innerHTML = player.ammo + '<small> / ' + curMag() +
+      ' · 備 ' + (player.reserve[player.weapon]||0) + '</small>';
+  else ammoEl.innerHTML = player.ammo + '<small> / ' + curMag() + '</small>';
   $('weaponName').textContent = curCfg().name + (player.ads ? ' · 瞄準中' : '') +
     (document.body.classList.contains('touch') ? ''
       : (game.playMode==='survival' ? '  [Q 換武器 · C 合成]' : '  [1/2/3/Q 換槍]'));
+  $('attachHud').textContent = curCfg().melee ? '' : attachSummary(player.weapon);
   ammoEl.className = 'num' + (!curCfg().melee && player.ammo===0 ? ' empty' : '');
   $('reloadHint').textContent = player.reloading>0 ? '換彈中…' :
     (!curCfg().melee && player.ammo===0
@@ -5078,6 +5726,12 @@ function showHitmark(kill){
 }
 function drawCrosshair(){
   var ch=$('crosshair');
+  /* ADS sight picture follows the equipped optic */
+  var optic = curCfg().melee ? 'none' : attachMods(player.weapon).optic;
+  var adsK = clamp((player.adsT-0.45)/0.4, 0, 1);
+  $('adsRedDot').style.opacity = optic==='reddot' ? adsK : 0;
+  $('adsScope').style.opacity = optic==='scope4' ? adsK : 0;
+  ch.style.visibility = (optic!=='none' && adsK>0.55) ? 'hidden' : 'visible';
   var gap = Math.max(2.5,(7 + game.spread*260*(1-player.adsT*0.6))*(1-player.adsT*0.58)) + (player.reloading>0?5:0);
   var len=10, th=2.2, html='<div class="c dot"></div>';
   html+='<div class="c" style="width:'+th+'px;height:'+len+'px;left:'+(-th/2)+'px;top:'+(-gap-len)+'px"></div>';
@@ -5287,9 +5941,10 @@ function applyLookInput(dYaw,dPitch){
 function addRecoil(cfg,adsK){
   var room=Math.max(0,1.45-player.pitch-recoilPitch);
   var capRoom=Math.max(0,cfg.recoilCap-recoilPitch);
-  recoilPitch+=Math.min(cfg.pitchKick*(1-0.55*adsK),room,capRoom);
-  recoilYaw=clamp(recoilYaw+rand(-cfg.yawKick,cfg.yawKick)*(1-0.6*adsK),-0.08,0.08);
-  recoilDelayT=cfg.recoverDelay;   /* every shot postpones recovery */
+  var rMods=attachMods(player.weapon);
+  recoilPitch+=Math.min(cfg.pitchKick*rMods.pitchMul*(1-0.55*adsK),room,capRoom);
+  recoilYaw=clamp(recoilYaw+rand(-cfg.yawKick,cfg.yawKick)*rMods.pitchMul*(1-0.6*adsK),-0.08,0.08);
+  recoilDelayT=cfg.recoverDelay*rMods.recoverDelayMul;   /* every shot postpones recovery */
   recoilRecoverT=-1;
 }
 function updateRecoil(dt){
@@ -5302,7 +5957,7 @@ function updateRecoil(dt){
   if (recoilRecoverT<0){
     recoilRecoverT=0;
     recoilFromPitch=recoilPitch; recoilFromYaw=recoilYaw;
-    recoilRecoverDur=curCfg().recoverTime;
+    recoilRecoverDur=curCfg().recoverTime*attachMods(player.weapon).recoverMul;
   }
   recoilRecoverT+=step;
   var remain=recoilRemaining();
@@ -5311,6 +5966,8 @@ function updateRecoil(dt){
   if (recoilRecoverT>=recoilRecoverDur)clearRecoil();
 }
 function shoot(){
+  if (game.playMode==='story' && story && story.campEntered &&
+      story.phase==='street') return; /* no firing inside the camp */
   if (curCfg().melee){ meleeSwing(); return; }
   if (surv && surv.craftOpen) return;
   player.semiLatch = true;   /* semi-auto: must release the trigger to fire again */
@@ -5319,16 +5976,19 @@ function shoot(){
   var boosted=player.boostT>0, cfg=curCfg();
   player.fireCd = cfg.interval*(boosted?0.72:1);
   var adsK=player.adsT;
-  game.spread=Math.min(0.04-0.026*adsK, game.spread+cfg.spreadAdd*(1-0.65*adsK));
-  recoil=Math.min(1.15,recoil+cfg.kick*(1-0.5*adsK));
+  var sMods=attachMods(player.weapon);
+  var spreadMul=sMods.hipSpreadMul+(sMods.adsSpreadMul-sMods.hipSpreadMul)*adsK;
+  game.spread=Math.min(0.04-0.026*adsK, game.spread+cfg.spreadAdd*spreadMul*(1-0.65*adsK));
+  recoil=Math.min(1.15,recoil+cfg.kick*sMods.pitchMul*(1-0.5*adsK));
   /* the bullet leaves along the current (already kicked) aim; this shot's
      own kick is added afterwards and lifts the view for the next one */
   var aimPitch=effectivePitch(), aimYaw=effectiveYaw();
   addRecoil(cfg,adsK);
   if(!reducedMotion) game.shake=Math.min(0.35,game.shake+0.09*(1-0.55*adsK));
-  flashMat.opacity=0.95; flash.rotation.z=Math.random()*Math.PI;
-  flash.scale.set(rand(0.8,1.25),rand(0.8,1.25),rand(2,3));
-  flashLight.intensity=26;
+  var flashK=sMods.suppressed?0.32:(sMods.compensator?1.25:1);
+  flashMat.opacity=0.95*flashK; flash.rotation.z=Math.random()*Math.PI;
+  flash.scale.set(rand(0.8,1.25)*flashK,rand(0.8,1.25)*flashK,rand(2,3)*flashK);
+  flashLight.intensity=26*flashK;
   sfx.shoot(player.weapon);
 
   var origin=camera.position.clone();
@@ -5337,7 +5997,7 @@ function shoot(){
     Math.sin(aimPitch),
     -Math.cos(aimYaw)*Math.cos(aimPitch)
   );
-  var effSpread=game.spread*(1-0.72*adsK);
+  var effSpread=game.spread*(1-0.72*adsK)*(sMods.hipSpreadMul+(sMods.adsSpreadMul-sMods.hipSpreadMul)*adsK);
   dir.x+=rand(-1,1)*effSpread*0.55;
   dir.y+=rand(-1,1)*effSpread*0.55;
   dir.z+=rand(-1,1)*effSpread*0.55;
@@ -5417,7 +6077,9 @@ function shoot(){
     burst(end.x,end.y,end.z,5,0x9aa4b2,1.4,0.5,3.5,0.8);
   }
   if (game.netOnline){
+    var shotMods=attachMods(player.weapon);
     GameNet.sendGameEvent({ t:'shot', weapon:player.weapon,
+      sup:shotMods.suppressed?1:0, comp:shotMods.compensator?1:0,
       from:[muzzleWorld.x,muzzleWorld.y,muzzleWorld.z], to:[end.x,end.y,end.z] });
   }
   updateHUD();
@@ -5469,7 +6131,10 @@ function applyWeaponVisual(){
   glockModel.visible = player.weapon==='glock';
   axeModel.visible = player.weapon==='axe';
   pickModel.visible = player.weapon==='pick';
-  flash.position.set(0, curCfg().flashY, curCfg().flashZ);
+  refreshAttachmentModels();
+  var mods = attachMods(player.weapon);
+  flash.position.set(0, curCfg().flashY,
+    curCfg().flashZ - (mods.suppressed ? 0.26 : (mods.compensator ? 0.07 : 0)));
 }
 function switchWeapon(id){
   if (game.mode!=='playing')return;
@@ -5492,12 +6157,12 @@ function switchWeapon(id){
 }
 function startReload(){
   if (curCfg().melee) return;
-  if (player.reloading>0||player.switchT>0||player.ammo===curCfg().mag||game.mode!=='playing')return;
+  if (player.reloading>0||player.switchT>0||player.ammo>=curMag()||game.mode!=='playing')return;
   if ((game.playMode==='survival' || (game.playMode==='story' && story && story.phase==='street'))
       && (player.reserve[player.weapon]||0)<=0){
     scorePop('沒有備用子彈',false); sfx.empty(); return;
   }
-  player.reloadDur=curCfg().reload;
+  player.reloadDur=curCfg().reload*attachMods(player.weapon).reloadMul;
   player.reloading=player.reloadDur;
   player.reloadEmpty=(player.ammo===0);  /* Glock: slide locked back, released at the end */
   clearRecoil(); recoil=0;   /* view back to level for the reload */
@@ -5605,7 +6270,7 @@ function enemyShoot(e){
     var mid=from.clone().lerp(target,0.55);
     tracer(from,mid,0xff5040);
     burst(mid.x,mid.y,mid.z,6,0xffcf90,2,0.35,5,0.6);
-    sfx.enemyShoot();
+    var ep1=remotePanGain(from); sfx.enemyShoot(ep1.dist, ep1.pan);
     if (game.netOnline && game.netHost && game.playMode==='coop'){
       GameNet.sendGameEvent({ t:'enemyShot', from:[from.x,from.y,from.z], to:[mid.x,mid.y,mid.z] });
     }
@@ -5616,7 +6281,7 @@ function enemyShoot(e){
     GameNet.sendGameEvent({ t:'enemyShot', from:[from.x,from.y,from.z], to:[target.x,target.y,target.z] });
   }
   burst(from.x,from.y,from.z,4,0xffa040,1.2,0.18,0,0);
-  sfx.enemyShoot();
+  var ep2=remotePanGain(from); sfx.enemyShoot(ep2.dist, ep2.pan);
   if (willHit){
     var dmg=e.cfg.dmg*(1+(game.wave-1)*0.06)*clamp(1.15-dist*0.012,0.55,1.1);
     if (tgt.isPartner && tgt.ent && tgt.ent.remote) damageRemote(tgt.ent,dmg,e.group.position);
@@ -5638,7 +6303,12 @@ window.addEventListener('keydown',function(e){
   if (tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT') return;
   keys[e.code]=true;
   if (['Space','ArrowUp','ArrowDown'].indexOf(e.code)>=0)e.preventDefault();
-  if (game.mode==='cinematic' && (e.code==='Space'||e.code==='Enter')){ skipCinematic(); return; }
+  if (game.mode==='cinematic' && (e.code==='Space'||e.code==='Enter')){
+    /* opening cinematic: skip; general dialogue: next line */
+    if (story && story.phase==='general') advanceDialogue();
+    else skipCinematic();
+    return;
+  }
   if (game.mode==='playing' && game.menuOpen){
     if (e.code==='KeyP'||e.code==='Escape')resumeGame();
   } else if (game.mode==='playing'){
@@ -5717,6 +6387,9 @@ function syncMouseButtons(buttons){   /* e.buttons bitmask: 1=left, 2=right */
 var cvs=renderer.domElement;
 cvs.addEventListener('pointerdown',function(e){
   initAudio();
+  if (story && story.phase==='general' && game.mode==='cinematic'){
+    advanceDialogue(); return; /* click / tap: next dialogue line */
+  }
   if (game.mode!=='playing')return;
   if (e.pointerType==='mouse'){
     if (e.button!==0&&e.button!==2)return;
@@ -5842,7 +6515,7 @@ function updatePlayer(dt){
   if (mag>1){ ix/=mag; iz/=mag; mag=1; }
   var sprint=(keys['ShiftLeft']||keys['ShiftRight'])&&iz>0.1&&player.adsT<0.3;
   var wcfg=curCfg();
-  var speed=(sprint?8.2:5.6)*wcfg.moveMult*(1-(1-wcfg.adsMove)*player.adsT);
+  var speed=(sprint?8.2:5.6)*wcfg.moveMult*(1-(1-Math.min(0.92,wcfg.adsMove*attachMods(player.weapon).adsMoveMul))*player.adsT);
   var sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
   var wx=(ix*cos-iz*sin)*speed;
   var wz=(-ix*sin-iz*cos)*speed;
@@ -5876,13 +6549,13 @@ function updatePlayer(dt){
     }
     if (player.reloading<=0){
       if (game.playMode==='survival' || (game.playMode==='story' && story && story.phase==='street')){
-        var take=Math.min(curCfg().mag-player.ammo, player.reserve[player.weapon]||0);
+        var take=Math.min(curMag()-player.ammo, player.reserve[player.weapon]||0);
         player.ammo+=take; player.reserve[player.weapon]-=take;
-      } else player.ammo=curCfg().mag;
+      } else player.ammo=curMag();
       resetReloadParts(); updateHUD();
     }
   }
-  game.spread=Math.max(0.0015*(1-0.7*player.adsT),game.spread-dt*0.055*(1+player.adsT));
+  game.spread=Math.max(0.0015*(1-0.7*player.adsT)*(1-(1-attachMods(player.weapon).hipSpreadMul)*(1-player.adsT)),game.spread-dt*0.055*(1+player.adsT));
   /* combo decay */
   if (game.combo>0){
     game.comboT-=dt;
@@ -6063,7 +6736,7 @@ function updatePickups(dt){
         scorePop('醫療 +38',false);
         burst(player.pos.x,1.4,player.pos.z,16,0x3fe070,2.4,0.6,2,1.6);
       } else {
-        player.boostT=9; player.ammo=curCfg().mag; player.reloading=0;
+        player.boostT=9; player.ammo=curMag(); player.reloading=0;
         scorePop('火力強化！',true);
         burst(player.pos.x,1.4,player.pos.z,16,0xffa028,2.4,0.6,2,1.6);
       }
@@ -6252,9 +6925,9 @@ function updateCamera(dt, move){
      Reloading forces the gun out of the aim position until it finishes. */
   var adsTarget=(game.mode==='playing'&&player.ads&&player.reloading<=0)?1:0;
   if (player.reloading<=0)resetReloadParts();
-  player.adsT+=(adsTarget-player.adsT)*Math.min(1,dt*11);
+  player.adsT+=(adsTarget-player.adsT)*Math.min(1,dt*11*attachMods(player.weapon).adsSpeedMul);
   if (Math.abs(adsTarget-player.adsT)<0.002)player.adsT=adsTarget;
-  var wantFov=game.baseFov-curCfg().adsZoom*player.adsT;
+  var wantFov=game.baseFov-(curCfg().adsZoom+attachMods(player.weapon).adsZoomAdd)*player.adsT;
   if (Math.abs(camera.fov-wantFov)>0.01){ camera.fov=wantFov; camera.updateProjectionMatrix(); }
   var bobY=0,bobX=0;
   if (game.mode==='menu' && lobbyActive()){
@@ -6828,14 +7501,125 @@ function finishSurvival(){
    cinematic (house interior: TV news, screams outside, grab the
    Glock 19, run out the door), then free control on a street map
    (houses, road, barricades, flipped cars) fighting wandering
-   zombies with limited pistol ammo toward the camp gate. Entering
-   the gate loads the training ground for the first battle against
-   the original robots (waves 1-3); clearing it completes chapter 1.
-   Death respawns per segment (house door / training spawn).
+   zombies with limited pistol ammo toward the camp gate. Inside the
+   gate the doors shut, the player crosses the parade ground and
+   reports to the general (3D dialogue cutscene: recognised, briefed
+   on the outbreak, re-enlisted, issued AK-47/M4A1), and only then
+   enters the training ground for the first battle against the
+   original robots (waves 1-3); clearing it completes chapter 1.
+   Death respawns per segment (house door / training spawn) and never
+   replays the general dialogue.
    God mode works throughout (not PvP). */
 var story = null;
 var STORY_GATE = { x:0, z:-54 };
+var STORY_GENERAL = { x:0, z:-67 }; /* general NPC in front of the command tent */
 var STORY_ZOMBIE_SPOTS = [[-3,20],[4,6],[-4,-10],[3,-30],[-2,-44],[5,-38],[-5,-22],[2,32]];
+
+/* Low-poly human NPC for story scenes: the general (dress uniform, peaked
+   cap, gold epaulettes + medals, 「將軍」 nameplate), gate/tent guards
+   (helmet + rifle) and the hero (civilian jacket) in the dialogue cutscene.
+   Faces +z; armL/armR/head pivots are returned for gesture animation. */
+function buildStoryNPC(o){
+  var g=new THREE.Group();
+  function mat(c,r,m){ return new THREE.MeshStandardMaterial({
+    color:c, roughness:r===undefined?0.85:r, metalness:m||0 }); }
+  var uni=mat(o.uniform,0.8), pants=mat(o.pants,0.9), skin=mat(o.skin||0xc99a76,0.75),
+      dark=mat(0x1a1d22,0.55,0.4), gold=mat(0xd8a83a,0.35,0.85);
+  function part(w,h,d,m,x,y,z,parent){
+    var b=roundedBox(w,h,d,Math.min(0.05,w*0.3),m);
+    b.position.set(x,y,z); (parent||g).add(b); return b;
+  }
+  [-0.16,0.16].forEach(function(x){
+    part(0.2,0.82,0.23,pants,x,0.47,0);
+    part(0.21,0.11,0.34,dark,x,0.055,0.05); /* boot */
+  });
+  part(0.52,0.24,0.34,pants,0,0.98,0); /* pelvis */
+  var torso=part(0.64,0.74,0.4,uni,0,1.44,0);
+  part(0.56,0.09,0.42,dark,0,1.1,0); /* belt */
+  if (o.gold){
+    part(0.1,0.07,0.03,gold,0,1.1,0.22); /* belt buckle */
+    [0xc0272d,0x2e5d9e,0xd8a83a].forEach(function(c,i){ /* medals */
+      part(0.09,0.13,0.03,mat(c,0.4,0.6),-0.2+i*0.11,1.62,0.215);
+    });
+    part(0.05,0.6,0.02,gold,0.14,1.44,0.21); /* button placket */
+    [-0.14,0.14].forEach(function(x){ part(0.16,0.05,0.02,gold,x,1.78,0.21); }); /* collar tabs */
+  }
+  if (o.vest){
+    part(0.56,0.54,0.13,mat(0x33402c,0.9),0,1.46,0.24);
+    [-0.16,0,0.16].forEach(function(x){ part(0.13,0.18,0.06,mat(0x46543a,0.9),x,1.32,0.33); });
+  }
+  var headG=new THREE.Group(); headG.position.y=1.98; g.add(headG);
+  var head=new THREE.Mesh(new THREE.SphereGeometry(0.235,18,14),skin);
+  head.scale.set(0.92,1.06,0.96); head.castShadow=true; headG.add(head);
+  [-0.08,0.08].forEach(function(x){
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(0.028,8,8),dark);
+    eye.position.set(x,0.03,0.205); headG.add(eye);
+  });
+  if (o.hat==='cap'){ /* general's peaked cap */
+    var capTop=new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.245,0.17,18),uni);
+    capTop.position.y=0.24; capTop.castShadow=true; headG.add(capTop);
+    var band=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.25,0.06,18),gold);
+    band.position.y=0.16; headG.add(band);
+    part(0.4,0.035,0.24,dark,0,0.13,0.3,headG); /* brim */
+    var badge=new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8),gold);
+    badge.position.set(0,0.24,0.26); headG.add(badge);
+  } else if (o.hat==='helmet'){
+    var helm=new THREE.Mesh(new THREE.SphereGeometry(0.29,18,10,0,Math.PI*2,0,Math.PI*0.58),
+      mat(0x3d4c34,0.85));
+    helm.position.y=0.07; helm.scale.set(1,0.85,1.05); helm.castShadow=true; headG.add(helm);
+    part(0.54,0.045,0.56,mat(0x3d4c34,0.85),0,0.1,0,headG);
+  } else { /* hero hair */
+    var hair=new THREE.Mesh(new THREE.SphereGeometry(0.245,18,12,0,Math.PI*2,0,Math.PI*0.55),
+      mat(0x2c2118,0.95));
+    hair.position.set(0,0.05,-0.02); hair.scale.set(0.95,0.95,1); hair.castShadow=true; headG.add(hair);
+  }
+  var arms={};
+  [-1,1].forEach(function(side){
+    var sh=new THREE.Group(); sh.position.set(side*0.41,1.72,0); g.add(sh);
+    var pad=new THREE.Mesh(new THREE.SphereGeometry(0.17,12,10),uni);
+    pad.scale.set(1,0.85,1); pad.castShadow=true; sh.add(pad);
+    if (o.gold){ /* epaulette with stars */
+      part(0.3,0.045,0.24,gold,side*0.06,0.15,0,sh);
+      [-0.07,0.03].forEach(function(dx){
+        var star=new THREE.Mesh(new THREE.SphereGeometry(0.032,8,6),
+          mat(0xfff2c8,0.3,0.8));
+        star.position.set(side*0.06+dx,0.185,0); sh.add(star);
+      });
+    }
+    part(0.17,0.66,0.19,uni,0,-0.36,0,sh); /* sleeve */
+    var hand=new THREE.Mesh(new THREE.SphereGeometry(0.085,10,8),skin);
+    hand.position.set(0,-0.74,0); hand.castShadow=true; sh.add(hand);
+    sh.rotation.z=side*0.09;
+    arms[side<0?'armL':'armR']=sh;
+  });
+  if (o.rifle){ /* held diagonal across the chest */
+    var rifle=new THREE.Group();
+    part(0.07,0.11,0.95,dark,0,0,0,rifle);
+    part(0.05,0.16,0.09,dark,0,-0.12,0.05,rifle); /* magazine */
+    part(0.06,0.09,0.3,mat(0x5a4230,0.85),0,-0.02,-0.55,rifle); /* stock */
+    rifle.position.set(0.1,1.32,0.36); rifle.rotation.set(0.5,0.25,0.65);
+    g.add(rifle);
+    arms.armL.rotation.x=-0.85; arms.armR.rotation.x=-0.7;
+  }
+  if (o.nameplate){
+    var c=document.createElement('canvas'); c.width=256; c.height=96;
+    var ctx=c.getContext('2d');
+    ctx.fillStyle='rgba(10,14,10,0.78)'; ctx.fillRect(28,10,200,76);
+    ctx.strokeStyle='rgba(252,211,77,0.95)'; ctx.lineWidth=4;
+    ctx.strokeRect(30,12,196,72);
+    ctx.fillStyle='#fde68a'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font='900 52px "PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.fillText(o.nameplate,128,50);
+    var tex=new THREE.CanvasTexture(c);
+    if ('colorSpace' in tex) tex.colorSpace=THREE.SRGBColorSpace;
+    var spr=new THREE.Sprite(new THREE.SpriteMaterial({
+      map:tex, transparent:true, depthTest:true }));
+    spr.scale.set(1.45,0.54,1); spr.position.y=2.62; spr.renderOrder=18;
+    g.add(spr);
+  }
+  if (o.scale) g.scale.setScalar(o.scale);
+  return { group:g, parts:{ armL:arms.armL, armR:arms.armR, head:headG, torso:torso } };
+}
 
 function buildStreetMap(){
   var g=new THREE.Group();
@@ -6848,7 +7632,7 @@ function buildStreetMap(){
   function col(cx,cz,w,d,h){ return addCollider(cx,cz,w,d,h); }
 
   /* ground + road */
-  var groundM=new THREE.Mesh(new THREE.PlaneGeometry(150,150),
+  var groundM=new THREE.Mesh(new THREE.PlaneGeometry(210,210),
     new THREE.MeshStandardMaterial({ color:0x3d4438, roughness:1 }));
   groundM.rotation.x=-Math.PI/2; groundM.position.y=-0.03; groundM.receiveShadow=true; g.add(groundM);
   var roadTex=canvasTex(256,function(c,s){
@@ -6965,9 +7749,10 @@ function buildStreetMap(){
   });
   /* side fences keep the fight on the street */
   [-10.2,10.2].forEach(function(fx){
-    box(0.25,1.5,104,new THREE.MeshStandardMaterial({color:0x5c5648,roughness:1}),fx,0.75,-2);
-    col(fx,-2,0.5,104,1.5);
+    box(0.25,1.5,118,new THREE.MeshStandardMaterial({color:0x5c5648,roughness:1}),fx,0.75,5);
+    col(fx,5,0.5,118,1.5);
   });
+  col(0,68,180,1,6); /* invisible south boundary behind the house */
   /* barricades with a gap to slip through */
   var bagMat=new THREE.MeshStandardMaterial({ color:0x8a7a58, roughness:1 });
   [[-2.6,18],[2.6,-16]].forEach(function(cfg){
@@ -7032,8 +7817,8 @@ function buildStreetMap(){
 
   /* ----- camp gate at the north end ----- */
   var campWallMat=new THREE.MeshStandardMaterial({ color:0x5c6658, roughness:0.9 });
-  box(26,4.6,1.2,campWallMat,-17,2.3,-54); col(-17,-54,26,1.4,4.6);
-  box(26,4.6,1.2,campWallMat, 17,2.3,-54); col( 17,-54,26,1.4,4.6);
+  box(26,4.6,1.2,campWallMat,-17,2.3,-54); col(-47,-54,86,1.4,4.6);
+  box(26,4.6,1.2,campWallMat, 17,2.3,-54); col( 47,-54,86,1.4,4.6);
   box(1.1,5.6,1.4,campWallMat,-4.4,2.8,-54); col(-4.4,-54,1.3,1.6,5.6);
   box(1.1,5.6,1.4,campWallMat, 4.4,2.8,-54); col( 4.4,-54,1.3,1.6,5.6);
   var signTex=canvasTex(512,function(c,s){
@@ -7064,6 +7849,156 @@ function buildStreetMap(){
     new THREE.MeshBasicMaterial({ color:0xffd23e }));
   arrow.rotation.x=Math.PI; arrow.position.set(STORY_GATE.x,6.8,STORY_GATE.z); g.add(arrow);
 
+  /* ----- camp interior (north of the gate): parade ground, command tent,
+     side tents, truck, weapon rack, the general + guards ----- */
+  var campGround=new THREE.Mesh(new THREE.PlaneGeometry(33,28),
+    new THREE.MeshStandardMaterial({ color:0x595c4c, roughness:1 }));
+  campGround.rotation.x=-Math.PI/2; campGround.position.set(0,0.015,-67.5);
+  campGround.receiveShadow=true; g.add(campGround);
+  var pathM=new THREE.Mesh(new THREE.PlaneGeometry(5,15),
+    new THREE.MeshStandardMaterial({ color:0x6a6c5c, roughness:1 }));
+  pathM.rotation.x=-Math.PI/2; pathM.position.set(0,0.03,-61.5);
+  pathM.receiveShadow=true; g.add(pathM);
+  /* parade-ground painted lines */
+  var lineMat=new THREE.MeshBasicMaterial({ color:0xd8dcc8 });
+  [[0,-58.5,20,0.18],[0,-70,20,0.18],[-10,-64.25,0.18,11.5],[10,-64.25,0.18,11.5]]
+    .forEach(function(L){
+      var ln=new THREE.Mesh(new THREE.PlaneGeometry(L[2],L[3]),lineMat);
+      ln.rotation.x=-Math.PI/2; ln.position.set(L[0],0.04,L[1]); g.add(ln);
+    });
+  /* perimeter walls (join the gate wall, enclose the camp) */
+  [-16.5,16.5].forEach(function(wx){
+    box(1,4.6,27,campWallMat,wx,2.3,-67.5); col(wx,-67.5,1.4,27,4.6);
+  });
+  box(34,4.6,1,campWallMat,0,2.3,-81); col(0,-81,34,1.4,4.6);
+  /* sliding gate doors: open at start, shut behind the player */
+  var doorMat=new THREE.MeshStandardMaterial({ color:0x46543e, roughness:0.7, metalness:0.45 });
+  var doorL=box(3.9,3.7,0.18,doorMat,-6.1,1.85,-54.9);
+  var doorR=box(3.9,3.7,0.18,doorMat, 6.1,1.85,-54.9);
+  [-6.1,6.1].forEach(function(dx){
+    box(3.9,0.22,0.24,doorMat,dx,3.55,-54.9);
+  });
+  /* command tent */
+  var tentMat=new THREE.MeshStandardMaterial({ color:0x55663f, roughness:0.95 });
+  var tentDark=new THREE.MeshStandardMaterial({ color:0x42522f, roughness:0.95 });
+  box(11,2.7,6.5,tentMat,0,1.35,-75.5); col(0,-75.5,11.2,6.7,3.4);
+  var tentRoof=new THREE.Mesh(new THREE.ConeGeometry(8.1,2.6,4),tentDark);
+  tentRoof.position.set(0,4.0,-75.5); tentRoof.rotation.y=Math.PI/4;
+  tentRoof.scale.set(1,1,0.62); tentRoof.castShadow=true; g.add(tentRoof);
+  var tentDoor=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.5),
+    new THREE.MeshBasicMaterial({ color:0x141a10 }));
+  tentDoor.position.set(0,1.25,-72.22); g.add(tentDoor);
+  var hqTex=canvasTex(512,function(c,s){
+    c.fillStyle='#2e3a2c'; c.fillRect(0,0,s,s/2);
+    c.strokeStyle='#e8d88a'; c.lineWidth=8; c.strokeRect(14,14,s-28,s/2-28);
+    c.fillStyle='#f2e6b8'; c.font='bold 104px sans-serif'; c.textAlign='center';
+    c.fillText('指 揮 部',s/2,s/2-64);
+  });
+  hqTex.wrapS=hqTex.wrapT=THREE.ClampToEdgeWrapping;
+  var hqSign=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.35),
+    new THREE.MeshStandardMaterial({ map:hqTex, roughness:0.8 }));
+  hqSign.position.set(0,3.15,-72.2); g.add(hqSign);
+  /* flags flanking the command tent */
+  var campFlags=[];
+  [-6.8,6.8].forEach(function(fx){
+    box(0.09,6.4,0.09,new THREE.MeshStandardMaterial({color:0x8a8f96,roughness:0.4,metalness:0.7}),fx,3.2,-71.8);
+    var flag=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.15,8,1),
+      new THREE.MeshStandardMaterial({ color:0x2e5c38, roughness:0.9, side:THREE.DoubleSide }));
+    flag.position.set(fx+0.98,5.7,-71.8); flag.castShadow=true; g.add(flag);
+    campFlags.push(flag);
+    col(fx,-71.8,0.4,0.4,6.4);
+  });
+  /* side tents */
+  [[-11,-63],[11,-63],[-11,-72.5],[11,-72.5]].forEach(function(p){
+    box(5.4,2.1,4.6,tentMat,p[0],1.05,p[1]); col(p[0],p[1],5.6,4.8,2.6);
+    var r=new THREE.Mesh(new THREE.ConeGeometry(4.1,1.7,4),tentDark);
+    r.position.set(p[0],2.95,p[1]); r.rotation.y=Math.PI/4; r.scale.set(1,1,0.85);
+    r.castShadow=true; g.add(r);
+    var d=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.8),
+      new THREE.MeshBasicMaterial({ color:0x141a10 }));
+    d.position.set(p[0]+(p[0]<0?2.72:-2.72),0.9,p[1]);
+    d.rotation.y=p[0]<0?Math.PI/2:-Math.PI/2; g.add(d);
+  });
+  /* military truck */
+  var truck=new THREE.Group();
+  var truckMat=new THREE.MeshStandardMaterial({ color:0x4a5a3c, roughness:0.75, metalness:0.25 });
+  var tBed=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.5,4.6),truckMat);
+  tBed.position.set(0,1.35,-0.9); tBed.castShadow=tBed.receiveShadow=true; truck.add(tBed);
+  var tCab=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.5,1.7),truckMat);
+  tCab.position.set(0,1.25,2.3); tCab.castShadow=true; truck.add(tCab);
+  var tGlass=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.7,0.08),
+    new THREE.MeshStandardMaterial({ color:0x1c2733, roughness:0.25, metalness:0.6 }));
+  tGlass.position.set(0,1.6,3.16); truck.add(tGlass);
+  [[-1.05,2.2],[1.05,2.2],[-1.05,-2.2],[1.05,-2.2]].forEach(function(p){
+    var w=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.52,0.34,14),
+      new THREE.MeshStandardMaterial({ color:0x14161a, roughness:0.9 }));
+    w.rotation.z=Math.PI/2; w.position.set(p[0],0.52,p[1]); w.castShadow=true; truck.add(w);
+  });
+  truck.position.set(-11.5,0,-57.5); truck.rotation.y=0.35; g.add(truck);
+  col(-11.5,-57.5,3.4,7.6,2.4);
+  /* crates + sandbags */
+  [[7.8,-57.8],[8.7,-57.8],[8.25,-57.8,1.02],[-7.6,-69.5],[7.4,-69.8]].forEach(function(p){
+    box(0.95,0.95,0.95,new THREE.MeshStandardMaterial({color:0x5c6e42,roughness:0.9}),
+      p[0],p[2]?1.45:0.48,p[1],p[0]*0.3);
+    if (!p[2]) col(p[0],p[1],1.1,1.1,1.0);
+  });
+  [[-5.6,-59.5],[5.6,-59.5]].forEach(function(p){
+    box(3.2,0.85,0.9,bagMat,p[0],0.43,p[1]);
+    box(2.8,0.45,0.75,bagMat,p[0],1.05,p[1]);
+    col(p[0],p[1],3.3,1.0,1.3);
+  });
+  /* weapon rack beside the general: AK-47 / M4A1 waiting for the hero */
+  var rack=new THREE.Group();
+  var rackMat=new THREE.MeshStandardMaterial({ color:0x3a4038, roughness:0.7, metalness:0.4 });
+  [-0.85,0.85].forEach(function(x){
+    var leg=new THREE.Mesh(new THREE.BoxGeometry(0.09,1.15,0.5),rackMat);
+    leg.position.set(x,0.58,0); leg.castShadow=true; rack.add(leg);
+  });
+  var rackBar=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.08,0.08),rackMat);
+  rackBar.position.y=1.12; rack.add(rackBar);
+  [[-0.45,0x6e4a2a],[0.45,0x22262c]].forEach(function(cfg){ /* wood AK / black M4 */
+    var rifle=new THREE.Group();
+    var body=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.12,0.92),
+      new THREE.MeshStandardMaterial({ color:0x1d2126, roughness:0.5, metalness:0.6 }));
+    body.castShadow=true; rifle.add(body);
+    var stock=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.1,0.34),
+      new THREE.MeshStandardMaterial({ color:cfg[1], roughness:0.8 }));
+    stock.position.set(0,-0.03,-0.58); rifle.add(stock);
+    var mag=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.24,0.09),
+      new THREE.MeshStandardMaterial({ color:0x2c3036, roughness:0.6, metalness:0.5 }));
+    mag.position.set(0,-0.15,0.05); mag.rotation.x=0.35; rifle.add(mag);
+    rifle.position.set(cfg[0],0.78,0); rifle.rotation.x=-0.42;
+    rack.add(rifle);
+  });
+  rack.position.set(3.4,0,-66.6); rack.rotation.y=-0.5; g.add(rack);
+  col(3.4,-66.6,2.0,0.9,1.2);
+  /* floodlights so the camp reads at dusk */
+  [-8.5,8.5].forEach(function(fx){
+    box(0.16,6.2,0.16,new THREE.MeshStandardMaterial({color:0x2e3642,roughness:0.6,metalness:0.6}),fx,3.1,-60);
+    var head=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.3,0.22),
+      new THREE.MeshBasicMaterial({ color:0xfff0c0 }));
+    head.position.set(fx,6.3,-60); head.rotation.x=0.5; g.add(head);
+    col(fx,-60,0.4,0.4,6.2);
+  });
+  var campLight=new THREE.PointLight(0xffd9a0,55,42,1.7);
+  campLight.position.set(0,7,-65); g.add(campLight);
+  /* the general, guards, and the hero model for the dialogue cutscene */
+  var general=buildStoryNPC({ uniform:0x2e4632, pants:0x27392b, hat:'cap',
+    gold:true, nameplate:'將軍', scale:1.05 });
+  general.group.position.set(STORY_GENERAL.x,0,STORY_GENERAL.z);
+  g.add(general.group);
+  col(STORY_GENERAL.x,STORY_GENERAL.z,0.9,0.9,2.2);
+  var guards=[];
+  [[-3.4,-70.6,0],[3.4,-70.6,0],[-5.6,-56.6,0],[5.6,-56.6,0]].forEach(function(p){
+    var guard=buildStoryNPC({ uniform:0x44543a, pants:0x3a4a32, hat:'helmet',
+      vest:true, rifle:true });
+    guard.group.position.set(p[0],0,p[1]); guard.group.rotation.y=p[2];
+    g.add(guard.group); guards.push(guard);
+    col(p[0],p[1],0.8,0.8,2.1);
+  });
+  var heroNpc=buildStoryNPC({ uniform:0x5a4a38, pants:0x33404e, hat:'none' });
+  heroNpc.group.visible=false; g.add(heroNpc.group);
+
   /* ammo boxes along the road */
   var ammoBoxes=[];
   [[3,28],[-4,2],[4,-26],[-3,-42]].forEach(function(p){
@@ -7089,7 +8024,9 @@ function buildStreetMap(){
   }
 
   streetRefs={ tvMat:tvMat, beam:beam, arrow:arrow, ammoBoxes:ammoBoxes,
-               glockProp:glockProp, lampLight:lampLight };
+               glockProp:glockProp, lampLight:lampLight,
+               general:general, heroNpc:heroNpc, guards:guards,
+               campFlags:campFlags, doorL:doorL, doorR:doorR, gateCol:null };
   buildColliders=mapColliders.training;
   return g;
 }
@@ -7114,10 +8051,32 @@ var STORY_SUBS=[
   [17.5,'跑出家門，街道已經亂了。'],
   [20.5,'目標：活著抵達北邊的軍營大門。']
 ];
+/* Dialogue with the general inside the camp (after entering the gate,
+   before the training-ground battle). [speaker, line, camPos, lookAt] —
+   click / tap / Space advances, the skip button jumps to the battle. */
+var STORY_DIALOGUE=[
+  ['將軍','站住——等等，這張臉……你是阿哲？退伍三年的那個阿哲？',
+    [1.7,1.8,-64.1],[0,1.68,-67]],
+  ['主角','將軍，是我。外面全亂了，街上到處是僵屍，我是一路殺過來的。',
+    [-1.9,1.8,-66.9],[0,1.62,-64.55]],
+  ['將軍','你來得正好。病毒爆發不到三小時，半個城市就淪陷了——這座軍營，是附近最後的據點。',
+    [1.7,1.8,-64.1],[0,1.68,-67]],
+  ['將軍','我們人手嚴重不足，通訊也全斷了。阿哲，我以將軍的身分徵召你：立刻歸隊。',
+    [-1.7,1.85,-64.2],[0,1.7,-67]],
+  ['主角','……我等這句話，等很久了。槍給我，我上。',
+    [-1.9,1.8,-66.9],[0,1.62,-64.55]],
+  ['將軍','好！武器架上有 AK-47 和 M4A1，彈藥管夠。先去訓練場熱身——那裡有三波失控的戰鬥機器人，證明你的身手還在。',
+    [4.6,1.95,-63.2],[1.1,1.3,-66.6]],
+  ['主角','是，將軍！保證完成任務。',
+    [-1.9,1.8,-66.9],[0,1.62,-64.55]],
+  ['將軍','活著回來，士兵。打完訓練場，我還有更重要的任務交給你。',
+    [5.4,2.4,-61.6],[0,1.35,-66]]
+];
 function showStoryUI(on){
   $('storyObjective').classList.toggle('on',!!on);
   if (!on){
     $('storySub').classList.remove('on');
+    $('storySub').classList.remove('dlg');
     $('skipCineBtn').classList.remove('on');
   }
 }
@@ -7133,17 +8092,30 @@ function startStory(){
   fadeInScene();
   clearField(); resetPlayer();
   player.pos.set(0,0,56); player.yaw=0; player.pitch=0;
-  player.weapon='glock'; player.ammo=15;
-  player.ammoBy={ak:0,m4:0,glock:15,axe:0,pick:0};
+  player.weapon='glock'; player.ammo=effMag('glock');
+  player.ammoBy={ak:0,m4:0,glock:effMag('glock'),axe:0,pick:0};
   player.reserve={glock:15,m4:0,ak:0};
   game.wave=1;
   story={ phase:'cinematic', t:0, subIdx:-1, spawnT:18, done:false,
-          screamed:false, objT:0, groanT:3 };
+          screamed:false, objT:0, groanT:3, campEntered:false,
+          dlgIdx:-1, dlgT:0, dlgDur:0 };
   if (streetRefs){
     streetRefs.ammoBoxes.forEach(function(b){
       b.taken=false; b.group.visible=true;
     });
     if (streetRefs.glockProp) streetRefs.glockProp.visible=true;
+    /* reset the camp for a replay: gate open, marker back on the gate */
+    streetRefs.doorL.position.x=-6.1; streetRefs.doorR.position.x=6.1;
+    if (streetRefs.gateCol){
+      var gi=mapColliders.street.indexOf(streetRefs.gateCol);
+      if (gi>=0) mapColliders.street.splice(gi,1);
+      streetRefs.gateCol=null;
+    }
+    streetRefs.heroNpc.group.visible=false;
+    streetRefs.beam.position.set(STORY_GATE.x,15,STORY_GATE.z);
+    streetRefs.arrow.position.set(STORY_GATE.x,6.8,STORY_GATE.z);
+    streetRefs.general.parts.armR.rotation.set(0,0,0.09);
+    streetRefs.general.parts.armL.rotation.set(0,0,-0.09);
   }
   hideAllOverlays();
   showSurvivalUI(false);
@@ -7158,7 +8130,9 @@ function startStory(){
   sfx.wave();
 }
 function skipCinematic(){
-  if (story && story.phase==='cinematic') endCinematic();
+  if (!story) return;
+  if (story.phase==='cinematic') endCinematic();
+  else if (story.phase==='general') finishGeneralDialogue();
 }
 function endCinematic(){
   if (!story || story.phase!=='cinematic') return;
@@ -7178,19 +8152,74 @@ function endCinematic(){
   updateHUD();
   pauseIfPortrait();
 }
+/* Walked up to the general: cut to the 3D dialogue. The hero model takes
+   the player's place facing the general; HUD/touch controls hide, the
+   subtitle box shows speaker + line, click/tap/Space advances. */
+function startGeneralDialogue(){
+  if (!story || story.phase!=='street') return;
+  story.phase='general';
+  story.dlgIdx=-1; story.dlgT=0;
+  clearInputs(); keys={};
+  if (document.exitPointerLock) document.exitPointerLock();
+  game._wasLocked=false;
+  player.pos.set(0,0,-64.55); player.yaw=0; player.pitch=0;
+  if (streetRefs){
+    streetRefs.heroNpc.group.position.set(0,0,-64.55);
+    streetRefs.heroNpc.group.rotation.y=Math.PI; /* face the general */
+    streetRefs.heroNpc.group.visible=true;
+    streetRefs.heroNpc.parts.armR.rotation.set(0,0,0.09);
+    streetRefs.heroNpc.parts.armL.rotation.set(0,0,-0.09);
+    streetRefs.beam.visible=false; streetRefs.arrow.visible=false;
+  }
+  gun.visible=false;
+  hudEl.classList.remove('on');
+  $('touchUI').classList.remove('playing');
+  $('storyObjective').classList.remove('on');
+  $('storySub').classList.add('on');
+  $('storySub').classList.add('dlg');
+  $('skipCineBtn').textContent='跳過對話 ▸';
+  $('skipCineBtn').classList.add('on');
+  game.mode='cinematic';
+  fadeInScene();
+  advanceDialogue();
+}
+function advanceDialogue(){
+  if (!story || story.phase!=='general') return;
+  story.dlgIdx++;
+  if (story.dlgIdx>=STORY_DIALOGUE.length){ finishGeneralDialogue(); return; }
+  var line=STORY_DIALOGUE[story.dlgIdx];
+  story.dlgT=0;
+  story.dlgDur=clamp(2.6+line[1].length*0.13,3.4,7);
+  $('storySub').innerHTML='<span class="dlgSpeaker">'+line[0]+'</span>'+line[1]+
+    '<span class="dlgHint">點按繼續 ▸</span>';
+  sfx.pickup();
+}
+function finishGeneralDialogue(){
+  if (!story || story.phase!=='general') return;
+  $('storySub').classList.remove('on');
+  $('storySub').classList.remove('dlg');
+  $('skipCineBtn').classList.remove('on');
+  $('skipCineBtn').textContent='跳過過場 ▸';
+  if (streetRefs) streetRefs.heroNpc.group.visible=false;
+  enterCampArena();
+}
 function enterCampArena(){
   story.phase='arena';
   applyMap('training');
   fadeInScene();
   clearField();
   player.pos.set(0,0,16); player.yaw=0; player.pitch=0; player.hp=100;
-  player.weapon='ak'; player.ammo=30;
-  player.ammoBy={ak:30,m4:30,glock:15,axe:0,pick:0};
+  player.weapon='ak'; player.ammo=effMag('ak');
+  player.ammoBy=fullAmmoBy();
   applyWeaponVisual();
   game.wave=0; game.spawnQueue=[]; game.betweenT=0; game.spawnT=0;
+  game.mode='playing';
+  gun.visible=true;
+  hudEl.classList.add('on');
+  $('touchUI').classList.add('playing');
   showStoryUI(true);
   $('storyObjective').textContent='目標：守住訓練場，撐過 3 波怪物';
-  showBanner('抵達軍營','拿起步槍——第一場戰鬥開始',2.8);
+  showBanner('將軍的命令','拿起 AK-47——訓練場第一場戰鬥開始',2.8);
   sfx.wave();
   startWave(1);
   updateHUD();
@@ -7202,15 +8231,29 @@ function respawnStory(){
   if (story && story.phase==='arena'){
     clearField();
     player.pos.set(0,0,16); player.yaw=0;
-    player.weapon='ak'; player.ammo=30;
-    player.ammoBy={ak:30,m4:30,glock:15,axe:0,pick:0};
+    player.weapon='ak'; player.ammo=effMag('ak');
+    player.ammoBy=fullAmmoBy();
     applyWeaponVisual();
     game.betweenT=0;
     showBanner('你倒下了','在訓練場重新迎戰這一波',2);
     startWave(Math.max(1,game.wave));
   } else {
     player.pos.set(0,0,46); player.yaw=0;
-    player.weapon='glock'; player.ammo=15;
+    player.weapon='glock'; player.ammo=effMag('glock');
+    if (story && story.campEntered){ /* safety: reopen the gate */
+      story.campEntered=false;
+      if (streetRefs){
+        streetRefs.doorL.position.x=-6.1; streetRefs.doorR.position.x=6.1;
+        if (streetRefs.gateCol){
+          var gi=mapColliders.street.indexOf(streetRefs.gateCol);
+          if (gi>=0) mapColliders.street.splice(gi,1);
+          streetRefs.gateCol=null;
+        }
+        streetRefs.beam.visible=true; streetRefs.arrow.visible=true;
+        streetRefs.beam.position.set(STORY_GATE.x,15,STORY_GATE.z);
+        streetRefs.arrow.position.set(STORY_GATE.x,6.8,STORY_GATE.z);
+      }
+    }
     player.reserve.glock=Math.max(player.reserve.glock,15);
     applyWeaponVisual();
     /* push zombies back to their spots so the door is safe */
@@ -7272,10 +8315,55 @@ function updateStory(dt){
     if (t>=24) endCinematic();
     return;
   }
+  /* camp idle life: guards sway, flags wave, the general breathes */
+  if (streetRefs && (story.phase==='street' || story.phase==='general')){
+    var ct=game.time;
+    streetRefs.guards.forEach(function(grd,i){
+      grd.group.rotation.y=Math.sin(ct*0.6+i*1.7)*0.06;
+      grd.parts.head.rotation.y=Math.sin(ct*0.45+i*2.3)*0.22;
+    });
+    streetRefs.campFlags.forEach(function(flag,i){
+      flag.rotation.y=Math.sin(ct*2.1+i*1.4)*0.2;
+    });
+    streetRefs.general.group.position.y=Math.sin(ct*1.7)*0.012;
+    if (streetRefs.heroNpc.group.visible)
+      streetRefs.heroNpc.group.position.y=Math.sin(ct*1.9+1)*0.012;
+  }
+  if (story.phase==='general'){
+    story.dlgT+=dt;
+    if (story.dlgT>=story.dlgDur){ advanceDialogue(); return; }
+    var line=STORY_DIALOGUE[Math.max(0,story.dlgIdx)];
+    var k=clamp(story.dlgT/story.dlgDur,0,1);
+    k=k*k*(3-2*k);
+    var push=0.1*k; /* slow push-in over the line */
+    camera.position.set(
+      line[2][0]+(line[3][0]-line[2][0])*push,
+      line[2][1]+(line[3][1]-line[2][1])*push+Math.sin(game.time*0.9)*0.02,
+      line[2][2]+(line[3][2]-line[2][2])*push);
+    camera.lookAt(line[3][0],line[3][1],line[3][2]);
+    if (streetRefs){
+      var gen=streetRefs.general.parts, hero=streetRefs.heroNpc.parts;
+      var genSpeaking=line[0]==='將軍';
+      var gTarget=genSpeaking?-0.6+Math.sin(game.time*3.1)*0.16:0;
+      gen.armR.rotation.x+=(gTarget-gen.armR.rotation.x)*Math.min(1,dt*7);
+      gen.head.rotation.x=genSpeaking?Math.sin(game.time*2.3)*0.045:0;
+      if (story.dlgIdx===6){ /* hero salutes: 「是，將軍！」 */
+        hero.armR.rotation.x+=(-2.65-hero.armR.rotation.x)*Math.min(1,dt*6);
+        hero.armR.rotation.z+=(0.4-hero.armR.rotation.z)*Math.min(1,dt*6);
+      } else {
+        var hTarget=(!genSpeaking)?-0.35+Math.sin(game.time*2.8)*0.12:0;
+        hero.armL.rotation.x+=(hTarget-hero.armL.rotation.x)*Math.min(1,dt*7);
+        hero.armR.rotation.x+=(0-hero.armR.rotation.x)*Math.min(1,dt*6);
+        hero.armR.rotation.z+=(0.09-hero.armR.rotation.z)*Math.min(1,dt*6);
+      }
+      hero.head.rotation.x=(!genSpeaking)?Math.sin(game.time*2.5)*0.04:0;
+    }
+    return;
+  }
   if (story.phase!=='street') return;
   /* objective marker + distance */
   if (streetRefs){
-    streetRefs.arrow.position.y=6.8+Math.sin(game.time*2.6)*0.55;
+    streetRefs.arrow.position.y=(story.campEntered?4.6:6.8)+Math.sin(game.time*2.6)*0.55;
     streetRefs.arrow.rotation.y+=dt*1.8;
     streetRefs.beam.material.opacity=0.2+Math.sin(game.time*3)*0.08;
     streetRefs.ammoBoxes.forEach(function(b){
@@ -7294,12 +8382,15 @@ function updateStory(dt){
   story.objT-=dt;
   if (story.objT<=0){
     story.objT=0.2;
+    var tgt=story.campEntered?STORY_GENERAL:STORY_GATE;
     var dist=Math.round(Math.sqrt(
-      Math.pow(player.pos.x-STORY_GATE.x,2)+Math.pow(player.pos.z-STORY_GATE.z,2)));
-    $('storyObjective').textContent='目標：前往軍營大門 · 距離 '+dist+'m';
+      Math.pow(player.pos.x-tgt.x,2)+Math.pow(player.pos.z-tgt.z,2)));
+    $('storyObjective').textContent=story.campEntered
+      ? '目標：向將軍報到 · 距離 '+dist+'m'
+      : '目標：前往軍營大門 · 距離 '+dist+'m';
   }
-  /* zombie trickle + groans */
-  story.spawnT-=dt;
+  /* zombie trickle + groans (street only; the camp is secure) */
+  if (!story.campEntered) story.spawnT-=dt;
   if (story.spawnT<=0){
     story.spawnT=18;
     if (aliveCount()<5){
@@ -7313,7 +8404,7 @@ function updateStory(dt){
       }
     }
   }
-  story.groanT-=dt;
+  if (!story.campEntered) story.groanT-=dt;
   if (story.groanT<=0){
     story.groanT=rand(3,7);
     var nearZombie=enemies.some(function(e){
@@ -7322,9 +8413,33 @@ function updateStory(dt){
     });
     if (nearZombie) sfx.zombieGroan();
   }
-  /* entering the camp gate starts the training-ground battle */
-  if (game.mode==='playing' && player.pos.z<-52 && Math.abs(player.pos.x)<5)
-    enterCampArena();
+  /* through the gate: doors shut behind you, zombies are locked out,
+     and the objective becomes reporting to the general — the training
+     ground only starts after the dialogue with him */
+  if (game.mode==='playing' && !story.campEntered &&
+      player.pos.z<-55.2 && Math.abs(player.pos.x)<5){
+    story.campEntered=true;
+    clearField();
+    if (streetRefs){
+      streetRefs.beam.position.set(STORY_GENERAL.x,15,STORY_GENERAL.z);
+      streetRefs.arrow.position.set(STORY_GENERAL.x,5.4,STORY_GENERAL.z);
+    }
+    showBanner('進入軍營','大門在身後關上——去向將軍報到',2.6);
+    sfx.wave();
+    updateHUD();
+  }
+  if (story.campEntered && streetRefs){
+    var doorK=Math.min(1,dt*1.6);
+    streetRefs.doorL.position.x+=(-1.95-streetRefs.doorL.position.x)*doorK;
+    streetRefs.doorR.position.x+=( 1.95-streetRefs.doorR.position.x)*doorK;
+    if (!streetRefs.gateCol && streetRefs.doorL.position.x>-2.6){
+      streetRefs.gateCol={ x1:-4,x2:4,z1:-55.4,z2:-54.4,h:3.7 };
+      mapColliders.street.push(streetRefs.gateCol);
+    }
+    var gdx=player.pos.x-STORY_GENERAL.x, gdz=player.pos.z-STORY_GENERAL.z;
+    if (game.mode==='playing' && gdx*gdx+gdz*gdz<5.6*5.6)
+      startGeneralDialogue();
+  }
 }
 
 /* ================= Flow ================= */
@@ -7341,7 +8456,7 @@ function clearField(){
 }
 function resetPlayer(){
   player.pos.set(0,0,currentMapId==='forest'?68:16); player.velY=0; player.yaw=0; player.pitch=0;
-  player.hp=100; player.weapon='ak'; player.ammoBy={ak:30,m4:30,glock:15,axe:0,pick:0}; player.ammo=30; player.semiLatch=false;
+  player.hp=100; player.weapon='ak'; player.ammoBy=fullAmmoBy(); player.ammo=effMag('ak'); player.semiLatch=false;
   player.reserve={glock:0,m4:0,ak:0};
   player.reloading=0; player.fireCd=0; player.switchT=0; player.deadT=0; player.respawnDelay=1.5;
   clearRecoil(); recoil=0;
@@ -7464,7 +8579,7 @@ function startDuoMatch(mode, netState){
 function respawnPlayer(){
   clearInputs(); clearRecoil(); recoil=0;
   player.velY=0; player.pitch=0; player.reloading=0; player.switchT=0;
-  player.ammo=curCfg().mag; player.ammoBy[player.weapon]=player.ammo;
+  player.ammo=curMag(); player.ammoBy[player.weapon]=player.ammo;
   player.hurtT=9; player.adsT=0; player.deadT=0;
   if (game.playMode==='pvp'){
     /* 重生在自己隊伍的出生側，面向戰場中央 */
@@ -8036,6 +9151,12 @@ $('survivalStartBtn').addEventListener('click',startSurvival);
 $('hubStoryBtn').addEventListener('click',function(){ setHubChoice('story'); });
 $('storyStartBtn').addEventListener('click',startStory);
 $('skipCineBtn').addEventListener('click',skipCinematic);
+$('storySub').addEventListener('click',function(){
+  if (story && story.phase==='general') advanceDialogue();
+});
+$('lobbyAttachBtn').addEventListener('click',openAttachPanel);
+$('pauseAttachBtn').addEventListener('click',openAttachPanel);
+$('attachCloseBtn').addEventListener('click',closeAttachPanel);
 $('craftBtn').addEventListener('click',function(){ toggleCraft(); });
 $('craftCloseBtn').addEventListener('click',function(){ toggleCraft(false); });
 $('inv-bandage').addEventListener('click',useBandage);
@@ -8075,7 +9196,7 @@ function resize(){
   var w=window.innerWidth,h=window.innerHeight;
   camera.aspect=w/h;
   game.baseFov=(w<h)?80:72;
-  camera.fov=game.baseFov-curCfg().adsZoom*player.adsT;
+  camera.fov=game.baseFov-(curCfg().adsZoom+attachMods(player.weapon).adsZoomAdd)*player.adsT;
   camera.updateProjectionMatrix();
   renderer.setSize(w,h);
   gunBase.x=(w<h)?0.115:0.15;
@@ -8118,6 +9239,7 @@ function frame(nowMs){
         updateParticles(STEP);
         updateTracers(STEP);
         updateCamera(STEP,move);
+        updateLaser();
         /* ambient */
         beaconMat.emissiveIntensity=1.7+Math.sin(game.time*3.4)*0.9;
         beaconLight.intensity=18+Math.sin(game.time*3.4)*8;

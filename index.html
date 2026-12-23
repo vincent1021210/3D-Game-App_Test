@@ -613,7 +613,7 @@
   .attachOpt.selected span { color:#c9ecd2; }
   .attachCard .buttonStack { align-items:center; }
   /* 暫停畫面：官方代碼兌換 + 已解鎖功能開關 */
-  .codePanel { max-width:340px; margin:0 auto 14px; text-align:left;
+  .codePanel { max-width:min(440px,100%); margin:0 auto 14px; text-align:left;
     background:rgba(255,210,62,.07); border:1px solid rgba(255,210,62,.4); padding:12px 14px; }
   .codePanel .fieldLabel { color:#ffe0a6; }
   .codePanel .joinRow { grid-template-columns:1fr auto; }
@@ -624,6 +624,23 @@
   .codeToggleBtn { width:100%; max-width:none; margin-top:4px; }
   .codeToggleBtn.on { background:rgba(255,210,62,.22); border-color:#ffd23e; color:#ffe9a8; }
   .codeNote { font-size:12.5px; line-height:1.55; color:#b9c9dd; margin:8px 0 0; }
+  /* 上帝功能細選項：六個獨立開關（總開關關閉/對打模式時整區變淡表示停用） */
+  .godOpts { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px; }
+  .godOpts.inactive { opacity:.45; }
+  .godOptBtn { pointer-events:auto; cursor:pointer; font-family:inherit; text-align:left;
+    background:rgba(16,24,38,.85); border:1px solid rgba(255,255,255,.2);
+    color:#e6eef8; padding:9px 11px; min-height:44px; }
+  .godOptBtn strong { display:block; font-size:14.5px; letter-spacing:.03em; }
+  .godOptBtn .godOptState { float:right; font-style:normal; font-weight:900; color:#8fa3bd; }
+  .godOptBtn span { display:block; font-size:11.5px; line-height:1.45; color:#a9bcd4; margin-top:2px; }
+  .godOptBtn.on { background:rgba(255,210,62,.18); border-color:#ffd23e; }
+  .godOptBtn.on .godOptState { color:#ffd23e; }
+  .godOptBtn.on span { color:#f3dfae; }
+  .godRegenRow { grid-column:1 / -1; display:flex; align-items:center; gap:10px;
+    background:rgba(16,24,38,.6); border:1px solid rgba(255,255,255,.14); padding:4px 11px; }
+  .godRegenRow label { flex:none; font-size:13px; font-weight:700; color:#dbe7f5; }
+  .godRegenRow input[type=range] { flex:1; min-width:0; accent-color:#ffd23e; height:36px; }
+  .godRegenVal { flex:none; font-size:13px; font-weight:800; color:#ffe9a8; min-width:72px; text-align:right; }
   /* HUD：上帝功能啟用標示 */
   #godHud { position:absolute; top:calc(82px + env(safe-area-inset-top,0px)); right:16px;
     display:none; background:rgba(60,44,4,.62); border:1px solid rgba(255,210,62,.75);
@@ -833,7 +850,7 @@
     <div class="partnerTop"><span id="partnerName">AI 隊友</span><span id="partnerStatus">存活</span></div>
     <div id="partnerHpWrap"><div id="partnerHpBar"></div></div>
   </div>
-  <div id="godHud" aria-live="polite">上帝功能啟用中 · 自動鎖頭</div>
+  <div id="godHud" aria-live="polite">上帝功能啟用中</div>
   <div id="survHud">
     <div id="survQuest" aria-live="polite">任務</div>
     <div id="survDock">
@@ -1101,7 +1118,20 @@
       <div class="codeStatus" id="codeStatus" aria-live="polite"></div>
       <div id="godToggleRow" class="hiddenPanel">
         <button type="button" class="secondaryBtn codeToggleBtn" id="godToggleBtn" aria-pressed="false">上帝功能：關</button>
-        <p class="codeNote" id="godNote">上帝功能（自動鎖頭）：準心會不斷平滑對準離你最近的敵人頭部，擊殺後自動改鎖下一隻；躲在掩體後面、頭被擋住的敵人不優先鎖，會先鎖看得到頭的最近一隻，全部都躲在掩體後面時才鎖最近的那隻。沒有怪物時視角自動回到水平。鎖定中手動轉向會暫時讓位給鎖定，移動、射擊、換彈照常。拿斧頭或小刀時按攻擊，會瞬間衝到鎖定的敵人面前一擊擊殺再瞬移回原位（沒有敵人時照常揮砍）。單人、AI組隊與真人合作皆可用；對打模式（真人與電腦陪玩皆同）不適用，會自動停用。</p>
+        <div class="godOpts inactive" id="godOpts">
+          <button type="button" class="godOptBtn on" data-god-opt="aim" aria-pressed="true"><strong>自動瞄準頭<em class="godOptState">開</em></strong><span>準心自動對準看得到的最近敵人頭部，全部躲在掩體後才鎖最近的那隻；沒敵人時視角回水平</span></button>
+          <button type="button" class="godOptBtn on" data-god-opt="dash" aria-pressed="true"><strong>斧頭和小刀衝擊攻擊<em class="godOptState">開</em></strong><span>拿斧頭/小刀按攻擊，瞬間衝到敵人面前一擊擊殺再瞬移回原位</span></button>
+          <button type="button" class="godOptBtn" data-god-opt="regen" aria-pressed="false"><strong>自動回復血量<em class="godOptState">關</em></strong><span>每秒自動回復血量，回復量在下面自己選</span></button>
+          <button type="button" class="godOptBtn" data-god-opt="xray" aria-pressed="false"><strong>透視<em class="godOptState">關</em></strong><span>掩體後的敵人整隻亮紅光，紅線指向每隻敵人（隊友不亮）</span></button>
+          <div class="godRegenRow">
+            <label for="godRegenRate">回復量</label>
+            <input type="range" id="godRegenRate" min="1" max="50" step="1" value="10" aria-label="每秒回復血量" />
+            <span class="godRegenVal" id="godRegenVal">每秒 10 點</span>
+          </div>
+          <button type="button" class="godOptBtn" data-god-opt="pierce" aria-pressed="false"><strong>穿透<em class="godOptState">關</em></strong><span>子彈穿過掩體/牆，打中後方的對手或怪物</span></button>
+          <button type="button" class="godOptBtn" data-god-opt="autofire" aria-pressed="false"><strong>自動開槍<em class="godOptState">關</em></strong><span>準心對準怪物就自動開火，離開或打死就停（斧頭/小刀不觸發）</span></button>
+        </div>
+        <p class="codeNote" id="godNote">上面六個細選項可各自開/關，設定會保存；上帝功能總開關關閉時全部停用。單人、AI組隊、生存、劇情與真人合作皆可用；對打模式（真人與電腦陪玩皆同）全部停用。</p>
       </div>
     </div>
     <div class="buttonStack">
@@ -5902,23 +5932,38 @@ var partner = null; /* second player: remote human online, or AI in local fallba
 /* ================= 官方代碼 / 上帝功能 =================
    暫停畫面輸入官方代碼解鎖功能；之後要加新功能，只要在 OFFICIAL_CODES
    多加一組「代碼 -> feature」對應，再實作該 feature 的效果即可。
-   解鎖與開關狀態存在 localStorage，下次開啟遊戲仍保留。
-   上帝功能（自動鎖頭）：啟用時視角不斷平滑對準離玩家最近的存活敵人
-   頭部（無人機對準其弱點眼睛），目標死亡後自動改鎖最近的下一隻；
-   躲在掩體後面、頭部被擋住的敵人不優先鎖定——先鎖看得到頭的
-   最近一隻，全部敵人都被掩體擋住時才鎖全部裡面最近的一隻（準心
-   指向其頭部方向，等他露頭或玩家移動後自然命中）。沒有怪物時
-   俯仰平滑回到水平（保持目前朝向）。鎖定中手動轉向讓位
-   給鎖定（applyLookInput 會忽略），無目標時可左右轉向、俯仰自動回正。
-   公平性：對打模式（真人與電腦陪玩皆同）一律停用，只在單人與合作
-   打怪物時生效。 */
+   解鎖、總開關與細選項狀態存在 localStorage，下次開啟遊戲仍保留。
+   上帝功能有總開關＋六個細選項，各自獨立開/關，總開關關閉時全部
+   停用（設定保留）：
+   1) aim 自動瞄準頭：視角不斷平滑對準離玩家最近的存活敵人頭部
+      （無人機對準其弱點眼睛），目標死亡後自動改鎖最近的下一隻；
+      躲在掩體後面、頭部被擋住的敵人不優先鎖定——先鎖看得到頭的
+      最近一隻，全部敵人都被掩體擋住時才鎖最近的那隻。沒有怪物時
+      俯仰平滑回到水平。鎖定中手動轉向讓位給鎖定（applyLookInput
+      會忽略），無目標時可左右轉向、俯仰自動回正。
+   2) dash 斧頭和小刀衝擊攻擊：近戰瞬殺瞬移（見 startGodDash）。
+      目標沿用 1) 的鎖定規則，所以 aim 關、dash 開時仍會追蹤目標，
+      只是不轉動視角。
+   3) regen 自動回復血量：每秒回復 regenRate 點（1~50，玩家自選）。
+   4) xray 透視：敵對生物整隻亮紅光（穿牆可見）＋紅線指向每隻
+      敵人；隊友不亮（見 updateGodXray）。
+   5) pierce 穿透：子彈穿過掩體/牆打中後方的對手或怪物
+      （shoot() 判定忽略掩體遮擋）。
+   6) autofire 自動開槍：準心對準敵對生物就自動開火（依武器射速，
+      半自動自動連點、AWM 拉栓照舊），準心離開或目標死亡就停；
+      換彈中不開火、彈匣空了自動換彈；拿斧頭/小刀不觸發。
+      與穿透組合時隔牆對準也開槍。
+   預設 1、2 開（維持原本上帝功能行為），3~6 關。
+   公平性：對打模式（真人與電腦陪玩皆同）一律全部停用，只在單人
+   與合作打怪物時生效。 */
 var OFFICIAL_CODES = {
   'STEELGOD': { feature:'god', name:'上帝功能' }
 };
-var codeFeatures = { god:{ unlocked:false, enabled:false } };
+var GOD_OPT_KEYS = ['aim','dash','regen','xray','pierce','autofire'];
+var codeFeatures = { god:{ unlocked:false, enabled:false,
+  opts:{ aim:true, dash:true, regen:false, regenRate:10, xray:false, pierce:false, autofire:false } } };
 var godTarget = null;      /* enemy currently locked onto, or null */
 var godBlockedT = 0;       /* how long the locked target's head has been behind cover */
-var godHudText = '';
 (function loadCodeFeatures(){
   try {
     var raw = window.localStorage.getItem('steel-frontline-official-codes-v1');
@@ -5928,6 +5973,15 @@ var godHudText = '';
       if (saved && saved[key]){
         codeFeatures[key].unlocked = !!saved[key].unlocked;
         codeFeatures[key].enabled = !!saved[key].enabled && codeFeatures[key].unlocked;
+        /* 細選項：舊存檔沒有 opts 時用預設（aim/dash 開、其餘關） */
+        var so=saved[key].opts, to=codeFeatures[key].opts;
+        if (so && to){
+          GOD_OPT_KEYS.forEach(function(k){
+            if (typeof so[k]==='boolean') to[k]=so[k];
+          });
+          if (typeof so.regenRate==='number' && isFinite(so.regenRate))
+            to.regenRate=clamp(Math.round(so.regenRate),1,50);
+        }
       }
     });
   } catch (e) { /* localStorage 不可用（隱私模式等）時照常遊玩，只是不保留 */ }
@@ -5942,6 +5996,10 @@ function godApplicable(){ return game.playMode!=='pvp'; }
 function godActive(){
   return codeFeatures.god.unlocked && codeFeatures.god.enabled && godApplicable();
 }
+/* 細選項是否正在生效：總開關開＋該選項開＋非對打模式 */
+function godOpt(key){
+  return godActive() && !!codeFeatures.god.opts[key];
+}
 function refreshGodUI(){
   var row=$('godToggleRow'), btn=$('godToggleBtn'), hud=$('godHud');
   if (!row || !btn || !hud) return;
@@ -5952,7 +6010,24 @@ function refreshGodUI(){
   btn.classList.toggle('on', codeFeatures.god.enabled && applicable);
   btn.textContent = !applicable
     ? '上帝功能：對打模式停用中'
-    : ('上帝功能：'+(codeFeatures.god.enabled ? '開（自動鎖頭）' : '關'));
+    : ('上帝功能：'+(codeFeatures.god.enabled ? '開' : '關'));
+  /* 細選項按鈕與回復量滑桿（總開關關閉/對打時整區變淡，但仍可先設定） */
+  var optsEl=$('godOpts');
+  if (optsEl){
+    optsEl.classList.toggle('inactive', !(codeFeatures.god.enabled && applicable));
+    var optBtns=optsEl.querySelectorAll('[data-god-opt]');
+    for (var i=0;i<optBtns.length;i++){
+      var key=optBtns[i].getAttribute('data-god-opt');
+      var on=!!codeFeatures.god.opts[key];
+      optBtns[i].classList.toggle('on', on);
+      optBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      var state=optBtns[i].querySelector('.godOptState');
+      if (state) state.textContent = on ? '開' : '關';
+    }
+    var slider=$('godRegenRate'), val=$('godRegenVal');
+    if (slider) slider.value=codeFeatures.god.opts.regenRate;
+    if (val) val.textContent='每秒 '+codeFeatures.god.opts.regenRate+' 點';
+  }
   var showHud = godActive() && (game.mode==='playing' || game.mode==='paused');
   hud.classList.toggle('on', showHud);
   if (!showHud){
@@ -5976,7 +6051,8 @@ function redeemOfficialCode(){
   input.value='';
   status.className='codeStatus ok';
   status.textContent=(already?'此代碼已兌換過：':'兌換成功！已解鎖')+entry.name+
-    (godApplicable() ? '，已開啟。' : '；對打模式不適用，回到單人／合作模式會自動生效。');
+    (godApplicable() ? '，已開啟。細選項在下面自己選要開什麼。'
+                     : '；對打模式不適用，回到單人／合作模式會自動生效。');
   refreshGodUI();
 }
 function enemyHeadPoint(e){
@@ -6010,9 +6086,13 @@ function godHeadVisible(e, head){
   return true;
 }
 function updateGodAim(dt){
-  if (!godActive() || game.mode!=='playing'){
+  /* aim 或 dash 任一開著都要追蹤目標（dash 靠它選瞬殺對象）；
+     只有 aim 開著才轉動視角。兩個都關就完全不追蹤。 */
+  var aimOn=godOpt('aim');
+  if ((!aimOn && !godOpt('dash')) || game.mode!=='playing'){
     if (godTarget){ godTarget=null; }
     godBlockedT=0;
+    var chOff=$('crosshair'); if (chOff) chOff.classList.remove('god');
     return;
   }
   /* 選目標：先用視線判定分成「看得到頭」與「躲在掩體後面」兩組，
@@ -6046,7 +6126,12 @@ function updateGodAim(dt){
     godBlockedT=0;
     if (best!==godTarget && bestD2 < curD2*0.72) godTarget=best;
   }
-  var hud=$('godHud'), ch=$('crosshair');
+  var ch=$('crosshair');
+  if (!aimOn){
+    /* 只追蹤不轉視角（dash 專用）；準心不亮金色 */
+    if (ch) ch.classList.remove('god');
+    return;
+  }
   if (godTarget){
     var head=enemyHeadPoint(godTarget);
     var tx=head.x-player.pos.x, ty=head.y-(player.pos.y+1.65), tz=head.z-player.pos.z;
@@ -6063,18 +6148,12 @@ function updateGodAim(dt){
     player.yaw+=dyaw*k;
     player.pitch+=(wantPitch-player.pitch)*k;
     if (ch) ch.classList.add('god');
-    if (godTarget._godVis){
-      if (godHudText!=='lock'){ godHudText='lock'; hud.textContent='上帝功能啟用中 · 鎖定看得到的最近敵人頭部'; }
-    } else if (godHudText!=='cover'){
-      godHudText='cover'; hud.textContent='上帝功能啟用中 · 敵人都在掩體後，鎖定最近敵人方向';
-    }
   } else {
     /* 沒有怪物：俯仰平滑回到水平，朝向保持不變 */
     var level=-recoilPitch;
     player.pitch+=(level-player.pitch)*(1-Math.exp(-dt*6));
     if (Math.abs(player.pitch-level)<0.0005) player.pitch=level;
     if (ch) ch.classList.remove('god');
-    if (godHudText!=='level'){ godHudText='level'; hud.textContent='上帝功能啟用中 · 無敵人，視角回水平'; }
   }
 }
 /* 上帝功能＋近戰（斧頭/小刀）瞬殺：按攻擊瞬間衝到鎖定敵人正前方
@@ -6179,6 +6258,127 @@ function updateGodDash(dt){
       burst(player.pos.x,player.pos.y+1.2,player.pos.z,12,0xffd23e,1.8,0.35,1,0.5);
       godDash=null; godDashFov=0;
       godTarget=null;   /* 下一幀上帝鎖定自動改鎖最近的下一隻 */
+    }
+  }
+  return true;
+}
+/* 上帝功能細選項「透視」：敵對生物（存活中的怪物/僵屍/無人機）整隻
+   換成穿牆可見的紅色發光材質（depthTest 關閉），並用紅線從玩家
+   指向每隻敵人。只亮敵對生物——隊友（真人/AI）不變紅；對打模式
+   上帝功能全停用，所以不會透視真人對手。材質在關閉/敵人死亡/
+   離開戰鬥時逐一還原，不影響原本的受擊閃紅與血條。 */
+var godXrayMat=null, godXrayLines=null, godXrayPos=null;
+var godXrayTracked=[];   /* 目前被換成紅光材質的敵人 */
+var GOD_XRAY_MAX=160;    /* 紅線最多條數（敵人再多也只畫前 160 條） */
+function godXrayApply(e){
+  if (e._xray) return;
+  e._xray=[];
+  e.group.traverse(function(o){
+    if (o.isMesh){
+      e._xray.push({ mesh:o, mat:o.material, order:o.renderOrder });
+      o.material=godXrayMat;
+      o.renderOrder=999;
+    }
+  });
+  godXrayTracked.push(e);
+}
+function godXrayRestore(e){
+  if (!e._xray) return;
+  e._xray.forEach(function(r){
+    r.mesh.material=r.mat;
+    r.mesh.renderOrder=r.order;
+  });
+  e._xray=null;
+}
+function updateGodXray(){
+  var on=godOpt('xray') && (game.mode==='playing' || game.mode==='paused');
+  if (on && !godXrayMat){
+    godXrayMat=new THREE.MeshBasicMaterial({ color:0xff2a1e, transparent:true,
+      opacity:0.62, depthTest:false, depthWrite:false });
+    godXrayPos=new Float32Array(GOD_XRAY_MAX*6);
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(godXrayPos,3));
+    godXrayLines=new THREE.LineSegments(geo,
+      new THREE.LineBasicMaterial({ color:0xff2a1e, transparent:true,
+        opacity:0.75, depthTest:false, depthWrite:false }));
+    godXrayLines.renderOrder=998;
+    godXrayLines.frustumCulled=false;
+    godXrayLines.visible=false;
+    scene.add(godXrayLines);
+  }
+  if (!on){
+    if (godXrayTracked.length){
+      godXrayTracked.forEach(godXrayRestore);
+      godXrayTracked=[];
+    }
+    if (godXrayLines) godXrayLines.visible=false;
+    return;
+  }
+  /* 死了/被移除的敵人先還原材質，死亡動畫照常 */
+  for (var i=godXrayTracked.length-1;i>=0;i--){
+    var te=godXrayTracked[i];
+    if (te.state!=='alive' || enemies.indexOf(te)<0){
+      godXrayRestore(te);
+      godXrayTracked.splice(i,1);
+    }
+  }
+  var n=0, eyeY=player.pos.y+1.55;
+  for (var j=0;j<enemies.length;j++){
+    var e=enemies[j];
+    if (e.state!=='alive') continue;
+    godXrayApply(e);
+    if (n<GOD_XRAY_MAX){
+      var p=e.group.position;
+      var cy=(e.type==='drone') ? p.y : p.y+1.25*e.cfg.scale;
+      var o=n*6;
+      godXrayPos[o]=player.pos.x; godXrayPos[o+1]=eyeY; godXrayPos[o+2]=player.pos.z;
+      godXrayPos[o+3]=p.x; godXrayPos[o+4]=cy; godXrayPos[o+5]=p.z;
+      n++;
+    }
+  }
+  godXrayLines.geometry.setDrawRange(0,n*2);
+  godXrayLines.geometry.attributes.position.needsUpdate=true;
+  godXrayLines.visible=n>0;
+}
+/* 上帝功能細選項「自動開槍」：準心（畫面中央射線，與 shoot() 相同
+   起點與方向、不含散布）是否正對準存活的敵對生物。掩體擋在中間時
+   不算對準；「穿透」開著時忽略掩體，隔牆對準也算（子彈打得到）。
+   地面擋住仍不算。隊友不觸發，對打模式上帝功能停用也不會觸發。 */
+function godCrosshairOnEnemy(){
+  var aimPitch=effectivePitch(), aimYaw=effectiveYaw();
+  _godEye.copy(camera.position);
+  _godDir.set(-Math.sin(aimYaw)*Math.cos(aimPitch),
+              Math.sin(aimPitch),
+              -Math.cos(aimYaw)*Math.cos(aimPitch));
+  var bestT=140;
+  for (var i=0;i<enemies.length;i++){
+    var e=enemies[i];
+    if (e.state!=='alive') continue;
+    var p=e.group.position, s=e.cfg.scale, t;
+    if (e.type==='drone'){
+      t=raySphere(_godEye,_godDir,_v1.set(p.x,p.y,p.z),0.52*s);
+      if (t>0 && t<bestT) bestT=t;
+      t=raySphere(_godEye,_godDir,
+        _v2.set(p.x-Math.sin(e.group.rotation.y)*-0.44*s,p.y,
+                p.z-Math.cos(e.group.rotation.y)*-0.44*s),0.2*s);
+      if (t>0 && t<bestT) bestT=t;
+    } else {
+      t=raySphere(_godEye,_godDir,_v1.set(p.x,p.y+1.32*s,p.z),
+                  (e.type==='heavy'?0.78:0.56)*s);
+      if (t>0 && t<bestT) bestT=t;
+      t=raySphere(_godEye,_godDir,_v2.set(p.x,p.y+1.98*s,p.z),0.34*s);
+      if (t>0 && t<bestT) bestT=t;
+    }
+  }
+  if (bestT>=140) return false;
+  if (_godDir.y<-0.001){
+    var gt=-_godEye.y/_godDir.y;
+    if (gt>0 && gt<bestT) return false;   /* 準心先打到地面 */
+  }
+  if (!godOpt('pierce')){
+    for (var j=0;j<colliders.length;j++){
+      var ct=rayBox(_godEye,_godDir,colliders[j]);
+      if (ct>0 && ct<bestT) return false; /* 掩體擋在準心與敵人之間 */
     }
   }
   return true;
@@ -6591,7 +6791,7 @@ function clearRecoil(){
    lock overrides it. */
 function scopeSway(){
   if (player.weapon!=='awm' || player.adsT<0.4 || game.mode!=='playing') return null;
-  if (typeof godActive==='function' && godActive() && godTarget) return null;
+  if (typeof godOpt==='function' && godOpt('aim') && godTarget) return null;
   var amp=0.0026*attachMods('awm').swayMul*clamp((player.adsT-0.4)/0.6,0,1);
   var t=game.time;
   return { yaw:Math.sin(t*1.25)*amp+Math.sin(t*2.7)*amp*0.35,
@@ -6619,9 +6819,10 @@ function resyncRecovery(){
   recoilFromYaw=recoilYaw/f;
 }
 function applyLookInput(dYaw,dPitch){
-  /* 上帝功能鎖定中：手動轉向讓位給鎖定，避免準心被拉走又彈回來打架；
-     沒有目標時可左右轉向，俯仰由 updateGodAim 平滑帶回水平 */
-  if (godActive() && game.mode==='playing'){
+  /* 上帝功能「自動瞄準頭」鎖定中：手動轉向讓位給鎖定，避免準心被拉走
+     又彈回來打架；沒有目標時可左右轉向，俯仰由 updateGodAim 帶回水平。
+     細選項 aim 關閉時完全手動轉向（其他細選項不影響視角）。 */
+  if (godOpt('aim') && game.mode==='playing'){
     if (godTarget && godTarget.state==='alive') return;
     dPitch=0;
   }
@@ -6742,22 +6943,38 @@ function shoot(){
       if (th2>0&&th2<bestT){bestT=th2;hitEnemy=null;hitPartner=true;hitRemote=ent;hitHead=true;}
     });
   }
-  var wallT=260;
+  var coverT=260;
   colliders.forEach(function(c){
     var t=rayBox(origin,dir,c);
-    if (t>0&&t<wallT)wallT=t;
+    if (t>0&&t<coverT)coverT=t;
   });
+  var groundT=260;
   if (dir.y<-0.001){
     var gt=-origin.y/dir.y;
-    if (gt>0&&gt<wallT)wallT=gt;
+    if (gt>0)groundT=gt;
   }
-  var endT=Math.min(bestT,wallT,260);
+  var wallT=Math.min(coverT,groundT);
+  /* 上帝功能細選項「穿透」：子彈穿過掩體/牆打中後方的對手或怪物，
+     命中判定忽略掩體遮擋（地面仍擋）。對打模式上帝功能停用，
+     pierce 永遠為 false，真人對手不會被隔牆打。 */
+  var pierce=godOpt('pierce');
+  var hitLimit=pierce?Math.min(groundT,260):wallT;
+  var didHit=(hitEnemy || hitPartner) && bestT<=hitLimit;
+  var endT;
+  if (didHit) endT=bestT;                     /* 打中：曳光穿牆到目標身上 */
+  else if (pierce) endT=Math.min(groundT,140); /* 沒打中：曳光穿過掩體飛出去 */
+  else endT=Math.min(wallT,260);
   var end=origin.clone().addScaledVector(dir,endT);
   var muzzleWorld=new THREE.Vector3();
   flash.getWorldPosition(muzzleWorld);
   tracer(muzzleWorld,end,boosted?0xffd23e:0xffb060);
 
-  if ((hitEnemy || hitPartner) && bestT<=wallT){
+  if (didHit){
+    if (pierce && coverT<bestT){
+      /* 穿牆命中：牆面先冒火花，子彈再打中後方的目標 */
+      var wallSpark=origin.clone().addScaledVector(dir,coverT);
+      burst(wallSpark.x,wallSpark.y,wallSpark.z,7,0xffcf90,2.2,0.35,5,0.6);
+    }
     var dmg=cfg.dmg*(boosted?1.45:1)*(hitHead?2.15:1);
     if (hitPartner && game.netOnline){
       /* shooter judges the hit; the victim's client applies the damage */
@@ -6776,8 +6993,10 @@ function shoot(){
     }
     else damageEnemy(hitEnemy,dmg,hitHead,end,'player');
   } else if (wallT<260){
-    burst(end.x,end.y,end.z,7,0xffcf90,2.2,0.35,5,0.6);
-    burst(end.x,end.y,end.z,5,0x9aa4b2,1.4,0.5,3.5,0.8);
+    /* 牆面火花：穿透時子彈穿牆而過，火花打在牆面上、曳光繼續飛 */
+    var spark=origin.clone().addScaledVector(dir,wallT);
+    burst(spark.x,spark.y,spark.z,7,0xffcf90,2.2,0.35,5,0.6);
+    burst(spark.x,spark.y,spark.z,5,0x9aa4b2,1.4,0.5,3.5,0.8);
   }
   if (game.netOnline){
     var shotMods=attachMods(player.weapon);
@@ -7243,6 +7462,12 @@ function updatePlayer(dt){
   if (game.playMode!=='survival'&&player.hurtT>6.5&&player.hp>0&&player.hp<100){
     player.hp=Math.min(100,player.hp+5.5*dt); updateHUD();
   }
+  /* 上帝功能細選項「自動回復血量」：每秒回復玩家自選的量（1~50），
+     不用等脫戰、生存模式也生效；死亡後不回（等重生） */
+  if (godOpt('regen')&&player.hp>0&&player.hp<100){
+    player.hp=Math.min(100,player.hp+codeFeatures.god.opts.regenRate*dt);
+    updateHUD();
+  }
   if (player.boostT>0){ player.boostT-=dt; if(player.boostT<=0)updateHUD(); }
   player.fireCd-=dt;
   if (player.swingT>0)player.swingT-=dt;
@@ -7261,6 +7486,22 @@ function updatePlayer(dt){
   syncFiring();   /* held left button / touch fire, ADS or not */
   if (!firing)player.semiLatch=false;
   if (firing&&(curCfg().auto||!player.semiLatch)&&player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
+  /* 上帝功能細選項「自動開槍」：準心對準敵對生物就自動開火，依武器
+     射速（fireCd 把關，AWM 拉栓照舊）；半自動武器每發前解除 semiLatch
+     等於自動連點。準心離開目標或目標死亡，下一幀就停火。換彈中不
+     開火；彈匣空了自動換彈。拿斧頭/小刀不觸發（近戰衝擊要手動按）。 */
+  if (godOpt('autofire') && !curCfg().melee && !game.menuOpen &&
+      !(surv && surv.craftOpen) &&
+      player.fireCd<=0 && player.reloading<=0 && player.switchT<=0 &&
+      godCrosshairOnEnemy()){
+    if (player.ammo>0){
+      player.semiLatch=false;
+      shoot();
+    } else {
+      startReload();
+      player.fireCd=1.2;   /* 沒備彈時別每幀重試換彈提示 */
+    }
+  }
   if (player.reloading>0){
     var pBefore=1-player.reloading/player.reloadDur;
     player.reloading-=dt;
@@ -7933,9 +8174,9 @@ function setNodeVisible(node,visible){
 }
 function meleeSwing(){
   if (surv && surv.craftOpen) return;
-  /* 上帝功能＋斧頭/小刀：有鎖定敵人時瞬殺衝刺（見 startGodDash）；
-     沒有敵人照常揮砍（砍樹/採集不受影響） */
-  if (godActive() && !godDash &&
+  /* 上帝功能細選項「斧頭和小刀衝擊攻擊」：有鎖定敵人時瞬殺衝刺
+     （見 startGodDash）；沒有敵人照常揮砍（砍樹/採集不受影響） */
+  if (godOpt('dash') && !godDash &&
       (player.weapon==='axe' || player.weapon==='knife') &&
       godTarget && godTarget.state==='alive'){
     startGodDash(godTarget);
@@ -10032,9 +10273,33 @@ $('godToggleBtn').addEventListener('click',function(){
   var status=$('codeStatus');
   status.className='codeStatus ok';
   status.textContent=codeFeatures.god.enabled
-    ? '上帝功能已開啟：準心會自動對準看得到的最近敵人頭部，全部躲在掩體後面時才鎖最近的那隻。'
-    : '上帝功能已關閉，恢復手動瞄準。';
+    ? '上帝功能已開啟，細選項在下面自己選要開什麼。'
+    : '上帝功能已關閉，細選項全部停用（設定保留）。';
   refreshGodUI();
+});
+/* 上帝功能細選項：各自開/關，立即保存；總開關關閉時也能先設定 */
+var GOD_OPT_NAMES={ aim:'自動瞄準頭', dash:'斧頭和小刀衝擊攻擊',
+  regen:'自動回復血量', xray:'透視', pierce:'穿透', autofire:'自動開槍' };
+document.querySelectorAll('[data-god-opt]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    if (!codeFeatures.god.unlocked) return;
+    var key=btn.getAttribute('data-god-opt');
+    codeFeatures.god.opts[key]=!codeFeatures.god.opts[key];
+    if (key==='aim' && !codeFeatures.god.opts.aim){
+      var ch=$('crosshair'); if (ch) ch.classList.remove('god');
+    }
+    saveCodeFeatures();
+    var status=$('codeStatus');
+    status.className='codeStatus ok';
+    status.textContent=GOD_OPT_NAMES[key]+'：'+(codeFeatures.god.opts[key]?'開':'關')
+      +(codeFeatures.god.enabled?'。':'（上帝功能總開關關閉中，開啟後生效）');
+    refreshGodUI();
+  });
+});
+$('godRegenRate').addEventListener('input',function(){
+  codeFeatures.god.opts.regenRate=clamp(Math.round(Number(this.value)||10),1,50);
+  $('godRegenVal').textContent='每秒 '+codeFeatures.god.opts.regenRate+' 點';
+  saveCodeFeatures();
 });
 refreshGodUI();
 $('playerNameInput').addEventListener('keydown',function(e){
@@ -10203,6 +10468,7 @@ function frame(nowMs){
     }
     if (steps===4)acc=0;
     updateSunShadow();
+    updateGodXray();   /* 透視紅光/紅線（暫停中切換也即時反映，關閉時還原材質） */
     renderer.render(lobbyActive() ? lobbyScene : scene, camera);
   }catch(err){
     errBox.style.display='block';

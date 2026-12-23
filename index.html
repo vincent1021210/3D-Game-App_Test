@@ -215,7 +215,7 @@
     display:flex; align-items:flex-start; justify-content:space-between;
     padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0;
   }
-  .plate { background:rgba(10,14,22,.55); border:1px solid rgba(255,255,255,.14); padding:6px 14px 8px; backdrop-filter:blur(4px); }
+  .plate { background:rgba(10,14,22,.55); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:6px 14px 8px; backdrop-filter:blur(4px); }
   .plate .lab { font-size:10px; letter-spacing:.22em; color:#9fb0c8; font-weight:600; }
   .plate .val { font-size:30px; line-height:1; font-weight:700; }
   #wavePlate { text-align:center; border-top:3px solid #ff7a1a; }
@@ -259,14 +259,16 @@
   #hitmark span:nth-child(4){ right:0; bottom:4px; transform:rotate(45deg); }
   #hitmark.kill span { background:#ff4b33; }
 
-  #bottomLeft { position:absolute; left:16px; bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+  #bottomLeft { position:absolute; left:16px; bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:rgba(10,14,22,.45); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:8px 14px 9px; backdrop-filter:blur(4px); }
   #hpLab { font-size:11px; letter-spacing:.22em; color:#cfe0f4; font-weight:600; text-shadow:0 1px 3px #000; }
   #hpBarWrap { width:min(240px,38vw); height:14px; background:rgba(8,12,20,.65); border:1px solid rgba(255,255,255,.25); margin-top:4px; }
   #hpBar { height:100%; width:100%; background:linear-gradient(90deg,#37d67a,#8be04e); transition:width .18s; }
   #hpBar.low { background:linear-gradient(90deg,#ff4b33,#ff8a3d); }
   #hpNum { font-size:26px; font-weight:700; line-height:1.05; text-shadow:0 1px 4px #000; }
 
-  #bottomRight { position:absolute; right:16px; bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); text-align:right; }
+  #bottomRight { position:absolute; right:16px; bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); text-align:right;
+    background:rgba(10,14,22,.45); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:8px 14px 9px; backdrop-filter:blur(4px); }
   #ammo { font-size:52px; font-weight:700; line-height:.95; text-shadow:0 2px 6px #000; }
   #ammo small { font-size:22px; color:#9fb0c8; font-weight:600; }
   #ammo.empty { color:#ff4b33; }
@@ -283,19 +285,35 @@
   #adsRedDot .rdDot { position:absolute; left:50%; top:50%; width:7px; height:7px;
     margin:-3.5px 0 0 -3.5px; border-radius:50%; background:#ff2a1a;
     box-shadow:0 0 9px 2px rgba(255,42,26,.85); }
-  #adsScope { position:absolute; inset:0; opacity:0; pointer-events:none;
+  #adsScope { --scopeR:31vmin; position:absolute; inset:0; opacity:0; pointer-events:none;
     background:radial-gradient(circle at center,
-      transparent 0, transparent 31vmin, rgba(0,0,0,.96) 33.5vmin); }
+      transparent 0, transparent var(--scopeR), rgba(0,0,0,.96) calc(var(--scopeR) + 2.5vmin)); }
+  #adsScope.mag8 { --scopeR:34vmin; }
+  #adsScope.mag12 { --scopeR:37vmin; }
   #adsScope .scopeH, #adsScope .scopeV { position:absolute; background:rgba(8,10,12,.92); }
-  #adsScope .scopeH { left:calc(50% - 31vmin); right:calc(50% - 31vmin);
+  #adsScope .scopeH { left:calc(50% - var(--scopeR)); right:calc(50% - var(--scopeR));
     top:50%; height:2px; margin-top:-1px; }
-  #adsScope .scopeV { top:calc(50% - 31vmin); bottom:calc(50% - 31vmin);
+  #adsScope .scopeV { top:calc(50% - var(--scopeR)); bottom:calc(50% - var(--scopeR));
     left:50%; width:2px; margin-left:-1px; }
   #adsScope .scopeMil { position:absolute; width:5px; height:5px; border-radius:50%;
     background:rgba(8,10,12,.92); }
   #adsScope .scopeMilL { left:calc(50% - 13vmin); top:50%; margin:-2.5px 0 0 -2.5px; }
   #adsScope .scopeMilR { left:calc(50% + 13vmin); top:50%; margin:-2.5px 0 0 -2.5px; }
   #adsScope .scopeMilB { left:50%; top:calc(50% + 13vmin); margin:-2.5px 0 0 -2.5px; }
+  /* AWM 狙擊鏡畫面：額外密位點 + 距離刻度（4倍自帶/8倍/12倍共用，圓框隨倍率變大） */
+  #adsScope .sniperOnly { display:none; }
+  #adsScope.sniper .sniperOnly { display:block; }
+  #adsScope .scopeMilL2 { left:calc(50% - 6.5vmin); top:50%; margin:-2.5px 0 0 -2.5px; }
+  #adsScope .scopeMilR2 { left:calc(50% + 6.5vmin); top:50%; margin:-2.5px 0 0 -2.5px; }
+  #adsScope .scopeMilL3 { left:calc(50% - 19.5vmin); top:50%; margin:-2.5px 0 0 -2.5px; }
+  #adsScope .scopeMilR3 { left:calc(50% + 19.5vmin); top:50%; margin:-2.5px 0 0 -2.5px; }
+  #adsScope .scopeMilB2 { left:50%; top:calc(50% + 6.5vmin); margin:-2.5px 0 0 -2.5px; }
+  #adsScope .scopeMilB3 { left:50%; top:calc(50% + 19.5vmin); margin:-2.5px 0 0 -2.5px; }
+  #adsScope .scopeRange { position:absolute; left:calc(50% + 2.2vmin);
+    font-size:11px; font-weight:700; color:rgba(8,10,12,.85); letter-spacing:.05em; }
+  #adsScope .scopeRange1 { top:calc(50% + 6.5vmin - 7px); }
+  #adsScope .scopeRange2 { top:calc(50% + 13vmin - 7px); }
+  #adsScope .scopeRange3 { top:calc(50% + 19.5vmin - 7px); }
   #reloadHint { font-size:13px; color:#ffd23e; font-weight:700; height:17px; letter-spacing:.08em; text-shadow:0 1px 3px #000; }
 
   #banner {
@@ -449,13 +467,14 @@
   /* 劇情模式：字幕 / 跳過 / 目標 */
   #storySub { position:absolute; left:50%; transform:translateX(-50%);
     bottom:calc(64px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    width:min(92vw,820px); display:none; text-align:center;
-    background:rgba(0,0,0,.62); color:#fff; font-size:clamp(15px,2.6vw,20px);
-    font-weight:700; line-height:1.55; padding:10px 18px; letter-spacing:.03em; }
+    width:min(94vw,860px); display:none; text-align:center;
+    background:rgba(0,0,0,.74); color:#fff; font-size:clamp(17px,3.4vw,24px);
+    font-weight:700; line-height:1.55; padding:12px 20px; letter-spacing:.03em;
+    text-shadow:0 1px 3px #000; border:1px solid rgba(255,255,255,.18); }
   #storySub.on { display:block; }
   #storySub.dlg { cursor:pointer; text-align:left; padding:12px 20px 10px;
     border:1px solid rgba(252,211,77,.45); }
-  #storySub .dlgSpeaker { display:block; color:#fcd34d; font-size:13px;
+  #storySub .dlgSpeaker { display:block; color:#fcd34d; font-size:clamp(13px,2vw,15px);
     font-weight:900; letter-spacing:.22em; margin-bottom:3px; }
   #storySub .dlgHint { display:block; text-align:right; color:rgba(253,230,138,.85);
     font-size:12px; font-weight:800; letter-spacing:.12em; margin-top:4px;
@@ -568,7 +587,7 @@
   .attachCard { width:min(640px,96vw); text-align:left; }
   .attachCard h2, .attachCard .kicker { text-align:center; }
   .attachIntro { text-align:center; font-size:13.5px !important; }
-  .attachTabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:4px 0 10px; }
+  .attachTabs { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:4px 0 10px; }
   .attachTab { pointer-events:auto; cursor:pointer; font-family:inherit;
     background:rgba(16,24,38,.85); border:1px solid rgba(255,255,255,.22);
     color:#dbe7f5; font-size:16px; font-weight:800; letter-spacing:.06em;
@@ -607,62 +626,118 @@
     color:#ffe9a8; font-size:12.5px; font-weight:700; letter-spacing:.06em;
     padding:6px 11px; backdrop-filter:blur(4px); }
   #godHud.on { display:block; }
-  /* HUD：生存模式（任務 / 背包 / 合成） */
-  #survHud { position:absolute; left:50%; transform:translateX(-50%);
-    top:calc(84px + env(safe-area-inset-top,0px)); display:none;
-    flex-direction:column; align-items:center; gap:6px; width:min(96vw,760px); }
-  #survHud.on { display:flex; }
-  #survQuest { background:rgba(20,34,16,.72); border:1px solid rgba(163,230,53,.55);
-    color:#ecfccb; font-size:13.5px; font-weight:700; letter-spacing:.04em;
-    padding:6px 14px; text-align:center; backdrop-filter:blur(4px); }
-  #survInv { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; }
-  .invChip { background:rgba(10,16,24,.66); border:1px solid rgba(190,242,100,.35);
-    color:#e7f5d0; font-size:12.5px; font-weight:700; padding:4px 9px;
-    font-family:inherit; }
+  /* HUD：生存模式重新設計——常駐畫面只留兩組：
+     ① 頂部中央一行任務目標；② 底部中央 dock（精簡資源列＋製作按鈕）。
+     製作選單點「製作」才展開成分類分頁面板。兩組都避開左搖桿與
+     右側開火/跳躍/換彈/切槍/瞄準按鈕區，手機橫屏不重疊。 */
+  #survHud { position:absolute; inset:0; display:none; pointer-events:none; }
+  #survHud.on { display:block; }
+  #survQuest { position:absolute; left:50%; transform:translateX(-50%);
+    top:calc(80px + env(safe-area-inset-top,0px));
+    max-width:min(92vw,640px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    background:rgba(14,26,12,.78); border:1px solid rgba(163,230,53,.55);
+    border-radius:999px; color:#ecfccb; font-size:13.5px; font-weight:700;
+    letter-spacing:.04em; padding:7px 18px; text-align:center;
+    backdrop-filter:blur(6px); box-shadow:0 4px 18px rgba(0,0,0,.35); }
+  #survDock { position:absolute; left:50%; transform:translateX(-50%);
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:flex; align-items:stretch; gap:10px;
+    background:rgba(10,18,12,.78); border:1px solid rgba(163,230,53,.4);
+    border-radius:16px; padding:8px 10px; backdrop-filter:blur(8px);
+    box-shadow:0 8px 28px rgba(0,0,0,.45); max-width:96vw; }
+  #survInv { display:flex; gap:4px; align-items:stretch; }
+  .invChip { display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:1px; min-width:54px; padding:5px 6px 4px; border-radius:10px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(190,242,100,.18);
+    color:#e7f5d0; font-family:inherit; }
+  .invChip .resTop { display:flex; align-items:center; gap:4px; }
+  .resDot { width:9px; height:9px; border-radius:3px; display:inline-block; flex:none; }
+  .resDot.wood{background:#b07a3f}.resDot.stone{background:#9aa4b2}
+  .resDot.ore{background:#ff9a3c}.resDot.fiber{background:#5da24a}
+  .resDot.charcoal{background:#3a3f46}.resDot.iron{background:#d7dee6}
+  .resDot.gunpowder{background:#8a7a5a}.resDot.bandage{background:#f3f4f6}
+  .invChip .resName { font-size:11px; font-weight:700; letter-spacing:.08em; color:#c9d8b8; }
+  .invChip .resNum { font-size:18px; font-weight:800; line-height:1.05;
+    font-variant-numeric:tabular-nums; }
   button.invChip { cursor:pointer; pointer-events:auto; }
-  button.invChip:hover { background:rgba(77,104,20,.8); }
-  #survPrompt { position:absolute; left:50%; transform:translateX(-50%);
-    bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    display:none; background:rgba(20,34,16,.78); border:1px solid rgba(163,230,53,.6);
-    color:#ecfccb; font-size:14px; font-weight:700; padding:7px 16px; white-space:nowrap; }
-  #survPrompt.on { display:block; }
-  #craftBtn { position:absolute; right:16px; top:38%; display:none;
-    pointer-events:auto; cursor:pointer; font-family:inherit;
-    background:rgba(77,104,20,.88); border:1px solid rgba(190,242,100,.8);
-    color:#fff; font-size:16px; font-weight:800; letter-spacing:.1em;
-    padding:14px 12px; writing-mode:vertical-rl; }
+  button.invChip:hover { background:rgba(77,104,20,.55); border-color:rgba(190,242,100,.7); }
+  button.invChip .resName { color:#bef264; }
+  #craftBtn { display:none; pointer-events:auto; cursor:pointer; font-family:inherit;
+    background:rgba(77,104,20,.92); border:1px solid rgba(190,242,100,.85);
+    border-radius:12px; color:#fff; font-size:16px; font-weight:800;
+    letter-spacing:.14em; padding:0 20px; }
   #craftBtn.on { display:block; }
-  #craftPanel { position:absolute; right:64px; top:50%; transform:translateY(-50%);
-    width:min(360px,86vw); max-height:82vh; overflow-y:auto; display:none;
-    pointer-events:auto; background:rgba(12,20,14,.94);
-    border:1px solid rgba(163,230,53,.55); padding:14px; }
-  #craftPanel.on { display:block; }
-  #craftPanel h3 { margin:0 0 4px; color:#bef264; font-size:19px; letter-spacing:.12em; }
-  #craftPanel .craftSub { color:#c9d8b8; font-size:12.5px; margin:0 0 10px; line-height:1.5; }
-  .craftRow { display:block; width:100%; text-align:left; cursor:pointer;
+  #craftBtn:hover { filter:brightness(1.18); }
+  #survPrompt { position:absolute; left:50%; transform:translateX(-50%);
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:none; background:rgba(14,26,12,.85); border:1px solid rgba(163,230,53,.6);
+    border-radius:999px; color:#ecfccb; font-size:14px; font-weight:700;
+    padding:7px 18px; white-space:nowrap; }
+  #survPrompt.on { display:block; }
+  /* 製作面板：置中展開，分類分頁＋格子卡片 */
+  #craftPanel { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:min(720px,95vw); max-height:min(88dvh,660px); display:none;
+    flex-direction:column; pointer-events:auto; background:rgba(11,19,13,.96);
+    border:1px solid rgba(163,230,53,.55); border-radius:18px; padding:16px 18px 14px;
+    box-shadow:0 18px 60px rgba(0,0,0,.6); }
+  #craftPanel.on { display:flex; }
+  .craftHead { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  #craftPanel h3 { margin:0; color:#bef264; font-size:21px; letter-spacing:.14em; }
+  #craftPanel .craftSub { color:#c9d8b8; font-size:12.5px; margin:4px 0 12px; line-height:1.55; }
+  #craftTabs { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
+  .craftTab { pointer-events:auto; cursor:pointer; font-family:inherit;
+    background:rgba(255,255,255,.06); border:1px solid rgba(190,242,100,.3);
+    border-radius:10px; color:#d9e8c8; font-size:15px; font-weight:800;
+    letter-spacing:.1em; padding:10px 4px; }
+  .craftTab.selected { background:rgba(77,104,20,.9); border-color:#bef264; color:#fff; }
+  .craftTab .readyDot { display:inline-block; min-width:18px; margin-left:6px;
+    background:#a3e635; color:#1a2e05; border-radius:999px; font-size:11px;
+    font-weight:900; padding:1px 5px; vertical-align:1px; }
+  #craftList { display:grid; grid-template-columns:repeat(auto-fill,minmax(202px,1fr));
+    gap:10px; overflow-y:auto; padding-right:2px; }
+  .craftRow { display:flex; flex-direction:column; gap:5px; text-align:left; cursor:pointer;
     font-family:inherit; background:rgba(255,255,255,.05);
-    border:1px solid rgba(190,242,100,.22); color:#dbe7f5;
-    padding:9px 11px; margin:0 0 7px; }
-  .craftRow strong { display:block; font-size:16px; letter-spacing:.06em; }
-  .craftRow span { display:block; font-size:12.5px; color:#aebfd4; margin:2px 0; line-height:1.45; }
-  .craftRow em { display:block; font-style:normal; font-size:12.5px; font-weight:700; color:#fca5a5; }
-  .craftRow.ready { border-color:rgba(163,230,53,.85); background:rgba(77,104,20,.35); }
+    border:1px solid rgba(190,242,100,.22); border-radius:12px; color:#e6eef8;
+    padding:12px 13px; min-height:108px; }
+  .craftRow strong { font-size:16.5px; letter-spacing:.05em; }
+  .craftRow .craftDesc { font-size:12.5px; color:#aebfd4; line-height:1.5; flex:1; }
+  .craftCosts { display:flex; flex-wrap:wrap; gap:5px; }
+  .costChip { font-size:12px; font-weight:800; border-radius:999px; padding:2px 9px;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); color:#fca5a5; }
+  .costChip.ok { color:#bef264; border-color:rgba(163,230,53,.55); }
+  .craftRow em { font-style:normal; font-size:12.5px; font-weight:700; color:#fca5a5; }
+  .craftRow.ready { border-color:rgba(163,230,53,.9); background:rgba(77,104,20,.32); }
   .craftRow.ready em { color:#bef264; }
-  .craftRow:disabled { opacity:.55; cursor:not-allowed; }
-  .craftRow:not(:disabled):hover { filter:brightness(1.25); }
-  #craftCloseBtn { width:100%; cursor:pointer; font-family:inherit;
+  .craftRow:disabled { opacity:.72; cursor:not-allowed; }
+  .craftRow:not(:disabled):hover { filter:brightness(1.22); }
+  #craftCloseBtn { width:100%; cursor:pointer; font-family:inherit; border-radius:12px;
     background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.3);
-    color:#fff; font-size:15px; font-weight:700; padding:10px; margin-top:2px; }
+    color:#fff; font-size:15px; font-weight:700; padding:11px; margin-top:12px; }
   #floatLayer { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
   .survFloat { position:absolute; transform:translate(-50%,-50%);
     font-weight:800; font-size:17px; color:#bef264;
     text-shadow:0 1px 4px #000; white-space:nowrap; }
-  @media (max-width:560px){
-    #survHud { top:calc(86px + env(safe-area-inset-top,0px)); }
-    #survQuest { font-size:12px; padding:5px 9px; }
-    .invChip { font-size:11.5px; padding:3px 7px; }
-    #craftBtn { right:10px; font-size:14px; padding:11px 9px; }
-    #craftPanel { right:50px; }
+  /* 手機橫屏（矮螢幕）：再收緊，確保不溢出、不擋按鈕 */
+  @media (max-height:500px){
+    #survQuest { top:calc(66px + env(safe-area-inset-top,0px)); font-size:12px;
+      padding:5px 14px; max-width:min(94vw,560px); }
+    #survDock { bottom:calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      gap:7px; padding:6px 8px; border-radius:14px; }
+    .invChip { min-width:44px; padding:4px 4px 3px; border-radius:8px; }
+    .invChip .resName { font-size:10px; }
+    .invChip .resNum { font-size:15px; }
+    .resDot { width:7px; height:7px; }
+    #craftBtn { font-size:14px; padding:0 14px; border-radius:10px; }
+    #survPrompt { bottom:calc(78px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+      font-size:12.5px; padding:5px 14px; }
+    #craftPanel { padding:12px 14px 10px; max-height:94dvh; }
+    #craftPanel h3 { font-size:18px; }
+    #craftPanel .craftSub { margin-bottom:8px; }
+    #craftTabs { margin-bottom:8px; }
+    .craftTab { padding:8px 4px; font-size:14px; }
+    #craftList { grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:8px; }
+    .craftRow { min-height:96px; padding:10px 11px; }
+    #craftCloseBtn { margin-top:8px; padding:9px; }
   }
   #crosshair.god .dot { background:#ffd23e; box-shadow:0 0 6px rgba(255,210,62,.95); }
   @media (max-width:560px){
@@ -757,15 +832,18 @@
   <div id="godHud" aria-live="polite">上帝功能啟用中 · 自動鎖頭</div>
   <div id="survHud">
     <div id="survQuest" aria-live="polite">任務</div>
-    <div id="survInv" aria-label="背包">
-      <span class="invChip" id="inv-wood">木材 0</span>
-      <span class="invChip" id="inv-stone">石頭 0</span>
-      <span class="invChip" id="inv-ore">鐵礦石 0</span>
-      <span class="invChip" id="inv-fiber">纖維 0</span>
-      <span class="invChip" id="inv-charcoal">木炭 0</span>
-      <span class="invChip" id="inv-iron">鐵錠 0</span>
-      <span class="invChip" id="inv-gunpowder">火藥 0</span>
-      <button type="button" class="invChip" id="inv-bandage" title="使用繃帶回血 35">繃帶 0</button>
+    <div id="survDock">
+      <div id="survInv" aria-label="資源背包">
+        <span class="invChip" id="inv-wood"><span class="resTop"><i class="resDot wood"></i><span class="resName">木材</span></span><b class="resNum">0</b></span>
+        <span class="invChip" id="inv-stone"><span class="resTop"><i class="resDot stone"></i><span class="resName">石頭</span></span><b class="resNum">0</b></span>
+        <span class="invChip" id="inv-ore"><span class="resTop"><i class="resDot ore"></i><span class="resName">鐵礦</span></span><b class="resNum">0</b></span>
+        <span class="invChip" id="inv-fiber"><span class="resTop"><i class="resDot fiber"></i><span class="resName">纖維</span></span><b class="resNum">0</b></span>
+        <span class="invChip" id="inv-charcoal"><span class="resTop"><i class="resDot charcoal"></i><span class="resName">木炭</span></span><b class="resNum">0</b></span>
+        <span class="invChip" id="inv-iron"><span class="resTop"><i class="resDot iron"></i><span class="resName">鐵錠</span></span><b class="resNum">0</b></span>
+        <span class="invChip" id="inv-gunpowder"><span class="resTop"><i class="resDot gunpowder"></i><span class="resName">火藥</span></span><b class="resNum">0</b></span>
+        <button type="button" class="invChip" id="inv-bandage" title="使用繃帶回血 35（H）"><span class="resTop"><i class="resDot bandage"></i><span class="resName">繃帶·用</span></span><b class="resNum">0</b></button>
+      </div>
+      <button type="button" id="craftBtn" aria-label="開啟製作選單">製作</button>
     </div>
   </div>
   <div id="survPrompt" aria-live="polite"></div>
@@ -773,10 +851,10 @@
   <div id="storySub" aria-live="polite"></div>
   <button type="button" id="skipCineBtn">跳過過場 ▸</button>
   <div id="floatLayer"></div>
-  <button type="button" id="craftBtn" aria-label="開啟合成選單">合成</button>
-  <div id="craftPanel" aria-label="合成選單">
-    <h3>合成</h3>
-    <p class="craftSub">材料夠的配方會亮起。營火燒木炭、熔爐燒鐵錠、工作台做槍和子彈——都要站在設施旁邊。</p>
+  <div id="craftPanel" aria-label="製作選單">
+    <div class="craftHead"><h3>製作</h3></div>
+    <p class="craftSub">綠框＝現在做得出來，材料數字是「持有／需要」。營火燒木炭、熔爐燒鐵錠、工作台做槍和子彈——都要站在設施旁邊。</p>
+    <div id="craftTabs" role="tablist" aria-label="製作分類"></div>
     <div id="craftList"></div>
     <button type="button" id="craftCloseBtn">關閉（C）</button>
   </div>
@@ -786,6 +864,12 @@
     <div class="scopeH"></div><div class="scopeV"></div>
     <div class="scopeMil scopeMilL"></div><div class="scopeMil scopeMilR"></div>
     <div class="scopeMil scopeMilB"></div>
+    <div class="scopeMil sniperOnly scopeMilL2"></div><div class="scopeMil sniperOnly scopeMilR2"></div>
+    <div class="scopeMil sniperOnly scopeMilL3"></div><div class="scopeMil sniperOnly scopeMilR3"></div>
+    <div class="scopeMil sniperOnly scopeMilB2"></div><div class="scopeMil sniperOnly scopeMilB3"></div>
+    <div class="scopeRange sniperOnly scopeRange1">200</div>
+    <div class="scopeRange sniperOnly scopeRange2">400</div>
+    <div class="scopeRange sniperOnly scopeRange3">600</div>
   </div>
   <div id="hitmark"><span></span><span></span><span></span><span></span></div>
   <div id="hitDir"><div class="arc"></div></div>
@@ -820,19 +904,19 @@
     <div class="kicker">STEEL FRONTLINE</div>
     <h1>鋼鐵前線</h1>
     <p>按下開始遊戲進入獨立的 3D 作戰大廳，在大廳選好單人／AI組隊／多人／生存／劇情、地圖與模式後，才出發到戰場。想跟電腦隊友合作打怪物，進大廳直接點「AI組隊」；想從零發育選「生存模式」，想打故事選「劇情模式」第一章。</p>
-    <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍</div>
+    <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍 · AWM 橄欖綠栓動狙擊槍（自帶 4 倍狙擊鏡） · 斧頭／小刀近戰</div>
     <div class="gunNote">後座力會抬高視角，停火後慢慢回正；下壓滑鼠／拖曳可主動壓槍</div>
     <div class="controls" id="ctrlDesktop">
       <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
-      <div><b>左鍵</b>開火（步槍連發／手槍半自動）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
+      <div><b>左鍵</b>開火／揮砍（步槍連發／手槍半自動／AWM 拉栓／斧頭小刀近戰）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
       <div><b>R</b>換彈匣</div><div><b>Shift</b>衝刺</div>
-      <div><b>空白鍵</b>跳躍</div><div><b>1 / 2 / 3 / Q</b>切換 AK-47／M4A1／Glock 19</div>
+      <div><b>空白鍵</b>跳躍</div><div><b>1–6 / Q</b>切換 AK-47／M4A1／Glock 19／AWM／斧頭／小刀</div>
       <div><b>P / Esc</b>暫停</div><div><b>M</b>音效開關</div>
     </div>
     <div class="controls" id="ctrlTouch" style="display:none">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
-      <div><b>開火</b>步槍連發／手槍連點</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
-      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換 AK-47／M4A1／Glock 19</div>
+      <div><b>開火</b>步槍連發／手槍連點／AWM 拉栓一發一發打</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
+      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換四把槍＋斧頭／小刀</div>
       <div><b>跳躍</b>閃避攻擊</div><div><b>右上 ❚❚</b>暫停</div>
     </div>
     <div class="buttonStack" style="margin-bottom:12px">
@@ -866,7 +950,7 @@
           <strong>AI組隊</strong><span id="hubAiDesc">不用連線，電腦隊友陪你合作打怪物，點了直接開始</span>
         </button>
         <button type="button" class="hubBtn surv" id="hubSurvBtn">
-          <strong>生存模式</strong><span>森林地圖從零發育：只有斧頭，採集、合成、做出槍活下去</span>
+          <strong>生存模式</strong><span>森林地圖從零發育：只有斧頭和小刀，採集、製作、做出槍活下去</span>
         </button>
         <button type="button" class="hubBtn story" id="hubStoryBtn">
           <strong>劇情模式 · 第一章</strong><span>退伍軍人遇上僵屍爆發：拿起 Glock 19 跑出家門，穿過街道抵達軍營，打第一場戰鬥</span>
@@ -892,10 +976,10 @@
         <div class="singlePanel">
           <div>
             <span class="fieldLabel">生存模式 · 森林地圖</span>
-            <p style="text-align:left;margin:0">開局只有一把斧頭。砍樹、砸石頭、挖帶橘色紋路的鐵礦石、打灌木拿纖維；做石鎬、營火、熔爐、工作台，燒木炭與鐵錠，目標 5 分鐘內做出 Glock 19，再進階 M4A1 / AK-47。怪物會越來越多、越來越強，活越久分數越高。</p>
+            <p style="text-align:left;margin:0">開局只有斧頭和小刀。砍樹、砸石頭、挖帶橘色紋路的鐵礦石、打灌木拿纖維；做石鎬、營火、熔爐、工作台，燒木炭與鐵錠，目標 5 分鐘內做出 Glock 19，再進階 M4A1 / AK-47，最後做出 AWM 狙擊槍。怪物會越來越多、越來越強，活越久分數越高。</p>
           </div>
           <div>
-            <p style="text-align:left;margin:0 0 12px">操作：左鍵揮砍採集／打怪，<b>C</b> 開合成選單，<b>Q</b> 換武器，<b>H</b> 用繃帶。營火旁可回血；畫面上方有任務提示帶你照路線發育。</p>
+            <p style="text-align:left;margin:0 0 12px">操作：左鍵揮砍採集／打怪，<b>C</b> 或底部「製作」按鈕開製作選單，<b>Q</b> 換武器，<b>H</b> 用繃帶。營火旁可回血；畫面頂部有任務提示、底部有資源列帶你照路線發育。</p>
             <button type="button" class="bigBtn lobbyAction" id="survivalStartBtn">開始生存</button>
           </div>
         </div>
@@ -907,7 +991,7 @@
             <p style="text-align:left;margin:0">你是一名退伍軍人，傍晚在家看電視時，新聞播報全市僵屍爆發。拿起 Glock 19 跑出家門，穿過滿是僵屍的街道前往北邊軍營；進入軍營後先向將軍報到、接受徵召，再進訓練場迎戰第一場怪物波次（撐過 3 波完成第一章）。</p>
           </div>
           <div>
-            <p style="text-align:left;margin:0 0 12px">開頭與將軍對話都是 3D 過場（可跳過，對話點按下一句）。街道上子彈有限，記得撿路上的彈藥箱；僵屍爆頭傷害雙倍。死亡會在該段重生（家門口／訓練場），不會重播將軍對話。</p>
+            <p style="text-align:left;margin:0 0 12px">開頭與將軍對話都是 3D 過場，每個段落都有同步字幕（標明旁白／主播／說話者，可跳過，對話點按下一句）。街道上子彈有限，記得撿路上的彈藥箱；僵屍爆頭傷害雙倍。死亡會在該段重生（家門口／訓練場），不會重播將軍對話。</p>
             <button type="button" class="bigBtn lobbyAction" id="storyStartBtn">開始第一章</button>
           </div>
         </div>
@@ -996,13 +1080,13 @@
     <p>戰況暫時凍結，準備好再繼續。</p>
     <div class="controls onlyDesktop">
       <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
-      <div><b>左鍵</b>開火（步槍連發／手槍半自動）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
-      <div><b>R</b>換彈匣</div><div><b>1 / 2 / 3 / Q</b>切換 AK-47／M4A1／Glock 19</div>
+      <div><b>左鍵</b>開火／揮砍（步槍連發／手槍半自動／AWM 拉栓／斧頭小刀近戰）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
+      <div><b>R</b>換彈匣</div><div><b>1–6 / Q</b>切換 AK-47／M4A1／Glock 19／AWM／斧頭／小刀</div>
     </div>
     <div class="controls onlyTouch">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
-      <div><b>開火</b>步槍連發／手槍連點</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
-      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換 AK-47／M4A1／Glock 19</div>
+      <div><b>開火</b>步槍連發／手槍連點／AWM 拉栓一發一發打</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
+      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換四把槍＋斧頭／小刀</div>
     </div>
     <div class="codePanel">
       <label class="fieldLabel" for="officialCodeInput">官方代碼（輸入後解鎖功能）</label>
@@ -1031,7 +1115,7 @@
   <div class="card attachCard">
     <div class="kicker">WEAPON ATTACHMENTS</div>
     <h2>武器配件</h2>
-    <p class="attachIntro">每把槍分開選，每個類別選一個或不用。選擇會保存，下次進遊戲還在；單人、AI組隊、生存、劇情、多人都能用。</p>
+    <p class="attachIntro">四把槍分開選，每個類別選一個或不用。AWM 自帶 4 倍狙擊鏡，可升級 8 倍／12 倍鏡。選擇會保存，下次進遊戲還在；單人、AI組隊、生存、劇情、多人都能用。</p>
     <div class="attachTabs" id="attachTabs" role="tablist" aria-label="選擇武器"></div>
     <div id="attachSummary" aria-live="polite"></div>
     <div id="attachList"></div>
@@ -2563,7 +2647,13 @@ var gunMats = {
   glockGrip:new THREE.MeshStandardMaterial({ map:glockGripTex, color:0xffffff, roughness:0.97, metalness:0.02 }),
   glockDetail:new THREE.MeshStandardMaterial({ color:0x363b43, roughness:0.62, metalness:0.35 }),
   glockDark:new THREE.MeshStandardMaterial({ color:0x07080a, roughness:0.72, metalness:0.28 }),
-  sightWhite:new THREE.MeshStandardMaterial({ color:0xf5f7f8, roughness:0.42, metalness:0.02, emissive:0xffffff, emissiveIntensity:0.16 })
+  sightWhite:new THREE.MeshStandardMaterial({ color:0xf5f7f8, roughness:0.42, metalness:0.02, emissive:0xffffff, emissiveIntensity:0.16 }),
+  /* AWM: olive-green stock/forend (clearly apart from AK wood and M4 black)
+     over dark steel receiver + long heavy barrel */
+  awmOlive:new THREE.MeshStandardMaterial({ color:0x55663c, roughness:0.82, metalness:0.05 }),
+  awmOliveDark:new THREE.MeshStandardMaterial({ color:0x42522f, roughness:0.88, metalness:0.04 }),
+  awmMetal:new THREE.MeshStandardMaterial({ color:0x22262c, roughness:0.42, metalness:0.78 }),
+  awmMetalEdge:new THREE.MeshStandardMaterial({ color:0x333943, roughness:0.48, metalness:0.70 })
 };
 function bBox(parent, x,y,z, sx,sy,sz, mat, rotX){
   var geo = THREE.RoundedBoxGeometry
@@ -2829,6 +2919,71 @@ function buildGlock19(){
   return g;
 }
 
+var awmBolt = null;
+function buildAWM(){
+  /* AWM bolt-action sniper rifle, modelled from its classic silhouette:
+     long heavy barrel with a big muzzle brake, olive-green stock and
+     forend (distinct from AK wood / M4 black), thumbhole-style grip,
+     straight box magazine, right-side bolt handle with ball knob, and a
+     folded bipod under the forend. The scope itself is an attachment
+     model (factory 4x by default, 8x / 12x upgrades) on the rail.
+     Barrel line z=0.18, scope line z=0.80, muzzle x=3.62. */
+  var g = new THREE.Group(), M = gunMats;
+  /* olive buttstock: deep butt, raised cheek line, rubber butt pad */
+  bBox(g,-2.30,0,0.02, 1.85,0.36,0.62, M.awmOlive, 0.06);
+  bBox(g,-2.05,0,0.36, 1.15,0.34,0.14, M.awmOliveDark, 0.04);   /* cheek line */
+  bBox(g,-3.24,0,-0.04, 0.14,0.42,0.72, M.rubber, 0.06);        /* butt pad */
+  bBox(g,-1.55,0,-0.30, 0.95,0.33,0.34, M.awmOlive, -0.10);     /* lower stock / thumbhole bridge */
+  /* olive pistol grip, raked, with palm swell */
+  bBox(g,-0.95,0,-0.62, 0.36,0.34,0.82, M.awmOliveDark, -0.30);
+  bBox(g,-1.10,0,-1.00, 0.40,0.37,0.12, M.rubber, -0.30);
+  /* trigger guard */
+  bBox(g,-0.42,0,-0.42, 0.62,0.05,0.28, M.awmMetalEdge);
+  bBox(g,-0.52,0,-0.34, 0.07,0.06,0.24, M.awmMetal, -0.25);
+  /* receiver: long dark steel action + ejection port + rail on top */
+  bBox(g,-0.25,0,0.10, 1.85,0.44,0.56, M.awmMetal);
+  bBox(g,-0.25,0,0.42, 1.95,0.34,0.10, M.awmMetalEdge);         /* scope rail */
+  [-0.95,-0.55,-0.15,0.25,0.60].forEach(function(rx){
+    bBox(g,rx,0,0.485, 0.10,0.38,0.05, M.awmMetal);             /* rail slots */
+  });
+  bBox(g,-0.35,0.235,0.22, 0.85,0.03,0.24, M.glockDark);        /* ejection port */
+  bBox(g,-1.28,0,0.18, 0.30,0.38,0.44, M.awmMetalEdge);         /* rear action / bolt shroud base */
+  /* bolt handle: its own part so the bolt cycle (lift, pull back, push
+     home, lock down) and the reload rack are clearly visible */
+  var bolt = partGroup(g, -0.85,0,0.20);
+  awmBolt = bolt;
+  bBoxP(bolt,-0.85,0.10,0.20, 0.55,0.30,0.20, M.awmMetalEdge);  /* bolt body in the port */
+  bBoxP(bolt,-0.95,0.34,0.10, 0.13,0.30,0.13, M.awmMetal, 0.35);/* handle arm sweeping out/down */
+  var knob = new THREE.Mesh(new THREE.SphereGeometry(0.115*GS,12,10), M.awmMetalEdge);
+  knob.position.set(0.50*GS, -0.02*GS, 0.10*GS+GZ);             /* ball knob, right side */
+  bolt.grp.add(knob);
+  /* olive forend: long, flat-bottomed, under the barrel */
+  bBox(g,1.05,0,-0.02, 1.95,0.42,0.40, M.awmOlive);
+  bBox(g,1.05,0,-0.26, 1.80,0.36,0.10, M.awmOliveDark);         /* flat underside */
+  [0.45,0.85,1.25,1.65].forEach(function(rx){
+    [1,-1].forEach(function(side){ bBox(g,rx,side*0.222,-0.02, 0.06,0.025,0.26, M.awmOliveDark); });
+  });
+  bBox(g,2.05,0,0.02, 0.12,0.40,0.44, M.awmOliveDark);          /* forend cap */
+  /* long heavy barrel + big factory muzzle brake with side ports */
+  bCyl(g,2.15,0,0.18, 0.105,2.55, M.awmMetal, 14);
+  bCyl(g,1.05,0,0.18, 0.135,0.55, M.awmMetalEdge, 14);          /* barrel shank */
+  bCyl(g,3.50,0,0.18, 0.165,0.42, M.awmMetalEdge, 14);          /* muzzle brake */
+  [3.38,3.52,3.66].forEach(function(mx){
+    [1,-1].forEach(function(side){ bBox(g,mx,side*0.155,0.18, 0.07,0.04,0.16, M.glockDark); });
+    bBox(g,mx,0,0.335, 0.07,0.14,0.04, M.glockDark);
+  });
+  bCyl(g,3.74,0,0.18, 0.075,0.06, M.glockDark, 12);             /* bore */
+  /* straight box magazine: its own part, pulled straight down on reload */
+  var awmMag = partGroup(g, 0.05,0,-0.30);
+  bBoxP(awmMag,0.05,0,-0.62, 0.52,0.34,0.72, M.awmMetal, 0.04);
+  bBoxP(awmMag,0.08,0,-1.00, 0.56,0.38,0.10, M.awmMetalEdge, 0.04);
+  [-0.45,-0.68,-0.88].forEach(function(mz){
+    bBoxP(awmMag,0.05+( -0.62-mz)*0.04,0,mz, 0.54,0.365,0.05, M.awmMetalEdge, 0.04);
+  });
+  reloadParts.awm = { mag:awmMag, charge:bolt };
+  return g;
+}
+
 /* Survival tools: first-person axe (steel head, wood haft) and stone
    pickaxe, built in the same view space as the guns. */
 function buildAxe(){
@@ -2864,18 +3019,47 @@ function buildPick(){
   collar.position.set(0,0.13,-0.38); g.add(collar);
   return g;
 }
-var akModel = buildAK47(), m4Model = buildM4A1(), glockModel = buildGlock19();
-var axeModel = buildAxe(), pickModel = buildPick();
-gun.add(akModel); gun.add(m4Model); gun.add(glockModel);
-gun.add(axeModel); gun.add(pickModel);
-m4Model.visible = false; glockModel.visible = false;
-axeModel.visible = false; pickModel.visible = false;
+function buildKnife(){
+  /* Military combat knife: dark clip-point blade with fuller, crossguard,
+     textured grip and pommel, held point-forward in view space. */
+  var g=new THREE.Group();
+  var bladeMat=new THREE.MeshStandardMaterial({ color:0xb9c2cc, roughness:0.28, metalness:0.9 });
+  var darkMat=new THREE.MeshStandardMaterial({ color:0x23262c, roughness:0.6, metalness:0.5 });
+  var gripMat=new THREE.MeshStandardMaterial({ map:glockGripTex, roughness:0.95, metalness:0.02 });
+  var blade=new THREE.Mesh(new THREE.BoxGeometry(0.008,0.052,0.34),bladeMat);
+  blade.position.set(0,0.055,-0.40); blade.rotation.x=0.10; g.add(blade);
+  var tip=new THREE.Mesh(new THREE.ConeGeometry(0.026,0.13,4),bladeMat);
+  tip.scale.set(0.16,1,1); tip.position.set(0,0.062,-0.62);
+  tip.rotation.x=-Math.PI/2+0.10; tip.rotation.y=Math.PI/4; g.add(tip);
+  var fuller=new THREE.Mesh(new THREE.BoxGeometry(0.010,0.012,0.26),darkMat);
+  fuller.position.set(0,0.062,-0.40); fuller.rotation.x=0.10; g.add(fuller);
+  var edge=new THREE.Mesh(new THREE.BoxGeometry(0.006,0.014,0.36),
+    new THREE.MeshStandardMaterial({ color:0xe8eef4, roughness:0.15, metalness:0.95 }));
+  edge.position.set(0,0.026,-0.41); edge.rotation.x=0.10; g.add(edge);
+  var guard=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.028,0.035),darkMat);
+  guard.position.set(0,0.035,-0.215); guard.rotation.x=0.10; g.add(guard);
+  var grip=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.030,0.20,10),gripMat);
+  grip.position.set(0,-0.015,-0.12); grip.rotation.x=Math.PI/2-0.35; g.add(grip);
+  [-0.16,-0.11,-0.06].forEach(function(gz){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.029,0.006,6,14),darkMat);
+    ring.position.set(0,-0.015+(gz+0.12)*0.35,gz); ring.rotation.x=0.35; g.add(ring);
+  });
+  var pommel=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.03,10),darkMat);
+  pommel.position.set(0,-0.055,-0.035); pommel.rotation.x=Math.PI/2-0.35; g.add(pommel);
+  return g;
+}
+var akModel = buildAK47(), m4Model = buildM4A1(), glockModel = buildGlock19(), awmModel = buildAWM();
+var axeModel = buildAxe(), pickModel = buildPick(), knifeModel = buildKnife();
+gun.add(akModel); gun.add(m4Model); gun.add(glockModel); gun.add(awmModel);
+gun.add(axeModel); gun.add(pickModel); gun.add(knifeModel);
+m4Model.visible = false; glockModel.visible = false; awmModel.visible = false;
+axeModel.visible = false; pickModel.visible = false; knifeModel.visible = false;
 
 /* Attachment models, built in the same blender coords as each gun and
    toggled by refreshAttachmentModels() to match the saved loadout.
    Extended magazines parent to the reload magazine part so they rock /
    drop / seat with it during the reload animation. */
-var attachParts = { ak:{}, m4:{}, glock:{} };
+var attachParts = { ak:{}, m4:{}, glock:{}, awm:{} };
 (function buildAttachmentModels(){
   var M = gunMats;
   var poly = new THREE.MeshStandardMaterial({ color:0x22262b, roughness:0.82, metalness:0.15 });
@@ -3017,6 +3201,76 @@ var attachParts = { ak:{}, m4:{}, glock:{} };
     box(-0.76,0,-1.27, 0.54,0.40,0.10, M.glockDark, -0.34);
   });
   attachParts.glock.laser = laserUnit(glockModel, 0.55, 0, -0.30);
+  /* ---- AWM (scope line z=0.80, barrel z=0.18, muzzle x=3.62) ----
+     Factory 4x scope is the default optic; 8x / 12x are visibly longer
+     with bigger objective bells. Folded bipod shows when the deployed
+     bipod is not selected (see refreshAttachmentModels). */
+  function sniperScope(x, zc, s, len){
+    var g = grp(awmModel);
+    bCyl(g,x,0,zc, 0.145*s,len, darkMetal, 16);                    /* tube */
+    bCyl(g,x+len/2+0.10*s,0,zc, 0.235*s,0.42*s, darkMetal, 16);    /* objective bell */
+    var lens = bCyl(g,x+len/2+0.32*s,0,zc, 0.205*s,0.03, glassMat, 16);
+    lens.castShadow = false;
+    bCyl(g,x-len/2-0.08*s,0,zc, 0.185*s,0.34*s, poly, 16);         /* eyepiece */
+    bCyl(g,x-len/2-0.27*s,0,zc, 0.20*s,0.08*s, M.rubber, 16);      /* rubber eye cup */
+    bBox(g,x+0.02,0,zc+0.21*s, 0.26*s,0.22*s,0.18*s, darkMetal);   /* elevation turret */
+    bBox(g,x+0.02,0.21*s,zc, 0.26*s,0.15*s,0.22*s, darkMetal);     /* windage turret */
+    [-0.38,0.42].forEach(function(dx){
+      bBox(g,x+dx*s,0,zc-0.26*s, 0.18,0.26,0.24, darkMetal);       /* ring mounts */
+    });
+    return g;
+  }
+  attachParts.awm.scope4 = sniperScope(-0.15, 0.80, 1.0, 1.55);
+  attachParts.awm.scope8 = sniperScope(-0.10, 0.82, 1.18, 1.95);
+  attachParts.awm.scope12 = sniperScope(-0.05, 0.84, 1.38, 2.35);
+  attachParts.awm.suppressor = suppressor(awmModel, 4.02, 0.18, 0.20, 1.25);
+  attachParts.awm.brake = (function(){
+    var g = grp(awmModel);
+    bCyl(g,3.62,0,0.18, 0.215,0.62, darkMetal, 14);                /* oversized brake */
+    [3.42,3.60,3.78].forEach(function(mx){
+      [1,-1].forEach(function(side){ bBox(g,mx,side*0.20,0.18, 0.09,0.05,0.22, poly); });
+      bBox(g,mx,0,0.385, 0.09,0.18,0.05, poly);
+    });
+    bCyl(g,3.96,0,0.18, 0.09,0.06, M.glockDark, 12);
+    return g;
+  })();
+  attachParts.awm.bipodFolded = (function(){
+    var g = grp(awmModel);
+    bBox(g,1.78,0,-0.34, 0.30,0.30,0.14, darkMetal);              /* bipod mount */
+    [1,-1].forEach(function(side){
+      bBox(g,1.25,side*0.13,-0.40, 1.05,0.09,0.09, darkMetal, 0.03); /* legs folded along forend */
+      bBox(g,0.76,side*0.13,-0.42, 0.14,0.13,0.10, poly);          /* feet */
+    });
+    return g;
+  })();
+  attachParts.awm.bipod = (function(){
+    var g = grp(awmModel);
+    bBox(g,1.78,0,-0.34, 0.32,0.32,0.16, darkMetal);
+    [1,-1].forEach(function(side){
+      var leg = bBox(g,1.95,side*0.34,-0.95, 0.10,0.10,1.30, darkMetal, 0.22);
+      leg.rotation.z = side*0.42;                                  /* legs splayed down/out */
+      bBox(g,2.10,side*0.62,-1.58, 0.22,0.20,0.08, poly);          /* feet */
+    });
+    return g;
+  })();
+  attachParts.awm.tacgrip = (function(){
+    var g = grp(awmModel);
+    bBox(g,1.35,0,-0.62, 0.26,0.28,0.72, poly, 0.12);             /* angled foregrip */
+    bBox(g,1.30,0,-0.30, 0.40,0.36,0.14, darkMetal);
+    return g;
+  })();
+  attachParts.awm.extended = extMag('awm', function(box){
+    box(0.11,0,-1.28, 0.54,0.36,0.52, M.awmMetal, 0.04);
+    box(0.14,0,-1.56, 0.58,0.40,0.10, M.awmMetalEdge, 0.04);
+  });
+  attachParts.awm.laser = laserUnit(awmModel, 1.55, 0.34, 0.02);
+  attachParts.awm.cheek = (function(){
+    var g = grp(awmModel);
+    bBox(g,-2.10,0,0.52, 1.25,0.40,0.20, poly, 0.04);             /* raised cheek riser */
+    bBox(g,-2.30,0,0.05, 1.90,0.44,0.66, M.awmOliveDark, 0.06);    /* stock shell */
+    bBox(g,-3.28,0,-0.04, 0.16,0.48,0.78, M.rubber, 0.06);         /* bigger butt pad */
+    return g;
+  })();
 })();
 /* Laser sight beam + dot in the world (hip fire, near range only). */
 var laserBeam = new THREE.Mesh(
@@ -3070,7 +3324,7 @@ function updateLaser(){
   laserDot.visible = bestT<20;
 }
 function refreshAttachmentModels(){
-  WEAPON_ORDER.forEach(function(w){
+  GUN_ORDER.forEach(function(w){
     var sel = loadout[w], parts = attachParts[w];
     Object.keys(parts).forEach(function(key){
       var on = false;
@@ -3078,6 +3332,9 @@ function refreshAttachmentModels(){
       parts[key].visible = on;
     });
   });
+  /* AWM bipod is folded along the forend unless deployed is selected */
+  if (attachParts.awm.bipodFolded)
+    attachParts.awm.bipodFolded.visible = loadout.awm.grip!=='bipod';
 }
 gun.position.set(0.15,-0.17,-0.55);
 gun.rotation.y = 0.10;
@@ -3295,6 +3552,7 @@ function tone(freq, dur, gain, type, slideTo){
    AK-47  deep, heavy boom + chunky bolt clack (low crack, long body)
    M4A1   crisp, fast snap (bright crack, short body, light click)
    Glock  short, sharp bark + slide snap-snap
+   AWM    deep large-calibre boom, longest body + tail, bolt worked by hand
    Layers per shot: muzzle crack (noise, presence band for phone
    speakers), low body boom (pitch-dropping triangle + low noise so it
    still reads on small speakers), delayed mechanical cycle clicks, and
@@ -3312,7 +3570,10 @@ var GUN_VOICES = {
            mechF:2350, mechT:0.040, mechG:0.25, tail:0.34 },
   glock: { crackF:6900, crackDur:0.082, crackG:0.78, presG:0.46,
            boomF:208, boomTo:84, boomG:0.42, boomDur:0.105,
-           mechF:3200, mechT:0.050, mechG:0.30, tail:0.24 }
+           mechF:3200, mechT:0.050, mechG:0.30, tail:0.24 },
+  awm:   { crackF:1450, crackDur:0.30, crackG:1.0, presG:0.20,
+           boomF:60,  boomTo:27, boomG:1.0, boomDur:0.55,
+           mechF:620,  mechT:0.10, mechG:0.16, tail:1.0 }
 };
 function gunshot(w, o){
   if (!AC || !masterGain) return;
@@ -3373,8 +3634,9 @@ function gunshot(w, o){
   if (gunVoices < 16){
     var mechG = p.mechG * (o.sup ? 1.5 : 1);
     noiseLayer(0.035, mechG, 'bandpass', p.mechF*Math.min(1,lpMul+0.3), 2.2, p.mechT);
-    noiseLayer(0.028, mechG*0.75, 'bandpass', p.mechF*1.35*Math.min(1,lpMul+0.3), 2.2,
-      p.mechT + (w==='glock' ? 0.045 : 0.062));
+    if (w!=='awm') /* bolt-action: no self-loading cycle, bolt is worked by hand */
+      noiseLayer(0.028, mechG*0.75, 'bandpass', p.mechF*1.35*Math.min(1,lpMul+0.3), 2.2,
+        p.mechT + (w==='glock' ? 0.045 : 0.062));
   }
   gunVoices++;
   setTimeout(function(){ gunVoices = Math.max(0, gunVoices-1); }, 260);
@@ -3424,9 +3686,26 @@ var sfx = {
     noiseBurst(0.05,3650,0.34,'bandpass'); tone(535,0.055,0.15,'square',228);
     setTimeout(function(){ noiseBurst(0.04,1850,0.20,'bandpass'); tone(290,0.04,0.09,'square'); },45);
   },
+  /* AWM bolt cycle, one sound per beat: lift, pull back, push home, lock */
+  boltUp: function(){
+    noiseBurst(0.03,2900,0.24,'bandpass'); tone(1180,0.035,0.07,'square',820);
+  },
+  boltBack: function(){
+    noiseBurst(0.13,1750,0.20,'bandpass'); tone(640,0.10,0.05,'square',420);
+    setTimeout(function(){ noiseBurst(0.035,2400,0.16,'bandpass'); },105);
+  },
+  boltForward: function(){
+    noiseBurst(0.11,2050,0.18,'bandpass'); tone(520,0.09,0.05,'square',760);
+  },
+  boltDown: function(){
+    noiseBurst(0.045,3300,0.32,'bandpass'); tone(430,0.06,0.14,'square',210);
+    setTimeout(function(){ noiseBurst(0.03,1400,0.14,'bandpass'); },42);
+  },
   empty: function(){ tone(900,0.04,0.12,'square'); },
   pickup: function(){ tone(660,0.1,0.2,'sine'); setTimeout(function(){tone(990,0.14,0.2,'sine');},80); },
-  swing: function(){ noiseBurst(0.12,1400,0.16,'bandpass'); },
+  swing: function(){ noiseBurst(0.16,900,0.20,'bandpass'); },
+  knifeSwing: function(){ noiseBurst(0.09,2600,0.14,'bandpass'); },
+  knifeHit: function(){ noiseBurst(0.06,1800,0.28,'bandpass'); tone(220,0.07,0.18,'triangle',110); },
   chop: function(){ noiseBurst(0.07,700,0.4); tone(140,0.08,0.3,'triangle',70); },
   rockHit: function(){ noiseBurst(0.05,3200,0.3,'bandpass'); tone(900,0.05,0.12,'square',500); },
   bushHit: function(){ noiseBurst(0.14,2400,0.22,'bandpass'); },
@@ -3698,8 +3977,56 @@ function makeSoldier(rival, scheme){
   var stock=roundedBox(0.09,0.18,0.34,0.025,gunMats.furn); stock.position.set(0,-0.02,-0.48); gunG.add(stock);
   var mag=roundedBox(0.08,0.34,0.13,0.02,gunMats.main); mag.position.set(0,-0.22,0.08); mag.rotation.x=0.18; gunG.add(mag);
   parts.gunStock=stock; parts.gunMag=mag; parts.gunBarrel=barrel;
+  parts.gunBody=[receiver,handguard];
   var sight=roundedBox(0.07,0.13,0.2,0.02,mats.dark); sight.position.set(0,0.15,0.02); gunG.add(sight);
   var dot=new THREE.Mesh(new THREE.SphereGeometry(0.025,8,8),mats.accent); dot.position.set(0,0.16,0.13); gunG.add(dot);
+  parts.gunSight=sight; parts.gunDot=dot;
+  /* AWM third-person extras: big sniper scope, muzzle brake, folded
+     bipod — shown only when the soldier holds the AWM (setPartnerWeapon) */
+  var awmScope=new THREE.Group();
+  var scopeTube=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.52,12),gunMats.main);
+  scopeTube.rotation.x=Math.PI/2; scopeTube.position.set(0,0.20,0.05); scopeTube.castShadow=true; awmScope.add(scopeTube);
+  var scopeBell=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.055,0.16,12),gunMats.main);
+  scopeBell.rotation.x=Math.PI/2; scopeBell.position.set(0,0.20,0.36); scopeBell.castShadow=true; awmScope.add(scopeBell);
+  var scopeEye=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.12,12),gunMats.main);
+  scopeEye.rotation.x=Math.PI/2; scopeEye.position.set(0,0.20,-0.26); awmScope.add(scopeEye);
+  var turret=roundedBox(0.07,0.07,0.09,0.015,gunMats.main); turret.position.set(0,0.285,0.05); awmScope.add(turret);
+  [-0.12,0.22].forEach(function(mz){
+    var mount=roundedBox(0.05,0.09,0.06,0.01,gunMats.main); mount.position.set(0,0.13,mz); awmScope.add(mount);
+  });
+  awmScope.visible=false; gunG.add(awmScope); parts.awmScope=awmScope;
+  var awmBrake=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.20,12),gunMats.main);
+  awmBrake.rotation.x=Math.PI/2; awmBrake.position.set(0,0.035,1.12); awmBrake.castShadow=true;
+  awmBrake.visible=false; gunG.add(awmBrake); parts.awmBrake=awmBrake;
+  var awmBipod=new THREE.Group();
+  [-1,1].forEach(function(side){
+    var leg=roundedBox(0.035,0.035,0.42,0.01,gunMats.main);
+    leg.position.set(side*0.055,-0.10,0.52); awmBipod.add(leg);
+  });
+  awmBipod.visible=false; gunG.add(awmBipod); parts.awmBipod=awmBipod;
+  var boltKnob=new THREE.Mesh(new THREE.SphereGeometry(0.04,10,8),gunMats.main);
+  boltKnob.position.set(0.11,0.02,-0.18); boltKnob.visible=false; gunG.add(boltKnob);
+  parts.awmBoltKnob=boltKnob;
+  /* third-person melee: axe (wood haft + steel head) and combat knife,
+     shown instead of the gun when the soldier holds them */
+  var axeG=new THREE.Group();
+  var haft=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.034,0.85,8),
+    new THREE.MeshStandardMaterial({ color:0x8a5a30, roughness:0.85 }));
+  haft.rotation.x=Math.PI/2-0.5; haft.position.set(0,0.10,0.28); haft.castShadow=true; axeG.add(haft);
+  var axeHead=roundedBox(0.05,0.24,0.30,0.02,
+    new THREE.MeshStandardMaterial({ color:0x8b95a1, roughness:0.35, metalness:0.85 }));
+  axeHead.position.set(0,0.34,0.62); axeHead.rotation.x=0.5; axeG.add(axeHead);
+  axeG.visible=false; gunG.add(axeG); parts.axeModel=axeG;
+  var knifeG=new THREE.Group();
+  var kBlade=roundedBox(0.02,0.07,0.42,0.008,
+    new THREE.MeshStandardMaterial({ color:0xb9c2cc, roughness:0.28, metalness:0.9 }));
+  kBlade.position.set(0,0.02,0.38); knifeG.add(kBlade);
+  var kGuard=roundedBox(0.11,0.035,0.05,0.01,gunMats.main);
+  kGuard.position.set(0,0.01,0.15); knifeG.add(kGuard);
+  var kGrip=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.04,0.24,8),
+    new THREE.MeshStandardMaterial({ color:0x23262c, roughness:0.9 }));
+  kGrip.rotation.x=Math.PI/2; kGrip.position.set(0,0,0.0); knifeG.add(kGrip);
+  knifeG.visible=false; gunG.add(knifeG); parts.knifeModel=knifeG;
   g.add(gunG); parts.gun=gunG;
   parts.muzzle=new THREE.Object3D(); parts.muzzle.position.set(0,0.035,1.08); gunG.add(parts.muzzle);
   return { group:g, parts:parts };
@@ -4703,6 +5030,22 @@ function setPartnerWeapon(w, ent){
   if (!ent) return;
   ent.weapon = w;
   var parts = ent.parts;
+  var isAwm = w==='awm';
+  var isMelee = w==='axe' || w==='knife' || w==='pick';
+  if (parts.awmScope){
+    parts.awmScope.visible=isAwm; parts.awmBrake.visible=isAwm;
+    parts.awmBipod.visible=isAwm; parts.awmBoltKnob.visible=isAwm;
+    parts.gunSight.visible=!isAwm && !isMelee; parts.gunDot.visible=!isAwm && !isMelee;
+    parts.muzzle.position.z = isAwm ? 1.30 : 1.08;
+    parts.axeModel.visible = w==='axe' || w==='pick';
+    parts.knifeModel.visible = w==='knife';
+    parts.gunBody.forEach(function(b){ b.visible=!isMelee; });
+    if (isMelee){
+      parts.gunStock.visible=false; parts.gunMag.visible=false; parts.gunBarrel.visible=false;
+      parts.gun.scale.set(1,1,1);
+      return;
+    }
+  }
   if (w==='glock'){
     parts.gun.scale.set(0.9,0.9,0.52);
     parts.gunStock.visible=false; parts.gunMag.visible=false; parts.gunBarrel.visible=false;
@@ -4711,6 +5054,11 @@ function setPartnerWeapon(w, ent){
     parts.gun.scale.set(1,1,0.95);
     parts.gunStock.visible=true; parts.gunMag.visible=true; parts.gunBarrel.visible=true;
     parts.gunMats.furn.color.setHex(0x1c2129);
+  } else if (isAwm){
+    /* long olive sniper rifle: stretched, olive furniture, big scope */
+    parts.gun.scale.set(1,1,1.38);
+    parts.gunStock.visible=true; parts.gunMag.visible=true; parts.gunBarrel.visible=true;
+    parts.gunMats.furn.color.setHex(0x55663c);
   } else {
     parts.gun.scale.set(1,1,1.08);
     parts.gunStock.visible=true; parts.gunMag.visible=true; parts.gunBarrel.visible=true;
@@ -4738,6 +5086,12 @@ function updateSoldierAim(ent, dt, swing, pitch){
     1.34+0.40*e + (ent.remote?0:Math.sin(game.time*2.2)*0.012*(1-e)),
     0.48-0.08*e);
   parts.gun.rotation.x = 0.20*(1-e)-0.03*e-(pitch||0)*(0.35+0.65*e);
+  if (ent.swingT>0){ /* 近戰揮砍同步動畫 */
+    ent.swingT-=dt;
+    var swk=Math.sin(Math.min(1,1-Math.max(0,ent.swingT)/0.36)*Math.PI);
+    parts.gun.rotation.x-=swk*1.15;
+    parts.armR.rotation.x-=swk*0.7;
+  }
   parts.armL.rotation.x = swing*0.08*(1-e)-0.62*e;
   parts.armL.rotation.z = 0.16*e;
   parts.armR.rotation.x = -swing*0.08*(1-e)-0.52*e;
@@ -4956,6 +5310,17 @@ function handleNetGameEvent(m){
       sfx.remoteShoot(pg.dist, pg.pan, m.weapon, m.sup, m.comp);
       break;
     }
+    case 'melee': {
+      var swinger=remotes[m.from];
+      if (!swinger) break;
+      if (m.weapon && m.weapon!==swinger.weapon) setPartnerWeapon(m.weapon, swinger);
+      swinger.swingT=0.36;
+      var mpg=remotePanGain(swinger.group.position);
+      if (mpg.dist<22){
+        if (m.weapon==='knife') sfx.knifeSwing(); else sfx.swing();
+      }
+      break;
+    }
     case 'hit':
       /* 只打敵隊：同隊的子彈不會寄 hit（射手端就擋下），這裡再驗一次 */
       if (game.playMode==='pvp' && (!m.to || m.to===game.myId)
@@ -5121,25 +5486,45 @@ var WEAPONS = {
         spreadAdd:0.004, kick:0.55, flashY:0.053, flashZ:-0.385,
         adsZoom:9, adsY:-0.105, adsZ:-0.34,
         hipX:0.14, hipY:-0.14, hipZ:-0.38, moveMult:1.16, adsMove:0.68 },
+  /* AWM bolt-action sniper: slowest cycle (bolt worked between shots,
+     see player.boltT), highest damage (body shot drops a normal enemy,
+     headshot double, heavies need several), 5-round box magazine,
+     biggest recoil climb, wide hip spread, slightly slower movement.
+     Factory 4x scope is the default optic (loadout.awm.optic='scope4');
+     8x / 12x upgrades zoom further. adsZoom is the base under the
+     optic's adsZoomAdd. */
+  awm: { name:'AWM', dmg:110, interval:1.4, mag:5, reload:2.6, auto:false, bolt:true,
+        pitchKick:0.055, yawKick:0.006, recoilCap:0.50, recoverDelay:0.70, recoverTime:1.9,
+        spreadAdd:0.030, hipSpread:0.020, kick:1.6, flashY:0.032, flashZ:-0.88, flashMul:1.8,
+        adsZoom:14, adsY:-0.140, adsZ:-0.52,
+        hipX:0.17, hipY:-0.19, hipZ:-0.62, moveMult:0.92, adsMove:0.42 },
   /* Survival tools: melee swing instead of bullets (see meleeSwing) */
-  axe: { name:'斧頭', melee:true, dmg:34, interval:0.5, mag:0, reload:1, auto:true,
+  axe: { name:'斧頭', melee:true, dmg:52, interval:0.78, mag:0, reload:1, auto:true, reach:2.9,
         pitchKick:0, yawKick:0, recoilCap:0.1, recoverDelay:0.5, recoverTime:1,
         spreadAdd:0, kick:0, flashY:0, flashZ:-0.5,
         adsZoom:0, adsY:-0.16, adsZ:-0.42,
         hipX:0.16, hipY:-0.16, hipZ:-0.42, moveMult:1.08, adsMove:0.8 },
+  knife: { name:'小刀', melee:true, dmg:28, interval:0.38, mag:0, reload:1, auto:true, reach:2.4,
+        pitchKick:0, yawKick:0, recoilCap:0.1, recoverDelay:0.5, recoverTime:1,
+        spreadAdd:0, kick:0, flashY:0, flashZ:-0.5,
+        adsZoom:0, adsY:-0.16, adsZ:-0.42,
+        hipX:0.15, hipY:-0.15, hipZ:-0.40, moveMult:1.22, adsMove:0.9 },
   pick: { name:'石鎬', melee:true, dmg:26, interval:0.42, mag:0, reload:1, auto:true,
         pitchKick:0, yawKick:0, recoilCap:0.1, recoverDelay:0.5, recoverTime:1,
         spreadAdd:0, kick:0, flashY:0, flashZ:-0.5,
         adsZoom:0, adsY:-0.16, adsZ:-0.42,
         hipX:0.16, hipY:-0.16, hipZ:-0.42, moveMult:1.08, adsMove:0.8 }
 };
-var WEAPON_ORDER = ['ak','m4','glock'];
+var WEAPON_ORDER = ['ak','m4','glock','awm','axe','knife'];
+var GUN_ORDER = ['ak','m4','glock','awm']; /* 配件介面只有槍，近戰不加分頁 */
 function curCfg(){ return WEAPONS[player.weapon]; }
 
 /* ================= 武器配件系統 =================
-   每把槍（AK-47 / M4A1 / Glock 19）各自選配件，每個類別選一個或不用，
-   相容性不同（4倍鏡/補償器/垂直握把/戰術槍托僅步槍、防滑握把貼僅
-   Glock）。選擇存 localStorage，下次進遊戲保留；單人/AI/生存（做出槍
+   每把槍（AK-47 / M4A1 / Glock 19 / AWM）各自選配件，每個類別選一個
+   或不用，相容性不同（補償器/垂直握把/戰術槍托僅 AK/M4、防滑握把貼
+   僅 Glock；AWM 自帶 4 倍狙擊鏡為預設瞄具，可升級 8 倍/12 倍鏡，
+   另有制退器、兩腳架、戰術握把、托腮板槍托專屬配件）。選擇存
+   localStorage，下次進遊戲保留；單人/AI/生存（做出槍
    後套用）/劇情/多人皆可用（彈匣與後座本機計算，消音器聲音同步給
    對方變小）。每件配件的效果幅度都不同且看得出來：擴容改變彈匣
    容量與 HUD 數字、消音器槍聲明顯變小變悶、補償器更響更脆、紅點
@@ -5147,19 +5532,28 @@ function curCfg(){ return WEAPONS[player.weapon]; }
    上跳與壓槍回復，裝越多越穩。 */
 var ATTACH_CATS = [
   { id:'optic', name:'瞄具', options:[
-    { id:'none', name:'機瞄（無）', desc:'原廠鐵瞄，ADS 機瞄畫面' },
-    { id:'reddot', name:'紅點瞄具', desc:'開鏡速度 +25% · ADS 散布 -30% · 放大 +3 · ADS 紅點鏡框' },
-    { id:'scope4', name:'4倍鏡', rifles:true, desc:'4 倍放大（ADS 放大 +30）· ADS 散布 -45% · 開鏡速度 -20% · 倍鏡圓框+十字線' }
+    { id:'none', name:'機瞄（無）', noAwm:true, desc:'原廠鐵瞄，ADS 機瞄畫面' },
+    { id:'reddot', name:'紅點瞄具', noAwm:true, desc:'開鏡速度 +25% · ADS 散布 -30% · 放大 +3 · ADS 紅點鏡框' },
+    { id:'scope4', name:'4倍鏡', noGlock:true, desc:function(w){ return w==='awm'
+        ? '自帶四倍狙擊鏡（預設）：4 倍放大 · ADS 散布 -55% · 狙擊鏡圓框+十字線+距離刻度'
+        : '4 倍放大（ADS 放大 +30）· ADS 散布 -45% · 開鏡速度 -20% · 倍鏡圓框+十字線'; } },
+    { id:'scope8', name:'8倍鏡', awmOnly:true, desc:'升級 8 倍放大（比自帶 4 倍大得多）· ADS 散布 -65% · 開鏡速度 -28% · 晃動略增' },
+    { id:'scope12', name:'12倍鏡', awmOnly:true, desc:'升級 12 倍放大（最大）· ADS 散布 -75% · 開鏡速度 -45% · 瞄準晃動明顯變大' }
   ]},
   { id:'muzzle', name:'槍口', options:[
-    { id:'none', name:'無', desc:'原廠槍口' },
-    { id:'suppressor', name:'消音器', desc:'槍聲音量 -70% 且變悶 · 後座上跳 -8% · 槍口火光變小' },
-    { id:'compensator', name:'補償器', rifles:true, desc:'壓槍回復速度 +35% · 後座上跳 -10% · 槍聲更響更脆' }
+    { id:'none', name:'無', desc:function(w){ return w==='awm' ? '原廠大型制退器' : '原廠槍口'; } },
+    { id:'suppressor', name:'消音器', desc:function(w){ return w==='awm'
+        ? '大口徑槍聲明顯變小變悶（音量 -70%）· 後座上跳 -12% · 火光變小'
+        : '槍聲音量 -70% 且變悶 · 後座上跳 -8% · 槍口火光變小'; } },
+    { id:'compensator', name:'補償器', rifles:true, desc:'壓槍回復速度 +35% · 後座上跳 -10% · 槍聲更響更脆' },
+    { id:'brake', name:'制退器', awmOnly:true, desc:'加大型制退器：後座上跳 -38% · 壓槍回復 +25% · 槍聲更響更震' }
   ]},
   { id:'grip', name:'握把', options:[
-    { id:'none', name:'無', desc:'原廠握把' },
+    { id:'none', name:'無', desc:function(w){ return w==='awm' ? '兩腳架收起' : '原廠握把'; } },
     { id:'vertical', name:'垂直握把', rifles:true, desc:'後座上跳 -22%' },
-    { id:'stipple', name:'防滑握把貼', glockOnly:true, desc:'後座上跳 -18%' }
+    { id:'stipple', name:'防滑握把貼', glockOnly:true, desc:'後座上跳 -18%' },
+    { id:'bipod', name:'兩腳架展開', awmOnly:true, desc:'瞄準晃動 -75% · 後座上跳 -20% · ADS 散布 -30%' },
+    { id:'tacgrip', name:'戰術握把', awmOnly:true, desc:'開鏡速度 +30% · 後座上跳 -6%' }
   ]},
   { id:'mag', name:'彈匣', options:[
     { id:'none', name:'標準彈匣', desc:function(w){ return '彈匣 '+WEAPONS[w].mag+' 發'; } },
@@ -5168,20 +5562,24 @@ var ATTACH_CATS = [
   ]},
   { id:'laser', name:'雷射', options:[
     { id:'none', name:'無', desc:'無雷射' },
-    { id:'laser', name:'雷射瞄準器', desc:'腰射散布 -45% · 近距離紅色雷射點/線' }
+    { id:'laser', name:'雷射瞄準器', desc:function(w){ return w==='awm'
+        ? '腰射散布 -55%（狙擊槍腰射本來很散）· 近距離紅色雷射點/線'
+        : '腰射散布 -45% · 近距離紅色雷射點/線'; } }
   ]},
   { id:'stock', name:'槍托', options:[
     { id:'none', name:'原廠槍托', desc:'原廠槍托' },
-    { id:'tactical', name:'戰術槍托', rifles:true, desc:'後座上跳 -12% · 壓槍回復 +15% · 開鏡移動速度 +25%' }
+    { id:'tactical', name:'戰術槍托', rifles:true, desc:'後座上跳 -12% · 壓槍回復 +15% · 開鏡移動速度 +25%' },
+    { id:'cheek', name:'托腮板槍托', awmOnly:true, desc:'瞄準晃動 -45% · 後座上跳 -8% · ADS 散布 -15%' }
   ]}
 ];
-var EXT_MAG = { ak:40, m4:40, glock:24 };
+var EXT_MAG = { ak:40, m4:40, glock:24, awm:8 };
 function defaultLoadout(){
   var out = {};
-  WEAPON_ORDER.forEach(function(w){
+  GUN_ORDER.forEach(function(w){
     out[w] = {};
     ATTACH_CATS.forEach(function(c){ out[w][c.id] = 'none'; });
   });
+  out.awm.optic = 'scope4'; /* AWM 自帶四倍狙擊鏡就是預設瞄具 */
   return out;
 }
 var loadout = defaultLoadout();
@@ -5189,8 +5587,11 @@ function attachOptionValid(w, cat, optId){
   for (var i=0;i<cat.options.length;i++){
     var o = cat.options[i];
     if (o.id !== optId) continue;
-    if (o.rifles && w==='glock') return false;
+    if (o.rifles && w!=='ak' && w!=='m4') return false;
     if (o.glockOnly && w!=='glock') return false;
+    if (o.awmOnly && w!=='awm') return false;
+    if (o.noAwm && w==='awm') return false;
+    if (o.noGlock && w==='glock') return false;
     return true;
   }
   return false;
@@ -5200,7 +5601,7 @@ function attachOptionValid(w, cat, optId){
     var raw = window.localStorage.getItem('steel-frontline-attachments-v1');
     if (!raw) return;
     var saved = JSON.parse(raw);
-    WEAPON_ORDER.forEach(function(w){
+    GUN_ORDER.forEach(function(w){
       if (!saved || !saved[w]) return;
       ATTACH_CATS.forEach(function(c){
         if (attachOptionValid(w, c, saved[w][c.id])) loadout[w][c.id] = saved[w][c.id];
@@ -5221,31 +5622,52 @@ refreshAttachmentModels(); /* show the saved loadout on the title gun */
 function attachMods(w){
   var m = { pitchMul:1, recoverMul:1, recoverDelayMul:1, adsSpeedMul:1,
             adsZoomAdd:0, adsSpreadMul:1, hipSpreadMul:1, reloadMul:1,
-            adsMoveMul:1, suppressed:false, compensator:false, optic:'none',
+            adsMoveMul:1, swayMul:1, suppressed:false, compensator:false, optic:'none',
             laser:false, magSize:(WEAPONS[w] ? WEAPONS[w].mag : 0) };
   var sel = loadout[w];
   if (!sel) return m;
   m.optic = sel.optic;
   if (sel.optic==='reddot'){ m.adsSpeedMul*=1.25; m.adsSpreadMul*=0.70; m.adsZoomAdd+=3; }
-  if (sel.optic==='scope4'){ m.adsSpeedMul*=0.80; m.adsSpreadMul*=0.55; m.adsZoomAdd+=30; }
-  if (sel.muzzle==='suppressor'){ m.suppressed=true; m.pitchMul*=0.92; }
+  if (sel.optic==='scope4'){
+    if (w==='awm'){ m.adsSpeedMul*=0.85; m.adsSpreadMul*=0.45; }
+    else { m.adsSpeedMul*=0.80; m.adsSpreadMul*=0.55; }
+    m.adsZoomAdd+=30;
+  }
+  if (sel.optic==='scope8'){
+    m.adsSpeedMul*=0.72; m.adsSpreadMul*=0.35; m.adsZoomAdd+=42; m.swayMul*=1.15;
+  }
+  if (sel.optic==='scope12'){
+    m.adsSpeedMul*=0.55; m.adsSpreadMul*=0.25; m.adsZoomAdd+=50; m.swayMul*=1.70;
+  }
+  if (sel.muzzle==='suppressor'){
+    m.suppressed=true; m.pitchMul*=(w==='awm' ? 0.88 : 0.92);
+  }
   if (sel.muzzle==='compensator'){
     m.compensator=true; m.pitchMul*=0.90;
     m.recoverMul*=0.72; m.recoverDelayMul*=0.65;
   }
+  if (sel.muzzle==='brake'){ /* AWM 加大型制退器：後座大降、槍聲更響 */
+    m.compensator=true; m.pitchMul*=0.62;
+    m.recoverMul*=0.80; m.recoverDelayMul*=0.75;
+  }
   if (sel.grip==='vertical') m.pitchMul*=0.78;
   if (sel.grip==='stipple') m.pitchMul*=0.82;
-  if (sel.mag==='extended'){ m.magSize=EXT_MAG[w]; m.reloadMul*=1.12; }
-  if (sel.laser==='laser'){ m.laser=true; m.hipSpreadMul*=0.55; }
+  if (sel.grip==='bipod'){ m.pitchMul*=0.80; m.swayMul*=0.25; m.adsSpreadMul*=0.70; }
+  if (sel.grip==='tacgrip'){ m.adsSpeedMul*=1.30; m.pitchMul*=0.94; }
+  if (sel.mag==='extended'){
+    m.magSize=EXT_MAG[w]; m.reloadMul*=(w==='awm' ? 1.18 : 1.12);
+  }
+  if (sel.laser==='laser'){ m.laser=true; m.hipSpreadMul*=(w==='awm' ? 0.45 : 0.55); }
   if (sel.stock==='tactical'){
     m.pitchMul*=0.88; m.recoverMul*=0.87; m.adsMoveMul*=1.25;
   }
+  if (sel.stock==='cheek'){ m.swayMul*=0.55; m.pitchMul*=0.92; m.adsSpreadMul*=0.85; }
   return m;
 }
 function effMag(w){ return attachMods(w).magSize; }
 function curMag(){ return effMag(player.weapon); }
 function fullAmmoBy(){
-  return { ak:effMag('ak'), m4:effMag('m4'), glock:effMag('glock'), axe:0, pick:0 };
+  return { ak:effMag('ak'), m4:effMag('m4'), glock:effMag('glock'), awm:effMag('awm'), axe:0, knife:0, pick:0 };
 }
 var attachTabWeapon = 'ak';
 function attachCombinedText(w){
@@ -5259,6 +5681,8 @@ function attachCombinedText(w){
   if (m.adsZoomAdd) parts.push('ADS 放大 +'+m.adsZoomAdd);
   var hip = Math.round((1-m.hipSpreadMul)*100);
   if (hip) parts.push('腰射散布 -'+hip+'%');
+  var sway = Math.round((1-m.swayMul)*100);
+  if (sway) parts.push('瞄準晃動 '+(sway>0?'-':'+')+Math.abs(sway)+'%');
   if (m.suppressed) parts.push('槍聲 -70%');
   if (m.compensator) parts.push('槍聲更響更脆');
   return WEAPONS[w].name+' 目前：'+parts.join(' · ');
@@ -5266,7 +5690,7 @@ function attachCombinedText(w){
 function renderAttachPanel(){
   var w = attachTabWeapon;
   var tabs = $('attachTabs'); tabs.innerHTML = '';
-  WEAPON_ORDER.forEach(function(id){
+  GUN_ORDER.forEach(function(id){
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'attachTab' + (id===w ? ' selected' : '');
@@ -5284,7 +5708,8 @@ function renderAttachPanel(){
     if (opts.length < 2) return; /* e.g. Glock has no stock choices */
     var wrap = document.createElement('div'); wrap.className = 'attachCat';
     var title = document.createElement('div'); title.className = 'attachCatName';
-    title.textContent = cat.name; wrap.appendChild(title);
+    title.textContent = (w==='awm' && cat.id==='grip') ? '握把／腳架' : cat.name;
+    wrap.appendChild(title);
     var row = document.createElement('div'); row.className = 'attachOpts';
     opts.forEach(function(o){
       var b = document.createElement('button');
@@ -5315,7 +5740,7 @@ function renderAttachPanel(){
 }
 function openAttachPanel(){
   initAudio();
-  attachTabWeapon = WEAPON_ORDER.indexOf(player.weapon)>=0 ? player.weapon : 'ak';
+  attachTabWeapon = GUN_ORDER.indexOf(player.weapon)>=0 ? player.weapon : 'ak';
   renderAttachPanel();
   $('attachScreen').classList.remove('hidden');
 }
@@ -5346,8 +5771,8 @@ var game = {
 };
 var player = {
   pos:new THREE.Vector3(0,0,16), velY:0, yaw:0, pitch:0,
-  hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30,glock:15,axe:0,pick:0},
-  reserve:{glock:0,m4:0,ak:0}, switchT:0, reloadDur:1.9, semiLatch:false,
+  hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30,glock:15,awm:5,axe:0,knife:0,pick:0},
+  reserve:{glock:0,m4:0,ak:0,awm:0}, switchT:0, reloadDur:1.9, semiLatch:false, boltT:0, boltPhase:0, swingT:0,
   reloading:0, fireCd:0, hurtT:9, bobT:0, boostT:0, deadT:0, ads:false, adsT:0
 };
 var enemies = [], pickups = [];
@@ -5699,14 +6124,14 @@ function updateHUD(){
   hpBar.className = hp<=30 ? 'low' : '';
   hpBar.id='hpBar';
   $('lowHp').style.opacity = (game.mode==='playing' && hp<=30) ? (0.55+0.35*Math.sin(game.time*6)) : 0;
-  if (curCfg().melee) ammoEl.innerHTML = '近戰';
+  if (curCfg().melee) ammoEl.innerHTML = '∞<small> 近戰</small>';
   else if (game.playMode==='survival' || (game.playMode==='story' && story && story.phase==='street'))
     ammoEl.innerHTML = player.ammo + '<small> / ' + curMag() +
       ' · 備 ' + (player.reserve[player.weapon]||0) + '</small>';
   else ammoEl.innerHTML = player.ammo + '<small> / ' + curMag() + '</small>';
   $('weaponName').textContent = curCfg().name + (player.ads ? ' · 瞄準中' : '') +
     (document.body.classList.contains('touch') ? ''
-      : (game.playMode==='survival' ? '  [Q 換武器 · C 合成]' : '  [1/2/3/Q 換槍]'));
+      : (game.playMode==='survival' ? '  [Q 換武器 · C 製作]' : '  [1-6/Q 換武器]'));
   $('attachHud').textContent = curCfg().melee ? '' : attachSummary(player.weapon);
   ammoEl.className = 'num' + (!curCfg().melee && player.ammo===0 ? ' empty' : '');
   $('reloadHint').textContent = player.reloading>0 ? '換彈中…' :
@@ -5755,7 +6180,12 @@ function drawCrosshair(){
   var optic = curCfg().melee ? 'none' : attachMods(player.weapon).optic;
   var adsK = clamp((player.adsT-0.45)/0.4, 0, 1);
   $('adsRedDot').style.opacity = optic==='reddot' ? adsK : 0;
-  $('adsScope').style.opacity = optic==='scope4' ? adsK : 0;
+  var scopeEl=$('adsScope');
+  var isScope = optic==='scope4'||optic==='scope8'||optic==='scope12';
+  scopeEl.style.opacity = isScope ? adsK : 0;
+  var scopeCls = (player.weapon==='awm' && isScope ? 'sniper ' : '') +
+    (optic==='scope8' ? 'mag8' : optic==='scope12' ? 'mag12' : '');
+  if (scopeEl._cls!==scopeCls){ scopeEl.className=scopeCls; scopeEl.id='adsScope'; scopeEl._cls=scopeCls; }
   ch.style.visibility = (optic!=='none' && adsK>0.55) ? 'hidden' : 'visible';
   var gap = Math.max(2.5,(7 + game.spread*260*(1-player.adsT*0.6))*(1-player.adsT*0.58)) + (player.reloading>0?5:0);
   var len=10, th=2.2, html='<div class="c dot"></div>';
@@ -5927,8 +6357,26 @@ function clearRecoil(){
   recoilPitch=0; recoilYaw=0; recoilDelayT=0; recoilRecoverT=-1;
   recoilFromPitch=0; recoilFromYaw=0;
 }
-function effectivePitch(){ return clamp(player.pitch+recoilPitch,-1.45,1.45); }
-function effectiveYaw(){ return player.yaw+recoilYaw; }
+/* AWM scope sway while ADS: slow figure-eight drift, scaled by the optic
+   (12x drifts most) and steadied by bipod / cheek riser. It moves the
+   real aim, so the bullet goes where the crosshair wandered. God-mode
+   lock overrides it. */
+function scopeSway(){
+  if (player.weapon!=='awm' || player.adsT<0.4 || game.mode!=='playing') return null;
+  if (typeof godActive==='function' && godActive() && godTarget) return null;
+  var amp=0.0026*attachMods('awm').swayMul*clamp((player.adsT-0.4)/0.6,0,1);
+  var t=game.time;
+  return { yaw:Math.sin(t*1.25)*amp+Math.sin(t*2.7)*amp*0.35,
+           pitch:Math.sin(t*0.9+1.3)*amp*0.8+Math.cos(t*2.2)*amp*0.3 };
+}
+function effectivePitch(){
+  var sw=scopeSway();
+  return clamp(player.pitch+recoilPitch+(sw?sw.pitch:0),-1.45,1.45);
+}
+function effectiveYaw(){
+  var sw=scopeSway();
+  return player.yaw+recoilYaw+(sw?sw.yaw:0);
+}
 function recoilRemaining(){
   if (recoilRecoverT<0) return 1;
   var r=1-clamp(recoilRecoverT/recoilRecoverDur,0,1);
@@ -6000,6 +6448,7 @@ function shoot(){
   player.ammo--;
   var boosted=player.boostT>0, cfg=curCfg();
   player.fireCd = cfg.interval*(boosted?0.72:1);
+  if (cfg.bolt){ player.boltT=0.98; player.boltPhase=0; } /* 拉栓上膛 */
   var adsK=player.adsT;
   var sMods=attachMods(player.weapon);
   var spreadMul=sMods.hipSpreadMul+(sMods.adsSpreadMul-sMods.hipSpreadMul)*adsK;
@@ -6010,10 +6459,10 @@ function shoot(){
   var aimPitch=effectivePitch(), aimYaw=effectiveYaw();
   addRecoil(cfg,adsK);
   if(!reducedMotion) game.shake=Math.min(0.35,game.shake+0.09*(1-0.55*adsK));
-  var flashK=sMods.suppressed?0.32:(sMods.compensator?1.25:1);
+  var flashK=(sMods.suppressed?0.32:(sMods.compensator?1.25:1))*(cfg.flashMul||1);
   flashMat.opacity=0.95*flashK; flash.rotation.z=Math.random()*Math.PI;
   flash.scale.set(rand(0.8,1.25)*flashK,rand(0.8,1.25)*flashK,rand(2,3)*flashK);
-  flashLight.intensity=26*flashK;
+  flashLight.intensity=26*Math.min(flashK,2.2);
   sfx.shoot(player.weapon);
 
   var origin=camera.position.clone();
@@ -6022,7 +6471,8 @@ function shoot(){
     Math.sin(aimPitch),
     -Math.cos(aimYaw)*Math.cos(aimPitch)
   );
-  var effSpread=game.spread*(1-0.72*adsK)*(sMods.hipSpreadMul+(sMods.adsSpreadMul-sMods.hipSpreadMul)*adsK);
+  var effSpread=game.spread*(1-0.72*adsK)*(sMods.hipSpreadMul+(sMods.adsSpreadMul-sMods.hipSpreadMul)*adsK)
+    +(cfg.hipSpread||0)*(1-adsK)*sMods.hipSpreadMul; /* AWM 腰射本來就散，雷射可收 */
   dir.x+=rand(-1,1)*effSpread*0.55;
   dir.y+=rand(-1,1)*effSpread*0.55;
   dir.z+=rand(-1,1)*effSpread*0.55;
@@ -6154,12 +6604,15 @@ function applyWeaponVisual(){
   akModel.visible = player.weapon==='ak';
   m4Model.visible = player.weapon==='m4';
   glockModel.visible = player.weapon==='glock';
+  awmModel.visible = player.weapon==='awm';
   axeModel.visible = player.weapon==='axe';
+  knifeModel.visible = player.weapon==='knife';
   pickModel.visible = player.weapon==='pick';
   refreshAttachmentModels();
   var mods = attachMods(player.weapon);
   flash.position.set(0, curCfg().flashY,
-    curCfg().flashZ - (mods.suppressed ? 0.26 : (mods.compensator ? 0.07 : 0)));
+    curCfg().flashZ - (mods.suppressed ? (player.weapon==='awm'?0.36:0.26)
+      : (mods.compensator ? 0.07 : 0)));
 }
 function switchWeapon(id){
   if (game.mode!=='playing')return;
@@ -6171,7 +6624,7 @@ function switchWeapon(id){
   player.ammoBy[player.weapon]=player.ammo;
   player.weapon=next;
   player.ammo=player.ammoBy[next];
-  player.reloading=0;   /* switching cancels the reload: no refill, parts reset */
+  player.reloading=0; player.boltT=0;   /* switching cancels reload/bolt: no refill, parts reset */
   clearRecoil(); recoil=0;   /* no recoil offset carries into the next gun */
   resetReloadParts();
   player.switchT=0.3; firing=false; player.semiLatch=true;
@@ -6338,13 +6791,16 @@ window.addEventListener('keydown',function(e){
     if (e.code==='KeyP'||e.code==='Escape')resumeGame();
   } else if (game.mode==='playing'){
     if (e.code==='KeyR')startReload();
-    if (game.playMode==='survival' && surv && /^Digit[1-5]$/.test(e.code)){
+    if (game.playMode==='survival' && surv && /^Digit[1-7]$/.test(e.code)){
       var slotW=surv.weapons[Number(e.code.slice(-1))-1];
       if (slotW)switchWeapon(slotW);
     } else {
       if (e.code==='Digit1')switchWeapon('ak');
       if (e.code==='Digit2')switchWeapon('m4');
       if (e.code==='Digit3')switchWeapon('glock');
+      if (e.code==='Digit4')switchWeapon('awm');
+      if (e.code==='Digit5')switchWeapon('axe');
+      if (e.code==='Digit6')switchWeapon('knife');
     }
     if (e.code==='KeyQ')switchWeapon();
     if (game.playMode==='survival' && e.code==='KeyC')toggleCraft();
@@ -6373,7 +6829,8 @@ var mouseDown=false, rightDown=false, touchFiring=false, touchAds=false;
 var lastTouchEndAt=-1e9;
 function syncFiring(){ firing=mouseDown||touchFiring; }
 function syncAds(){
-  player.ads=rightDown||touchAds;
+  /* 近戰武器按瞄準鍵無效（不放大、不出錯），放開後照常 */
+  player.ads=(rightDown||touchAds) && !curCfg().melee;
   var b=$('aimBtn'); if (b) b.classList.toggle('on', player.ads);
   updateHUD();
 }
@@ -6558,6 +7015,16 @@ function updatePlayer(dt){
   }
   if (player.boostT>0){ player.boostT-=dt; if(player.boostT<=0)updateHUD(); }
   player.fireCd-=dt;
+  if (player.swingT>0)player.swingT-=dt;
+  if (player.boltT>0){
+    player.boltT-=dt;
+    var boltP=1-Math.max(0,player.boltT)/0.98;
+    var boltCues=[[0.14,'boltUp'],[0.30,'boltBack'],[0.62,'boltForward'],[0.86,'boltDown']];
+    while (player.boltPhase<boltCues.length && boltP>=boltCues[player.boltPhase][0]){
+      sfx[boltCues[player.boltPhase][1]](); player.boltPhase++;
+    }
+    if (player.boltT<=0)resetReloadParts();
+  }
   if (player.switchT>0)player.switchT-=dt;
   updateRecoil(dt);   /* after the post-shot delay, ease the view back to level */
   updateGodAim(dt);   /* 上帝功能：開火前先把準心對準最近敵人頭部（或回水平） */
@@ -6876,6 +7343,19 @@ var RELOAD_ANIM = {
           [0.87,'chargeBack'],[0.99,'chargeRelease']],
     cuesEmpty:[[0.10,'magRelease'],[0.22,'magOut'],[0.79,'magIn'],[0.86,'magSeat'],
           [0.905,'chargeRelease']]
+  },
+  awm: { /* box mag pulled straight down and held clear, fresh mag pushed
+            home, then the bolt is lifted, drawn back and locked down */
+    pose:{ dip:-0.055, roll:-0.32, pitch:0.12, yaw:0.18, x:-0.05, z:-0.03,
+           seat:0.78, charge:0.97, ret:0.93, grip:[0,-0.10,-0.24] },
+    mag:[[0,0,0,0,0],[0.06,0,0,0,0],[0.13,-0.005,-0.04,0.005,0.04],
+         [0.30,-0.025,-0.20,0.01,0.09],[0.40,-0.09,-0.26,0.03,0.13],
+         [0.48,-0.14,-0.58,0.04,0.16],[0.53,-0.05,-0.63,0.02,0.05],
+         [0.64,-0.015,-0.18,0.005,0.04],[0.73,0,-0.025,0,0.01],
+         [0.78,0,0.010,0,0],[0.82,0,0,0,0],[1,0,0,0,0]],
+    charge:[[0,0],[0.82,0],[0.90,0.11],[0.925,0.11],[0.95,0.02],[0.97,0],[1,0]],
+    cues:[[0.08,'magRelease'],[0.18,'magOut'],[0.71,'magIn'],[0.78,'magSeat'],
+          [0.82,'boltUp'],[0.86,'boltBack'],[0.93,'boltForward'],[0.97,'boltDown']]
   }
 };
 function reloadCues(weapon, empty){
@@ -7058,12 +7538,28 @@ function updateCamera(dt, move){
   );
   /* slide cycles rearward per shot; reload rack / lock-back adds on top */
   if (glockSlide)glockSlide.position.z=recoil*0.045+reloadSlideZ;
+  /* AWM bolt cycle between shots: lift (rotate), pull back, push home,
+     lock down — driven by player.boltT, skipped while reloading (the
+     reload pose drives the same part then) */
+  if (awmBolt && player.weapon==='awm' && player.boltT>0 && player.reloading<=0){
+    var bp=1-Math.max(0,player.boltT)/0.98;
+    var lift=smooth01(bp/0.16)*(1-smooth01((bp-0.80)/0.16));
+    var travel=smooth01((bp-0.18)/0.24)*(1-smooth01((bp-0.58)/0.24));
+    awmBolt.grp.position.z=awmBolt.home.z+travel*0.085;
+    awmBolt.grp.rotation.z=lift*0.85;
+  }
   gun.rotation.y=0.10*(1-hideK)+(rPose?rPose.yaw:0);
   gun.rotation.x=recoil*0.09*(1-adsT*0.45)+(rPose?rPose.pitch:0)+switchDip*2.2+0.32*hideK;
   gun.rotation.z=rPose?rPose.roll:0;
-  if (surv && surv.swingT>0){ /* axe / pickaxe swing arc */
-    var sk=1-surv.swingT/0.32, sw=Math.sin(Math.min(1,sk)*Math.PI);
-    gun.rotation.x+=sw*0.9; gun.rotation.z-=sw*0.35; gun.position.y-=sw*0.05;
+  if (player.swingT>0){ /* 近戰揮砍：舉起劈下（斧頭大弧、小刀快刺） */
+    var swingDur=player.weapon==='knife'?0.24:0.36;
+    var sk=1-player.swingT/swingDur, sw=Math.sin(Math.min(1,sk)*Math.PI);
+    if (player.weapon==='knife'){
+      gun.rotation.x+=sw*0.45; gun.rotation.z-=sw*0.55;
+      gun.position.z-=sw*0.14; gun.position.y+=sw*0.03;
+    } else {
+      gun.rotation.x+=sw*0.95; gun.rotation.z-=sw*0.35; gun.position.y-=sw*0.05;
+    }
   }
   flashMat.opacity=Math.max(0,flashMat.opacity-dt*16);
   flashLight.intensity=Math.max(0,flashLight.intensity-dt*260);
@@ -7082,26 +7578,28 @@ var surv = null;
 var RES_NAMES = { wood:'木材', stone:'石頭', ore:'鐵礦石', fiber:'纖維',
                   charcoal:'木炭', iron:'鐵錠', gunpowder:'火藥', bandage:'繃帶' };
 var RECIPES = [
-  { id:'pick', name:'石鎬', desc:'挖石頭與鐵礦更快', cost:{wood:4,stone:3}, once:'pick' },
-  { id:'campfire', name:'營火', desc:'放置在前方：燒木炭，站在附近回血', cost:{wood:5,stone:4}, place:'campfire' },
-  { id:'charcoal', name:'燒木炭', desc:'在營火旁：1 木材 → 1 木炭（4 秒，可排隊）', near:'campfire', burn:'charcoal' },
-  { id:'furnace', name:'熔爐', desc:'放置在前方：燒鐵錠', cost:{stone:10,wood:4}, place:'furnace' },
-  { id:'ingot', name:'燒鐵錠', desc:'在熔爐旁：1 鐵礦石 + 1 木炭 → 1 鐵錠（6 秒，可排隊）', near:'furnace', burn:'ingot' },
-  { id:'workbench', name:'工作台', desc:'放置在前方：在旁邊做槍和子彈', cost:{wood:8,stone:4}, place:'workbench' },
-  { id:'gunpowder', name:'火藥', desc:'木炭 2 + 石頭 1', cost:{charcoal:2,stone:1}, give:{gunpowder:1} },
-  { id:'bandage', name:'繃帶', desc:'纖維 3 · 按 H 或點背包使用，回血 35', cost:{fiber:3}, give:{bandage:1} },
-  { id:'glock', name:'Glock 19', desc:'工作台：鐵錠 4 + 木材 2', cost:{iron:4,wood:2}, near:'workbench', weapon:'glock' },
-  { id:'pistolAmmo', name:'手槍子彈 ×15', desc:'工作台：鐵錠 1 + 火藥 1', cost:{iron:1,gunpowder:1}, near:'workbench', ammo:['glock',15] },
-  { id:'m4', name:'M4A1', desc:'工作台：鐵錠 8 + 木材 4', cost:{iron:8,wood:4}, near:'workbench', weapon:'m4' },
-  { id:'ak', name:'AK-47', desc:'工作台：鐵錠 10 + 木材 5', cost:{iron:10,wood:5}, near:'workbench', weapon:'ak' },
-  { id:'rifleAmmo', name:'步槍子彈 ×30', desc:'工作台：鐵錠 1 + 火藥 2（M4A1 / AK-47 共用）', cost:{iron:1,gunpowder:2}, near:'workbench', ammo:['rifle',30] }
+  { id:'pick', cat:'tool', name:'石鎬', desc:'挖石頭與鐵礦更快', cost:{wood:4,stone:3}, once:'pick' },
+  { id:'campfire', cat:'facility', name:'營火', desc:'放置在前方：燒木炭，站在附近回血', cost:{wood:5,stone:4}, place:'campfire' },
+  { id:'charcoal', cat:'facility', name:'燒木炭', desc:'在營火旁：1 木材 → 1 木炭（4 秒，可排隊）', cost:{wood:1}, near:'campfire', burn:'charcoal' },
+  { id:'furnace', cat:'facility', name:'熔爐', desc:'放置在前方：燒鐵錠', cost:{stone:10,wood:4}, place:'furnace' },
+  { id:'ingot', cat:'facility', name:'燒鐵錠', desc:'在熔爐旁：1 鐵礦石 + 1 木炭 → 1 鐵錠（6 秒，可排隊）', cost:{ore:1,charcoal:1}, near:'furnace', burn:'ingot' },
+  { id:'workbench', cat:'facility', name:'工作台', desc:'放置在前方：在旁邊做槍和子彈', cost:{wood:8,stone:4}, place:'workbench' },
+  { id:'gunpowder', cat:'consumable', name:'火藥', desc:'木炭 2 + 石頭 1', cost:{charcoal:2,stone:1}, give:{gunpowder:1} },
+  { id:'bandage', cat:'consumable', name:'繃帶', desc:'纖維 3 · 按 H 或點背包使用，回血 35', cost:{fiber:3}, give:{bandage:1} },
+  { id:'glock', cat:'weapon', name:'Glock 19', desc:'工作台：鐵錠 4 + 木材 2', cost:{iron:4,wood:2}, near:'workbench', weapon:'glock' },
+  { id:'pistolAmmo', cat:'weapon', name:'手槍子彈 ×15', desc:'工作台：鐵錠 1 + 火藥 1', cost:{iron:1,gunpowder:1}, near:'workbench', ammo:['glock',15] },
+  { id:'m4', cat:'weapon', name:'M4A1', desc:'工作台：鐵錠 8 + 木材 4', cost:{iron:8,wood:4}, near:'workbench', weapon:'m4' },
+  { id:'ak', cat:'weapon', name:'AK-47', desc:'工作台：鐵錠 10 + 木材 5', cost:{iron:10,wood:5}, near:'workbench', weapon:'ak' },
+  { id:'rifleAmmo', cat:'weapon', name:'步槍子彈 ×30', desc:'工作台：鐵錠 1 + 火藥 2（M4A1 / AK-47 共用）', cost:{iron:1,gunpowder:2}, near:'workbench', ammo:['rifle',30] },
+  { id:'awm', cat:'weapon', name:'AWM 狙擊槍', desc:'工作台：鐵錠 16 + 木材 6（自帶 4 倍狙擊鏡，栓動一發一拉栓）', cost:{iron:16,wood:6}, near:'workbench', weapon:'awm' },
+  { id:'sniperAmmo', cat:'weapon', name:'狙擊子彈 ×5', desc:'工作台：鐵錠 1 + 火藥 3（AWM 專用大口徑彈）', cost:{iron:1,gunpowder:3}, near:'workbench', ammo:['awm',5] }
 ];
 function initSurvivalState(){
   surv = {
     time:0, lastScoreSec:0, spawnT:40, minuteMark:0, swingT:0, craftOpen:false,
     inv:{ wood:0, stone:0, ore:0, fiber:0, charcoal:0, iron:0, gunpowder:0, bandage:0 },
     totals:{ charcoal:0, iron:0, pistolAmmo:0 },
-    weapons:['axe'], craftedGuns:[],
+    weapons:['axe','knife'], craftedGuns:[], craftTab:'tool',
     facilities:{ campfire:null, furnace:null, workbench:null },
     burn:{ charcoal:{q:0,t:0,dur:4}, ingot:{q:0,t:0,dur:6} },
     nodes:[], floats:[], questT:0, fireT:0, panelT:0
@@ -7149,13 +7647,17 @@ function survQuest(){
     return '任務：在工作台旁做 Glock 19（鐵錠 '+inv.iron+'/4、木材 '+inv.wood+'/2）';
   if (surv.totals.pistolAmmo<15)
     return '任務：做手槍子彈（鐵錠 1 + 火藥 1；火藥 = 木炭 2 + 石頭 1）';
-  return '活下去！做 M4A1 / AK-47 強化火力，撐得越久分數越高';
+  return '活下去！做 M4A1 / AK-47 / AWM 狙擊槍強化火力，撐得越久分數越高';
 }
 function updateSurvHud(){
   if (!surv) return;
   Object.keys(RES_NAMES).forEach(function(key){
     var el=$('inv-'+key);
-    if (el) el.textContent=RES_NAMES[key]+' '+surv.inv[key];
+    if (el){
+      var num=el.querySelector('.resNum');
+      if (num) num.textContent=surv.inv[key];
+      el.setAttribute('aria-label', RES_NAMES[key]+' '+surv.inv[key]);
+    }
   });
   $('survQuest').textContent=survQuest();
 }
@@ -7176,14 +7678,42 @@ function setNodeVisible(node,visible){
   });
 }
 function meleeSwing(){
-  if (!surv || surv.craftOpen) return;
+  if (surv && surv.craftOpen) return;
   var cfg=curCfg();
   player.fireCd=cfg.interval;
-  surv.swingT=0.32;
-  sfx.swing();
+  player.swingT=player.weapon==='knife' ? 0.24 : 0.36;
+  if (surv) surv.swingT=player.swingT;
+  if (player.weapon==='knife') sfx.knifeSwing(); else sfx.swing();
+  if (game.netOnline)
+    GameNet.sendGameEvent({ t:'melee', weapon:player.weapon });
   var fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+  var reach=cfg.reach||2.8;
+  /* PvP: 近戰可打到敵隊對手（同隊無友傷），傷害照武器數值 */
+  if (game.playMode==='pvp'){
+    var targets = game.netOnline
+      ? remoteList.filter(function(r){ return r.team!==game.myTeam; })
+      : (partner && !partner.remote ? [partner] : []);
+    var bestP=null, bestPD=reach;
+    targets.forEach(function(ent){
+      if (ent.state!=='alive') return;
+      var dx=ent.group.position.x-player.pos.x, dz=ent.group.position.z-player.pos.z;
+      var d=Math.sqrt(dx*dx+dz*dz);
+      if (d<bestPD && (d<0.9 || (dx*fx+dz*fz)/Math.max(d,0.01)>0.25)){ bestP=ent; bestPD=d; }
+    });
+    if (bestP){
+      var pp=bestP.group.position;
+      var hitPoint=new THREE.Vector3(pp.x,pp.y+1.25,pp.z);
+      if (game.netOnline){
+        GameNet.sendGameEvent({ t:'hit', to:bestP.id, dmg:cfg.dmg, head:false });
+        showHitmark(false);
+      } else damagePartner(cfg.dmg,false,hitPoint,'player');
+      if (player.weapon==='knife') sfx.knifeHit(); else sfx.chop();
+      burst(hitPoint.x,hitPoint.y,hitPoint.z,8,0xff7a5c,2.6,0.4,5,1);
+      return;
+    }
+  }
   /* enemy first: nearest within reach and roughly in front */
-  var bestE=null, bestED=2.8;
+  var bestE=null, bestED=reach;
   enemies.forEach(function(e){
     if (e.state!=='alive') return;
     var dx=e.group.position.x-player.pos.x, dz=e.group.position.z-player.pos.z;
@@ -7193,10 +7723,12 @@ function meleeSwing(){
   if (bestE){
     var p=bestE.group.position;
     damageEnemy(bestE,cfg.dmg,false,new THREE.Vector3(p.x,p.y+1.2,p.z),'player');
-    p.x+=fx*0.55; p.z+=fz*0.55; /* knockback */
+    if (player.weapon==='knife') sfx.knifeHit(); else sfx.chop();
+    p.x+=fx*(player.weapon==='axe'?0.7:0.35); p.z+=fz*(player.weapon==='axe'?0.7:0.35);
     collideCircle(p,0.5*bestE.cfg.scale,0);
     return;
   }
+  if (!surv || game.playMode!=='survival') return;
   var bestN=null, bestND=3.0;
   surv.nodes.forEach(function(n){
     if (!n.alive) return;
@@ -7210,6 +7742,7 @@ function harvestHit(node){
   var tool=player.weapon;
   var power=1;
   if (tool==='pick' && (node.kind==='rock'||node.kind==='ore')) power=2;
+  if (tool==='knife' && node.kind==='bush') power=2; /* 小刀割灌木採纖維更快 */
   node.hp-=power;
   var at=new THREE.Vector3(node.x,1.3,node.z);
   if (node.kind==='tree'){ addRes('wood',2,at); sfx.chop(); burst(node.x,1.6,node.z,7,0x8a6a42,2.2,0.45,5,1); }
@@ -7367,27 +7900,64 @@ function craftRecipe(r){
     }
     if (r.ammo){
       if (r.ammo[0]==='rifle'){ player.reserve.m4+=r.ammo[1]; player.reserve.ak+=r.ammo[1]; }
-      else { player.reserve[r.ammo[0]]+=r.ammo[1]; surv.totals.pistolAmmo+=r.ammo[1]; }
+      else {
+        player.reserve[r.ammo[0]]=(player.reserve[r.ammo[0]]||0)+r.ammo[1];
+        if (r.ammo[0]==='glock') surv.totals.pistolAmmo+=r.ammo[1];
+      }
       scorePop(r.name+' 完成',false);
     }
     sfx.craft();
   }
   updateSurvHud(); updateHUD(); renderCraft();
 }
+var CRAFT_TABS = [
+  { id:'tool', name:'工具' }, { id:'facility', name:'設施' },
+  { id:'weapon', name:'武器' }, { id:'consumable', name:'消耗品' }
+];
 function renderCraft(){
-  var list=$('craftList');
+  var list=$('craftList'), tabsEl=$('craftTabs');
   if (!list || !surv) return;
+  if (!surv.craftTab) surv.craftTab='tool';
+  tabsEl.innerHTML='';
+  CRAFT_TABS.forEach(function(tab){
+    var ready=RECIPES.filter(function(r){
+      return r.cat===tab.id && recipeState(r).ok;
+    }).length;
+    var b=document.createElement('button');
+    b.type='button';
+    b.className='craftTab'+(surv.craftTab===tab.id?' selected':'');
+    b.textContent=tab.name;
+    if (ready){
+      var dot=document.createElement('span');
+      dot.className='readyDot'; dot.textContent=ready;
+      b.appendChild(dot);
+    }
+    b.addEventListener('click',function(){ surv.craftTab=tab.id; renderCraft(); });
+    tabsEl.appendChild(b);
+  });
   list.innerHTML='';
-  RECIPES.forEach(function(r){
+  RECIPES.filter(function(r){ return r.cat===surv.craftTab; }).forEach(function(r){
     var st=recipeState(r);
     var btn=document.createElement('button');
     btn.type='button';
     btn.className='craftRow'+(st.ok?' ready':'');
     btn.disabled=!st.ok;
     var title=document.createElement('strong'); title.textContent=r.name;
-    var desc=document.createElement('span'); desc.textContent=r.desc;
-    var note=document.createElement('em'); note.textContent=st.note;
-    btn.appendChild(title); btn.appendChild(desc); btn.appendChild(note);
+    var desc=document.createElement('span'); desc.className='craftDesc'; desc.textContent=r.desc;
+    btn.appendChild(title); btn.appendChild(desc);
+    if (r.cost){
+      var costs=document.createElement('span'); costs.className='craftCosts';
+      Object.keys(r.cost).forEach(function(k){
+        var chip=document.createElement('span');
+        chip.className='costChip'+(surv.inv[k]>=r.cost[k]?' ok':'');
+        chip.textContent=RES_NAMES[k]+' '+surv.inv[k]+'/'+r.cost[k];
+        costs.appendChild(chip);
+      });
+      btn.appendChild(costs);
+    }
+    var note=document.createElement('em');
+    note.textContent=st.ok ? '可以製作，點一下完成' : st.note;
+    btn.appendChild(note);
     btn.addEventListener('click',function(){ craftRecipe(r); });
     list.appendChild(btn);
   });
@@ -7986,7 +8556,7 @@ function buildStreetMap(){
     box(2.8,0.45,0.75,bagMat,p[0],1.05,p[1]);
     col(p[0],p[1],3.3,1.0,1.3);
   });
-  /* weapon rack beside the general: AK-47 / M4A1 waiting for the hero */
+  /* weapon rack beside the general: AK-47 / M4A1 / AWM waiting for the hero */
   var rack=new THREE.Group();
   var rackMat=new THREE.MeshStandardMaterial({ color:0x3a4038, roughness:0.7, metalness:0.4 });
   [-0.85,0.85].forEach(function(x){
@@ -7995,7 +8565,7 @@ function buildStreetMap(){
   });
   var rackBar=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.08,0.08),rackMat);
   rackBar.position.y=1.12; rack.add(rackBar);
-  [[-0.45,0x6e4a2a],[0.45,0x22262c]].forEach(function(cfg){ /* wood AK / black M4 */
+  [[-0.55,0x6e4a2a,0],[-0.05,0x22262c,0],[0.55,0x55663c,1]].forEach(function(cfg){ /* wood AK / black M4 / olive AWM */
     var rifle=new THREE.Group();
     var body=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.12,0.92),
       new THREE.MeshStandardMaterial({ color:0x1d2126, roughness:0.5, metalness:0.6 }));
@@ -8006,6 +8576,17 @@ function buildStreetMap(){
     var mag=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.24,0.09),
       new THREE.MeshStandardMaterial({ color:0x2c3036, roughness:0.6, metalness:0.5 }));
     mag.position.set(0,-0.15,0.05); mag.rotation.x=0.35; rifle.add(mag);
+    if (cfg[2]){ /* AWM: longer barrel + sniper scope on top */
+      var barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.55,8),
+        new THREE.MeshStandardMaterial({ color:0x22262c, roughness:0.45, metalness:0.7 }));
+      barrel.rotation.x=Math.PI/2; barrel.position.set(0,0.02,0.68); rifle.add(barrel);
+      var scope=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.42,10),
+        new THREE.MeshStandardMaterial({ color:0x191c20, roughness:0.45, metalness:0.7 }));
+      scope.rotation.x=Math.PI/2; scope.position.set(0,0.13,0.02); rifle.add(scope);
+      var bell=new THREE.Mesh(new THREE.CylinderGeometry(0.065,0.05,0.12,10),
+        new THREE.MeshStandardMaterial({ color:0x191c20, roughness:0.45, metalness:0.7 }));
+      bell.rotation.x=Math.PI/2; bell.position.set(0,0.13,0.26); rifle.add(bell);
+    }
     rifle.position.set(cfg[0],0.78,0); rifle.rotation.x=-0.42;
     rack.add(rifle);
   });
@@ -8081,15 +8662,37 @@ var STORY_CINE_KEYS=[
   [20, [0,1.65,46.5],    [0,2.2,-54]],
   [24, [0,1.65,46],      [0,2.6,-54]]
 ];
+/* 開場過場完整字幕：[時間, 說話者, 字幕]，從 0 秒到過場結束每個段落
+   都有同步字幕（旁白／新聞主播／主角台詞／音效說明），沒有無字幕段落 */
 var STORY_SUBS=[
-  [0.4,'退伍後的日子很平靜——直到今天傍晚。'],
-  [3.2,'電視新聞：「緊急快訊，全市多處傳出攻擊事件，傷者出現異常行為，請市民留在家中，鎖好門窗。」'],
-  [8.2,'窗外傳來尖叫聲，還有人在街上奔跑。'],
-  [11.2,'他打開抽屜，拿起退伍後收起的 Glock 19。'],
-  [13.6,'不能留在這裡。北邊的軍營有部隊、有武器——去那裡。'],
-  [17.5,'跑出家門，街道已經亂了。'],
-  [20.5,'目標：活著抵達北邊的軍營大門。']
+  [0,'旁白','退伍三年，阿哲的日子很平靜。'],
+  [2.2,'旁白','今天傍晚，他像往常一樣坐在客廳看電視。'],
+  [4.2,'新聞主播','緊急快訊——全市多處傳出攻擊事件！'],
+  [6.0,'新聞主播','傷者出現異常行為，會主動攻擊身邊的人。請市民留在家中，鎖好門窗，不要外出！'],
+  [8.2,'音效','（窗外傳來尖叫聲，有人在街上奔跑、呼救）'],
+  [9.6,'主角','……外面怎麼了？這不對勁。'],
+  [11.2,'旁白','阿哲衝到抽屜前，拿起退伍後收起的 Glock 19。'],
+  [12.6,'音效','（喀嚓——手槍上膛）'],
+  [13.6,'主角','不能留在這裡。北邊的軍營有部隊、有武器——去那裡！'],
+  [15.8,'旁白','他推開家門，衝進已經陷入混亂的街道。'],
+  [17.5,'音效','（遠處傳來僵屍的低吼與玻璃碎裂聲）'],
+  [18.8,'主角','街上到處都是……撐住，軍營就在北邊。'],
+  [20.5,'旁白','目標：穿過街道，活著抵達北邊的軍營大門。'],
+  [22.4,'主角','來吧，我不會倒在這裡。']
 ];
+/* 轉場字幕（進軍營、進訓練場、章節完成、重生等）：在非過場階段短暫
+   顯示說話者＋字幕，時間到自動消失；過場本身的字幕由 STORY_SUBS /
+   STORY_DIALOGUE 逐句負責，不會互相覆蓋 */
+function showStorySubtitle(speaker, text, dur){
+  if (!story || story.phase==='cinematic' || story.phase==='general') return;
+  var el=$('storySub');
+  el.classList.remove('dlg');
+  el.innerHTML='<span class="dlgSpeaker"></span>';
+  el.appendChild(document.createTextNode(text));
+  el.querySelector('.dlgSpeaker').textContent=speaker;
+  el.classList.add('on');
+  story.transSubT=dur||4;
+}
 /* Dialogue with the general inside the camp (after entering the gate,
    before the training-ground battle). [speaker, line, camPos, lookAt] —
    click / tap / Space advances, the skip button jumps to the battle. */
@@ -8104,7 +8707,7 @@ var STORY_DIALOGUE=[
     [-1.7,1.85,-64.2],[0,1.7,-67]],
   ['主角','……我等這句話，等很久了。槍給我，我上。',
     [-1.9,1.8,-66.9],[0,1.62,-64.55]],
-  ['將軍','好！武器架上有 AK-47 和 M4A1，彈藥管夠。先去訓練場熱身——那裡有三波失控的戰鬥機器人，證明你的身手還在。',
+  ['將軍','好！武器架上有 AK-47、M4A1，還有那把 AWM 狙擊槍——自帶四倍鏡，彈藥管夠。先去訓練場熱身——那裡有三波失控的戰鬥機器人，證明你的身手還在。',
     [4.6,1.95,-63.2],[1.1,1.3,-66.6]],
   ['主角','是，將軍！保證完成任務。',
     [-1.9,1.8,-66.9],[0,1.62,-64.55]],
@@ -8132,8 +8735,8 @@ function startStory(){
   clearField(); resetPlayer();
   player.pos.set(0,0,56); player.yaw=0; player.pitch=0;
   player.weapon='glock'; player.ammo=effMag('glock');
-  player.ammoBy={ak:0,m4:0,glock:effMag('glock'),axe:0,pick:0};
-  player.reserve={glock:15,m4:0,ak:0};
+  player.ammoBy={ak:0,m4:0,glock:effMag('glock'),awm:0,axe:0,knife:0,pick:0};
+  player.reserve={glock:15,m4:0,ak:0,awm:0};
   game.wave=1;
   story={ phase:'cinematic', t:0, subIdx:-1, spawnT:18, done:false,
           screamed:false, objT:0, groanT:3, campEntered:false,
@@ -8188,6 +8791,7 @@ function endCinematic(){
     spawnEnemy('zombie',new THREE.Vector3(p[0],0,p[1]));
   });
   showBanner('第一章 · 僵屍爆發','前往北邊軍營大門 · 小心街上的僵屍',3);
+  showStorySubtitle('主角','軍營在北邊。子彈有限，路上找彈藥箱——出發！',4.5);
   updateHUD();
   pauseIfPortrait();
 }
@@ -8258,7 +8862,8 @@ function enterCampArena(){
   $('touchUI').classList.add('playing');
   showStoryUI(true);
   $('storyObjective').textContent='目標：守住訓練場，撐過 3 波怪物';
-  showBanner('將軍的命令','拿起 AK-47——訓練場第一場戰鬥開始',2.8);
+  showBanner('將軍的命令','拿起 AK-47（按 4 換 AWM 狙擊槍）——訓練場第一場戰鬥開始',2.8);
+  showStorySubtitle('將軍（無線電）','阿哲，訓練場交給你了。AK-47、M4A1、AWM 都在你手上——撐過三波，活著回來！',5);
   sfx.wave();
   startWave(1);
   updateHUD();
@@ -8275,6 +8880,7 @@ function respawnStory(){
     applyWeaponVisual();
     game.betweenT=0;
     showBanner('你倒下了','在訓練場重新迎戰這一波',2);
+    showStorySubtitle('旁白','你倒下了——在訓練場重新站起來，再戰這一波。',4);
     startWave(Math.max(1,game.wave));
   } else {
     player.pos.set(0,0,46); player.yaw=0;
@@ -8304,12 +8910,20 @@ function respawnStory(){
       }
     });
     showBanner('你倒下了','從家門口重新出發，前往軍營',2.2);
+    showStorySubtitle('旁白','你倒下了——從家門口重新出發，前往北邊軍營。',4);
   }
   game.mode='playing';
   updateHUD(); drawCrosshair();
 }
 function finishStoryChapter(){
   showStoryUI(false);
+  /* 章節完成字幕：留在結算畫面下方說明劇情進展 */
+  var subEl=$('storySub');
+  subEl.classList.remove('dlg');
+  subEl.innerHTML='<span class="dlgSpeaker">旁白</span>';
+  subEl.appendChild(document.createTextNode(
+    '第一章完成——你活著抵達軍營，守住了訓練場。僵屍爆發只是開始，將軍還有更重要的任務等著你。'));
+  subEl.classList.add('on');
   showEndScreen({
     kicker:'CHAPTER 1 COMPLETE', title:'第一章完成',
     summary:'你活著抵達軍營，守住了訓練場的第一場戰鬥。僵屍爆發只是開始——第二章敬請期待。',
@@ -8319,6 +8933,10 @@ function finishStoryChapter(){
 }
 function updateStory(dt){
   if (!story) return;
+  if (story.transSubT>0 && story.phase!=='cinematic' && story.phase!=='general'){
+    story.transSubT-=dt;
+    if (story.transSubT<=0) $('storySub').classList.remove('on');
+  }
   if (story.phase==='cinematic'){
     story.t+=dt;
     var t=story.t, keys=STORY_CINE_KEYS;
@@ -8349,7 +8967,12 @@ function updateStory(dt){
     STORY_SUBS.forEach(function(sub,idx){ if (t>=sub[0]) subIdx=idx; });
     if (subIdx!==story.subIdx){
       story.subIdx=subIdx;
-      $('storySub').textContent=subIdx>=0?STORY_SUBS[subIdx][1]:'';
+      var subEl=$('storySub');
+      if (subIdx>=0){
+        subEl.innerHTML='<span class="dlgSpeaker"></span>';
+        subEl.appendChild(document.createTextNode(STORY_SUBS[subIdx][2]));
+        subEl.querySelector('.dlgSpeaker').textContent=STORY_SUBS[subIdx][1];
+      } else subEl.textContent='';
     }
     if (t>=24) endCinematic();
     return;
@@ -8464,6 +9087,7 @@ function updateStory(dt){
       streetRefs.arrow.position.set(STORY_GENERAL.x,5.4,STORY_GENERAL.z);
     }
     showBanner('進入軍營','大門在身後關上——去向將軍報到',2.6);
+    showStorySubtitle('旁白','軍營大門在身後關上，僵屍被擋在外面。去向將軍報到。',4.5);
     sfx.wave();
     updateHUD();
   }
@@ -8496,7 +9120,7 @@ function clearField(){
 function resetPlayer(){
   player.pos.set(0,0,currentMapId==='forest'?68:16); player.velY=0; player.yaw=0; player.pitch=0;
   player.hp=100; player.weapon='ak'; player.ammoBy=fullAmmoBy(); player.ammo=effMag('ak'); player.semiLatch=false;
-  player.reserve={glock:0,m4:0,ak:0};
+  player.reserve={glock:0,m4:0,ak:0,awm:0};
   player.reloading=0; player.fireCd=0; player.switchT=0; player.deadT=0; player.respawnDelay=1.5;
   clearRecoil(); recoil=0;
   resetReloadParts(); applyWeaponVisual();
@@ -8848,7 +9472,7 @@ function setHubChoice(which){
     : (ai
       ? 'AI組隊：AI 隊友已就位，馬上出發合作打怪物，不用連線。'
       : (survMode
-        ? '生存模式：固定森林地圖，只有斧頭開局，採集合成做出槍，活得越久分數越高。'
+        ? '生存模式：固定森林地圖，只有斧頭和小刀開局，採集製作做出槍，活得越久分數越高。'
         : (storyMode
           ? '劇情模式第一章：僵屍爆發，拿起 Glock 19 跑出家門，抵達軍營打第一場戰鬥。'
           : '多人模式：建立房間，或輸入代碼加入朋友的房間。想跟電腦隊友玩，點上方「AI組隊」。')));

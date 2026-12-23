@@ -1119,7 +1119,7 @@
       <div id="godToggleRow" class="hiddenPanel">
         <button type="button" class="secondaryBtn codeToggleBtn" id="godToggleBtn" aria-pressed="false">上帝功能：關</button>
         <div class="godOpts inactive" id="godOpts">
-          <button type="button" class="godOptBtn on" data-god-opt="aim" aria-pressed="true"><strong>自動瞄準頭<em class="godOptState">開</em></strong><span>準心自動對準看得到的最近敵人頭部，全部躲在掩體後才鎖最近的那隻；沒敵人時視角回水平</span></button>
+          <button type="button" class="godOptBtn on" data-god-opt="aim" aria-pressed="true"><strong>自動瞄準頭<em class="godOptState">開</em></strong><span>準心自動對準看得到的最近敵人頭部，全部躲在掩體後才鎖最近的那隻；沒敵人時視角回水平，手動上下看不會被拉回</span></button>
           <button type="button" class="godOptBtn on" data-god-opt="dash" aria-pressed="true"><strong>斧頭和小刀衝擊攻擊<em class="godOptState">開</em></strong><span>拿斧頭/小刀按攻擊，瞬間衝到敵人面前一擊擊殺再瞬移回原位</span></button>
           <button type="button" class="godOptBtn" data-god-opt="regen" aria-pressed="false"><strong>自動回復血量<em class="godOptState">關</em></strong><span>每秒自動回復血量，回復量在下面自己選</span></button>
           <button type="button" class="godOptBtn" data-god-opt="xray" aria-pressed="false"><strong>透視<em class="godOptState">關</em></strong><span>掩體後的敵人整隻亮紅光，紅線指向每隻敵人（隊友不亮）</span></button>
@@ -5964,6 +5964,8 @@ var codeFeatures = { god:{ unlocked:false, enabled:false,
   opts:{ aim:true, dash:true, regen:false, regenRate:10, xray:false, pierce:false, autofire:false } } };
 var godTarget = null;      /* enemy currently locked onto, or null */
 var godBlockedT = 0;       /* how long the locked target's head has been behind cover */
+var godManualPitch = false; /* 沒目標時玩家手動上下看過：停止自動回水平，
+                               直到下一次鎖定敵人（殺完沒怪才再回水平） */
 (function loadCodeFeatures(){
   try {
     var raw = window.localStorage.getItem('steel-frontline-official-codes-v1');
@@ -6133,6 +6135,7 @@ function updateGodAim(dt){
     return;
   }
   if (godTarget){
+    godManualPitch=false;   /* 重新鎖定：之後沒怪時再自動回水平 */
     var head=enemyHeadPoint(godTarget);
     var tx=head.x-player.pos.x, ty=head.y-(player.pos.y+1.65), tz=head.z-player.pos.z;
     var horiz=Math.sqrt(tx*tx+tz*tz) || 0.0001;
@@ -6149,10 +6152,13 @@ function updateGodAim(dt){
     player.pitch+=(wantPitch-player.pitch)*k;
     if (ch) ch.classList.add('god');
   } else {
-    /* 沒有怪物：俯仰平滑回到水平，朝向保持不變 */
-    var level=-recoilPitch;
-    player.pitch+=(level-player.pitch)*(1-Math.exp(-dt*6));
-    if (Math.abs(player.pitch-level)<0.0005) player.pitch=level;
+    /* 沒有怪物：俯仰平滑回到水平，朝向保持不變；但玩家已手動
+       上下看（godManualPitch）時不拉回，手動視角優先 */
+    if (!godManualPitch){
+      var level=-recoilPitch;
+      player.pitch+=(level-player.pitch)*(1-Math.exp(-dt*6));
+      if (Math.abs(player.pitch-level)<0.0005) player.pitch=level;
+    }
     if (ch) ch.classList.remove('god');
   }
 }
@@ -6820,11 +6826,13 @@ function resyncRecovery(){
 }
 function applyLookInput(dYaw,dPitch){
   /* 上帝功能「自動瞄準頭」鎖定中：手動轉向讓位給鎖定，避免準心被拉走
-     又彈回來打架；沒有目標時可左右轉向，俯仰由 updateGodAim 帶回水平。
-     細選項 aim 關閉時完全手動轉向（其他細選項不影響視角）。 */
+     又彈回來打架；沒有目標時左右與上下都可手動轉向，手動俯仰優先，
+     updateGodAim 不再把視角拉回水平（生存開局沒殭屍時要低頭採集，
+     舊版把 dPitch 歸零導致上下完全轉不動）。細選項 aim 關閉時完全
+     手動轉向（其他細選項不影響視角）。 */
   if (godOpt('aim') && game.mode==='playing'){
     if (godTarget && godTarget.state==='alive') return;
-    dPitch=0;
+    if (dPitch!==0) godManualPitch=true;
   }
   if (dPitch<0 && recoilPitch>0){
     var consumeP=Math.min(recoilPitch,-dPitch);

@@ -274,8 +274,6 @@
   #ammo.empty { color:#ff4b33; }
   #weaponName { display:inline-block; font-size:14px; letter-spacing:.18em; color:#fff; font-weight:700;
     background:rgba(10,14,22,.6); border:1px solid rgba(255,255,255,.2); padding:3px 10px; margin-top:4px; }
-  #attachHud { font-size:11.5px; letter-spacing:.06em; color:#fcd34d; font-weight:700;
-    text-shadow:0 1px 3px #000; margin-top:3px; min-height:14px; }
   /* ADS sight pictures: red-dot frame / 4x scope circle+crosshair.
      No optic = plain iron sights (neither overlay). */
   #adsRedDot { position:absolute; left:50%; top:50%; width:min(46vmin,340px);
@@ -464,15 +462,20 @@
   .hubBtn.story strong { color:#fcd34d; }
   .hubBtn.story.selected { background:rgba(120,72,10,.95); border-color:rgba(252,211,77,.85); color:#fff; }
   .hubBtn.story.selected strong { color:#fff; }
-  /* 劇情模式：字幕 / 跳過 / 目標 */
-  #storySub { position:absolute; left:50%; transform:translateX(-50%);
-    bottom:calc(64px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-    width:min(94vw,860px); display:none; text-align:center;
-    background:rgba(0,0,0,.74); color:#fff; font-size:clamp(17px,3.4vw,24px);
+  /* 劇情模式：字幕 / 跳過 / 目標。注意：這三個元素放在 #hud 外面
+     （body 層級、position:fixed、z-index 高於 HUD 與過場淡出層），
+     因為開場過場與將軍對話時程式會把整個 #hud 隱藏——字幕若放在
+     #hud 裡面會跟著一起消失（實機回報「將軍那段沒有字幕」就是這個
+     原因）。z-index 11 也讓章節完成字幕能顯示在結算畫面上方。 */
+  #storySub { position:fixed; left:50%; transform:translateX(-50%); z-index:11;
+    bottom:calc(56px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:min(94vw,860px); display:none; text-align:center; pointer-events:none;
+    background:rgba(0,0,0,.78); color:#fff; font-size:clamp(17px,3.4vw,24px);
     font-weight:700; line-height:1.55; padding:12px 20px; letter-spacing:.03em;
     text-shadow:0 1px 3px #000; border:1px solid rgba(255,255,255,.18); }
   #storySub.on { display:block; }
   #storySub.dlg { cursor:pointer; text-align:left; padding:12px 20px 10px;
+    pointer-events:auto;
     border:1px solid rgba(252,211,77,.45); }
   #storySub .dlgSpeaker { display:block; color:#fcd34d; font-size:clamp(13px,2vw,15px);
     font-weight:900; letter-spacing:.22em; margin-bottom:3px; }
@@ -481,14 +484,15 @@
     animation:dlgHintPulse 1.2s ease-in-out infinite; }
   @keyframes dlgHintPulse { 0%,100%{opacity:.45} 50%{opacity:1} }
   @media (prefers-reduced-motion: reduce){ #storySub .dlgHint{ animation:none; } }
-  #skipCineBtn { position:absolute; right:18px;
+  #skipCineBtn { position:fixed; right:18px; z-index:11;
     bottom:calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     display:none; pointer-events:auto; cursor:pointer; font-family:inherit;
     background:rgba(10,16,24,.72); border:1px solid rgba(252,211,77,.7);
     color:#fde68a; font-size:15px; font-weight:800; letter-spacing:.1em;
     padding:11px 20px; }
   #skipCineBtn.on { display:block; }
-  #storyObjective { position:absolute; left:50%; transform:translateX(-50%);
+  #storyObjective { position:fixed; left:50%; transform:translateX(-50%); z-index:8;
+    pointer-events:none;
     top:calc(84px + env(safe-area-inset-top,0px)); display:none;
     background:rgba(40,28,4,.72); border:1px solid rgba(251,191,36,.6);
     color:#fef3c7; font-size:14px; font-weight:800; letter-spacing:.05em;
@@ -847,9 +851,6 @@
     </div>
   </div>
   <div id="survPrompt" aria-live="polite"></div>
-  <div id="storyObjective" aria-live="polite">目標：前往軍營大門</div>
-  <div id="storySub" aria-live="polite"></div>
-  <button type="button" id="skipCineBtn">跳過過場 ▸</button>
   <div id="floatLayer"></div>
   <div id="craftPanel" aria-label="製作選單">
     <div class="craftHead"><h3>製作</h3></div>
@@ -883,10 +884,13 @@
     <div id="reloadHint"></div>
     <div id="ammo" class="num">30<small> / ∞</small></div>
     <div id="weaponName">AK-47</div>
-    <div id="attachHud"></div>
   </div>
   <div id="popLayer"></div>
 </div>
+<!-- 劇情字幕/跳過/目標：必須在 #hud 外面，過場與將軍對話隱藏 HUD 時才看得到 -->
+<div id="storyObjective" aria-live="polite">目標：前往軍營大門</div>
+<div id="storySub" aria-live="polite"></div>
+<button type="button" id="skipCineBtn">跳過過場 ▸</button>
 <div id="dmgVin"></div>
 <div id="lowHp"></div>
 
@@ -976,7 +980,7 @@
         <div class="singlePanel">
           <div>
             <span class="fieldLabel">生存模式 · 森林地圖</span>
-            <p style="text-align:left;margin:0">開局只有斧頭和小刀。砍樹、砸石頭、挖帶橘色紋路的鐵礦石、打灌木拿纖維；做石鎬、營火、熔爐、工作台，燒木炭與鐵錠，目標 5 分鐘內做出 Glock 19，再進階 M4A1 / AK-47，最後做出 AWM 狙擊槍。怪物會越來越多、越來越強，活越久分數越高。</p>
+            <p style="text-align:left;margin:0">開局只有斧頭和小刀。砍樹、砸石頭、挖帶橘色紋路的鐵礦石、打灌木拿纖維；做石鎬、營火、熔爐、工作台，燒木炭與鐵錠，目標 5 分鐘內做出 Glock 19，再進階 M4A1 / AK-47，最後做出 AWM 狙擊槍。森林裡的怪物全部是殭屍，只會搖晃走近抓咬（不會開槍），而且越來越多、越來越強，活越久分數越高。</p>
           </div>
           <div>
             <p style="text-align:left;margin:0 0 12px">操作：左鍵揮砍採集／打怪，<b>C</b> 或底部「製作」按鈕開製作選單，<b>Q</b> 換武器，<b>H</b> 用繃帶。營火旁可回血；畫面頂部有任務提示、底部有資源列帶你照路線發育。</p>
@@ -1097,7 +1101,7 @@
       <div class="codeStatus" id="codeStatus" aria-live="polite"></div>
       <div id="godToggleRow" class="hiddenPanel">
         <button type="button" class="secondaryBtn codeToggleBtn" id="godToggleBtn" aria-pressed="false">上帝功能：關</button>
-        <p class="codeNote" id="godNote">上帝功能（自動鎖頭）：準心會不斷平滑對準離你最近的敵人頭部，擊殺後自動改鎖下一隻；躲在掩體後面、頭被擋住的敵人不優先鎖，會先鎖看得到頭的最近一隻，全部都躲在掩體後面時才鎖最近的那隻。沒有怪物時視角自動回到水平。鎖定中手動轉向會暫時讓位給鎖定，移動、射擊、換彈照常。單人、AI組隊與真人合作皆可用；對打模式（真人與電腦陪玩皆同）不適用，會自動停用。</p>
+        <p class="codeNote" id="godNote">上帝功能（自動鎖頭）：準心會不斷平滑對準離你最近的敵人頭部，擊殺後自動改鎖下一隻；躲在掩體後面、頭被擋住的敵人不優先鎖，會先鎖看得到頭的最近一隻，全部都躲在掩體後面時才鎖最近的那隻。沒有怪物時視角自動回到水平。鎖定中手動轉向會暫時讓位給鎖定，移動、射擊、換彈照常。拿斧頭或小刀時按攻擊，會瞬間衝到鎖定的敵人面前一擊擊殺再瞬移回原位（沒有敵人時照常揮砍）。單人、AI組隊與真人合作皆可用；對打模式（真人與電腦陪玩皆同）不適用，會自動停用。</p>
       </div>
     </div>
     <div class="buttonStack">
@@ -2984,68 +2988,173 @@ function buildAWM(){
   return g;
 }
 
-/* Survival tools: first-person axe (steel head, wood haft) and stone
-   pickaxe, built in the same view space as the guns. */
+/* ================= 近戰武器模型（斧頭 / 石鎬 / 小刀） =================
+   重做原因（實機回報「模型壞掉」）：舊版斧柄 rotation.x 方向反了，
+   柄身朝鏡頭倒、斧頭浮在柄端上方脫節；小刀刀刃薄面（8mm）正對
+   鏡頭幾乎看不見，握柄軸線也與護手/刀刃錯位。
+   新版統一建模座標：武器長軸 = +Y（握柄在下、頭/刃在上），刃面
+   在 XY 平面（平面法線 +Z），刃口朝 -X。所有零件同軸對齊、互相
+   咬合（斧眼包住柄頂、護手貼齊刀刃根部與握柄頂端），不浮空。
+   第一人稱再把整組斜持在畫面右下：刃面朝向玩家一眼認得出，
+   刃口朝畫面中央。第三人稱（makeSoldier）共用同一模型，
+   轉成刃口朝前、刃面側向，隊友/對手從側面看得到完整輪廓。 */
+function meleeFlat(points, depth, mat){
+  /* 2D 輪廓擠出成扁平刃體（斧刃/刀刃），厚度沿 Z 置中 */
+  var shape=new THREE.Shape();
+  shape.moveTo(points[0][0],points[0][1]);
+  for (var i=1;i<points.length;i++) shape.lineTo(points[i][0],points[i][1]);
+  shape.closePath();
+  var geo=new THREE.ExtrudeGeometry(shape,{ depth:depth, bevelEnabled:true,
+    bevelThickness:0.0035, bevelSize:0.0035, bevelSegments:1 });
+  geo.translate(0,0,-depth/2);
+  var m=new THREE.Mesh(geo,mat);
+  m.castShadow=true;
+  return m;
+}
+var meleeMats={
+  haftWood:new THREE.MeshStandardMaterial({ map:woodTex, color:0xd8b28c, roughness:0.82, metalness:0.02 }),
+  leather:new THREE.MeshStandardMaterial({ color:0x4a3626, roughness:0.95, metalness:0.02 }),
+  leatherDark:new THREE.MeshStandardMaterial({ color:0x2e2118, roughness:0.95, metalness:0.02 }),
+  axeSteel:new THREE.MeshStandardMaterial({ color:0x9aa5b1, roughness:0.38, metalness:0.78 }),
+  axeSteelDark:new THREE.MeshStandardMaterial({ color:0x565e68, roughness:0.48, metalness:0.72 }),
+  edgeBright:new THREE.MeshStandardMaterial({ color:0xe8eef4, roughness:0.20, metalness:0.88 }),
+  bladeSteel:new THREE.MeshStandardMaterial({ color:0xc9d3dd, roughness:0.30, metalness:0.82 }),
+  bladeDark:new THREE.MeshStandardMaterial({ color:0x23262c, roughness:0.58, metalness:0.55 }),
+  gripBlack:new THREE.MeshStandardMaterial({ map:glockGripTex, roughness:0.95, metalness:0.02 }),
+  stone:new THREE.MeshStandardMaterial({ color:0x848b94, roughness:0.95, metalness:0.05, flatShading:true }),
+  rope:new THREE.MeshStandardMaterial({ color:0x8a6f4d, roughness:0.95, metalness:0.02 })
+};
+function meleeHaft(g, len, gripLen){
+  /* 木柄：沿 +Y，中心在原點；下段皮革握把＋防滑環＋金屬柄尾蓋。
+     斧頭/石鎬共用，握把位置就是手握的位置。 */
+  var M=meleeMats;
+  var haft=new THREE.Mesh(new THREE.CylinderGeometry(0.019,0.024,len,10),M.haftWood);
+  haft.scale.set(1,1,0.85); haft.castShadow=true; g.add(haft);
+  var gripY=-len/2+gripLen/2+0.012;
+  var grip=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.028,gripLen,10),M.leather);
+  grip.position.y=gripY; grip.castShadow=true; g.add(grip);
+  for (var i=0;i<4;i++){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.0275,0.0045,6,16),M.leatherDark);
+    ring.rotation.x=Math.PI/2;
+    ring.position.y=gripY-gripLen/2+0.03+i*(gripLen-0.06)/3;
+    g.add(ring);
+  }
+  var butt=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,0.026,10),M.axeSteelDark);
+  butt.position.y=-len/2-0.006; g.add(butt);
+  return haft;
+}
+function buildAxeModel(){
+  /* 斧頭：棕色木柄＋皮革握把，鋼製斧頭——扇形斧刃（亮刃口朝 -X）、
+     斧眼包住柄頂、後方斧背（poll）。柄長 0.66，斧刃高 0.24。 */
+  var g=new THREE.Group(), M=meleeMats;
+  meleeHaft(g,0.66,0.24);
+  /* 斧刃本體：上緣微弧、刃口外凸、刃下鬚部收回柄身 */
+  g.add(meleeFlat([
+    [0.062,0.315],[-0.040,0.348],[-0.148,0.338],[-0.172,0.232],
+    [-0.148,0.122],[-0.058,0.102],[-0.004,0.148],[0.062,0.152]
+  ],0.034,M.axeSteel));
+  /* 亮刃口：貼齊刃口外緣的磨亮鋼帶，略厚於刃體所以看得出來 */
+  g.add(meleeFlat([
+    [-0.148,0.338],[-0.172,0.232],[-0.148,0.122],
+    [-0.126,0.138],[-0.145,0.232],[-0.126,0.320]
+  ],0.040,M.edgeBright));
+  /* 斧眼＋斧背：包住柄頂的厚鋼塊，柄頂微微露出並有鋼楔 */
+  var eye=new THREE.Mesh(new THREE.BoxGeometry(0.088,0.158,0.060),M.axeSteelDark);
+  eye.position.set(0.030,0.234,0); eye.castShadow=true; g.add(eye);
+  var wedge=new THREE.Mesh(new THREE.BoxGeometry(0.046,0.020,0.038),M.axeSteel);
+  wedge.position.set(0,0.336,0); g.add(wedge);
+  /* 刃面刻線：兩道淺槽讓大平面不死板 */
+  [-0.085,-0.058].forEach(function(gx){
+    var groove=new THREE.Mesh(new THREE.BoxGeometry(0.007,0.165,0.042),M.axeSteelDark);
+    groove.position.set(gx,0.232,0); groove.rotation.z=0.10; g.add(groove);
+  });
+  return g;
+}
+function buildPickModel(){
+  /* 石鎬：同木柄，石製雙尖鎬頭（左右彎尖）＋繩綁固定 */
+  var g=new THREE.Group(), M=meleeMats;
+  meleeHaft(g,0.64,0.24);
+  g.add(meleeFlat([
+    [-0.205,0.128],[-0.150,0.225],[-0.055,0.285],[0,0.298],
+    [0.055,0.285],[0.150,0.225],[0.205,0.128],[0.172,0.118],
+    [0.105,0.198],[0,0.238],[-0.105,0.198],[-0.172,0.118]
+  ],0.046,M.stone));
+  var collar=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.115,0.068),M.rope);
+  collar.position.set(0,0.252,0); collar.castShadow=true; g.add(collar);
+  [-0.028,0,0.028].forEach(function(dy){
+    var wrap=new THREE.Mesh(new THREE.TorusGeometry(0.034,0.007,6,14),M.leatherDark);
+    wrap.rotation.x=Math.PI/2; wrap.position.y=0.252+dy; wrap.scale.set(1,1.25,1);
+    g.add(wrap);
+  });
+  return g;
+}
+function buildKnifeModel(){
+  /* 軍用小刀：銀色 clip-point 刀刃（刀背在 +X、亮刃口朝 -X、血槽）、
+     十字護手、黑色防滑握柄＋金屬柄尾。刃長 0.31，總長約 0.53。 */
+  var g=new THREE.Group(), M=meleeMats;
+  /* 握柄：與刀刃同軸（+Y），頂端貼齊護手，底端金屬柄尾 */
+  var grip=new THREE.Mesh(new THREE.CylinderGeometry(0.023,0.027,0.170,12),M.gripBlack);
+  grip.position.y=-0.088; grip.scale.set(1,1,0.82); grip.castShadow=true; g.add(grip);
+  [-0.040,-0.088,-0.136].forEach(function(gy){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.0255,0.0042,6,16),M.bladeDark);
+    ring.rotation.x=Math.PI/2; ring.position.y=gy; ring.scale.set(1,0.82,1);
+    g.add(ring);
+  });
+  var pommel=new THREE.Mesh(new THREE.CylinderGeometry(0.029,0.029,0.030,12),M.bladeDark);
+  pommel.position.y=-0.186; pommel.scale.set(1,1,0.82); g.add(pommel);
+  /* 護手：橫桿＋兩端圓頭，夾在握柄與刀刃之間 */
+  var guard=new THREE.Mesh(new THREE.BoxGeometry(0.112,0.024,0.046),M.bladeDark);
+  guard.position.y=0.008; guard.castShadow=true; g.add(guard);
+  [-1,1].forEach(function(side){
+    var quillon=new THREE.Mesh(new THREE.SphereGeometry(0.015,10,8),M.bladeDark);
+    quillon.position.set(side*0.056,0.008,0); g.add(quillon);
+  });
+  /* 刀刃：刀背直、前端 clip 斜切到尖、刃口微弧 */
+  g.add(meleeFlat([
+    [0.028,0.020],[0.028,0.238],[0.010,0.298],[-0.004,0.332],
+    [-0.020,0.262],[-0.028,0.190],[-0.028,0.020]
+  ],0.010,M.bladeSteel));
+  /* 亮刃口帶 */
+  g.add(meleeFlat([
+    [-0.028,0.020],[-0.028,0.190],[-0.020,0.262],[-0.004,0.332],
+    [0.002,0.300],[-0.014,0.196],[-0.015,0.020]
+  ],0.013,M.edgeBright));
+  /* 血槽（fuller）：刃面中央深色淺槽 */
+  var fuller=new THREE.Mesh(new THREE.BoxGeometry(0.009,0.185,0.014),
+    new THREE.MeshStandardMaterial({ color:0x707a86, roughness:0.45, metalness:0.7 }));
+  fuller.position.set(0.009,0.135,0); g.add(fuller);
+  /* 刃根鋸齒段 */
+  [0.045,0.068,0.091].forEach(function(sy){
+    var tooth=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.011,0.013),M.bladeSteel);
+    tooth.position.set(-0.030,sy,0); tooth.rotation.z=0.5; g.add(tooth);
+  });
+  return g;
+}
+/* 第一人稱姿勢：斜持畫面右下、刃面朝玩家、刃口朝中央。
+   位置/角度/縮放經投影計算：待機時整把武器都在畫面內，
+   握柄不被 near plane（0.08）切、頭/尖不擋準心。 */
 function buildAxe(){
   var g=new THREE.Group();
-  var haft=new THREE.Mesh(new THREE.CylinderGeometry(0.017,0.021,0.56,8),
-    new THREE.MeshStandardMaterial({ map:woodTex, roughness:0.8 }));
-  haft.position.set(0,-0.03,-0.20); haft.rotation.x=1.05; g.add(haft);
-  var head=new THREE.Mesh(new THREE.BoxGeometry(0.028,0.13,0.17),
-    new THREE.MeshStandardMaterial({ color:0x8b95a1, roughness:0.35, metalness:0.85 }));
-  head.position.set(0,0.13,-0.40); head.rotation.x=0.25; g.add(head);
-  var edge=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.15,0.05),
-    new THREE.MeshStandardMaterial({ color:0xd7dee6, roughness:0.2, metalness:0.9 }));
-  edge.position.set(0,0.115,-0.485); edge.rotation.x=0.25; g.add(edge);
-  var poll=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.07,0.06),
-    new THREE.MeshStandardMaterial({ color:0x4a5058, roughness:0.5, metalness:0.7 }));
-  poll.position.set(0,0.145,-0.315); poll.rotation.x=0.25; g.add(poll);
+  g.add(buildAxeModel());
+  g.position.set(0.09,0.02,-0.22);
+  g.rotation.set(-0.15,-0.20,-0.40);
+  g.scale.set(0.70,0.70,0.70);
   return g;
 }
 function buildPick(){
   var g=new THREE.Group();
-  var haft=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.020,0.54,8),
-    new THREE.MeshStandardMaterial({ map:woodTex, roughness:0.8 }));
-  haft.position.set(0,-0.03,-0.19); haft.rotation.x=1.05; g.add(haft);
-  var stone=new THREE.MeshStandardMaterial({ color:0x7d838c, roughness:0.95, flatShading:true });
-  [-1,1].forEach(function(side){
-    var spike=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.30,6),stone);
-    spike.position.set(side*0.13,0.15,-0.38);
-    spike.rotation.z=side*(Math.PI/2+0.35); spike.rotation.x=0.2;
-    g.add(spike);
-  });
-  var collar=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.075,0.075),
-    new THREE.MeshStandardMaterial({ color:0x5a4230, roughness:0.9 }));
-  collar.position.set(0,0.13,-0.38); g.add(collar);
+  g.add(buildPickModel());
+  g.position.set(0.09,0.02,-0.22);
+  g.rotation.set(-0.15,-0.20,-0.40);
+  g.scale.set(0.70,0.70,0.70);
   return g;
 }
 function buildKnife(){
-  /* Military combat knife: dark clip-point blade with fuller, crossguard,
-     textured grip and pommel, held point-forward in view space. */
   var g=new THREE.Group();
-  var bladeMat=new THREE.MeshStandardMaterial({ color:0xb9c2cc, roughness:0.28, metalness:0.9 });
-  var darkMat=new THREE.MeshStandardMaterial({ color:0x23262c, roughness:0.6, metalness:0.5 });
-  var gripMat=new THREE.MeshStandardMaterial({ map:glockGripTex, roughness:0.95, metalness:0.02 });
-  var blade=new THREE.Mesh(new THREE.BoxGeometry(0.008,0.052,0.34),bladeMat);
-  blade.position.set(0,0.055,-0.40); blade.rotation.x=0.10; g.add(blade);
-  var tip=new THREE.Mesh(new THREE.ConeGeometry(0.026,0.13,4),bladeMat);
-  tip.scale.set(0.16,1,1); tip.position.set(0,0.062,-0.62);
-  tip.rotation.x=-Math.PI/2+0.10; tip.rotation.y=Math.PI/4; g.add(tip);
-  var fuller=new THREE.Mesh(new THREE.BoxGeometry(0.010,0.012,0.26),darkMat);
-  fuller.position.set(0,0.062,-0.40); fuller.rotation.x=0.10; g.add(fuller);
-  var edge=new THREE.Mesh(new THREE.BoxGeometry(0.006,0.014,0.36),
-    new THREE.MeshStandardMaterial({ color:0xe8eef4, roughness:0.15, metalness:0.95 }));
-  edge.position.set(0,0.026,-0.41); edge.rotation.x=0.10; g.add(edge);
-  var guard=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.028,0.035),darkMat);
-  guard.position.set(0,0.035,-0.215); guard.rotation.x=0.10; g.add(guard);
-  var grip=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.030,0.20,10),gripMat);
-  grip.position.set(0,-0.015,-0.12); grip.rotation.x=Math.PI/2-0.35; g.add(grip);
-  [-0.16,-0.11,-0.06].forEach(function(gz){
-    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.029,0.006,6,14),darkMat);
-    ring.position.set(0,-0.015+(gz+0.12)*0.35,gz); ring.rotation.x=0.35; g.add(ring);
-  });
-  var pommel=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.03,10),darkMat);
-  pommel.position.set(0,-0.055,-0.035); pommel.rotation.x=Math.PI/2-0.35; g.add(pommel);
+  g.add(buildKnifeModel());
+  g.position.set(0.07,-0.03,-0.18);
+  g.rotation.set(-0.22,-0.28,-0.62);
+  g.scale.set(0.92,0.92,0.92);
   return g;
 }
 var akModel = buildAK47(), m4Model = buildM4A1(), glockModel = buildGlock19(), awmModel = buildAWM();
@@ -4007,26 +4116,30 @@ function makeSoldier(rival, scheme){
   var boltKnob=new THREE.Mesh(new THREE.SphereGeometry(0.04,10,8),gunMats.main);
   boltKnob.position.set(0.11,0.02,-0.18); boltKnob.visible=false; gunG.add(boltKnob);
   parts.awmBoltKnob=boltKnob;
-  /* third-person melee: axe (wood haft + steel head) and combat knife,
-     shown instead of the gun when the soldier holds them */
-  var axeG=new THREE.Group();
-  var haft=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.034,0.85,8),
-    new THREE.MeshStandardMaterial({ color:0x8a5a30, roughness:0.85 }));
-  haft.rotation.x=Math.PI/2-0.5; haft.position.set(0,0.10,0.28); haft.castShadow=true; axeG.add(haft);
-  var axeHead=roundedBox(0.05,0.24,0.30,0.02,
-    new THREE.MeshStandardMaterial({ color:0x8b95a1, roughness:0.35, metalness:0.85 }));
-  axeHead.position.set(0,0.34,0.62); axeHead.rotation.x=0.5; axeG.add(axeHead);
-  axeG.visible=false; gunG.add(axeG); parts.axeModel=axeG;
-  var knifeG=new THREE.Group();
-  var kBlade=roundedBox(0.02,0.07,0.42,0.008,
-    new THREE.MeshStandardMaterial({ color:0xb9c2cc, roughness:0.28, metalness:0.9 }));
-  kBlade.position.set(0,0.02,0.38); knifeG.add(kBlade);
-  var kGuard=roundedBox(0.11,0.035,0.05,0.01,gunMats.main);
-  kGuard.position.set(0,0.01,0.15); knifeG.add(kGuard);
-  var kGrip=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.04,0.24,8),
-    new THREE.MeshStandardMaterial({ color:0x23262c, roughness:0.9 }));
-  kGrip.rotation.x=Math.PI/2; kGrip.position.set(0,0,0.0); knifeG.add(kGrip);
-  knifeG.visible=false; gunG.add(knifeG); parts.knifeModel=knifeG;
+  /* third-person melee: same axe / pick / knife models as first person
+     (buildAxeModel etc.), turned edge-forward with the blade flat
+     facing sideways so teammates/opponents see the full silhouette.
+     Local model: haft/blade along +Y, edge toward -X, flat in XY.
+     rotation.y=+90deg maps edge -X -> forward +Z and flat normal
+     +Z -> +X (side); rotation.x then tilts the head forward-up
+     into a ready-to-chop carry, grip at the gun group's origin
+     where the hands already are. */
+  function tpMelee(model, tiltX, scale, y, z){
+    var wrap=new THREE.Group();
+    var inner=new THREE.Group();
+    inner.rotation.y=Math.PI/2;
+    inner.add(model);
+    wrap.add(inner);
+    wrap.rotation.x=tiltX;
+    wrap.scale.set(scale,scale,scale);
+    wrap.position.set(0,y,z);
+    wrap.visible=false;
+    gunG.add(wrap);
+    return wrap;
+  }
+  parts.axeModel=tpMelee(buildAxeModel(),0.95,1.12,-0.02,0.02);
+  parts.pickModel=tpMelee(buildPickModel(),0.95,1.12,-0.02,0.02);
+  parts.knifeModel=tpMelee(buildKnifeModel(),1.32,1.05,0,0.06);
   g.add(gunG); parts.gun=gunG;
   parts.muzzle=new THREE.Object3D(); parts.muzzle.position.set(0,0.035,1.08); gunG.add(parts.muzzle);
   return { group:g, parts:parts };
@@ -5037,7 +5150,8 @@ function setPartnerWeapon(w, ent){
     parts.awmBipod.visible=isAwm; parts.awmBoltKnob.visible=isAwm;
     parts.gunSight.visible=!isAwm && !isMelee; parts.gunDot.visible=!isAwm && !isMelee;
     parts.muzzle.position.z = isAwm ? 1.30 : 1.08;
-    parts.axeModel.visible = w==='axe' || w==='pick';
+    parts.axeModel.visible = w==='axe';
+    if (parts.pickModel) parts.pickModel.visible = w==='pick';
     parts.knifeModel.visible = w==='knife';
     parts.gunBody.forEach(function(b){ b.visible=!isMelee; });
     if (isMelee){
@@ -5086,15 +5200,22 @@ function updateSoldierAim(ent, dt, swing, pitch){
     1.34+0.40*e + (ent.remote?0:Math.sin(game.time*2.2)*0.012*(1-e)),
     0.48-0.08*e);
   parts.gun.rotation.x = 0.20*(1-e)-0.03*e-(pitch||0)*(0.35+0.65*e);
-  if (ent.swingT>0){ /* 近戰揮砍同步動畫 */
+  var swingArm=0;
+  if (ent.swingT>0){
+    /* 近戰揮砍同步動畫（對手/隊友看到的）：舉起 → 劈下 → 回復，
+       與第一人稱同一節奏。舊版只有往上抬，且手臂角度隨即被
+       下面的待機姿勢覆蓋、等於沒動；現在手臂偏移在待機姿勢
+       之後疊加。 */
     ent.swingT-=dt;
-    var swk=Math.sin(Math.min(1,1-Math.max(0,ent.swingT)/0.36)*Math.PI);
-    parts.gun.rotation.x-=swk*1.15;
-    parts.armR.rotation.x-=swk*0.7;
+    var sp=clamp(1-Math.max(0,ent.swingT)/0.36,0,1);
+    var wind=smooth01(sp/0.32), chop=smooth01((sp-0.32)/0.30),
+        rec=smooth01((sp-0.62)/0.38);
+    parts.gun.rotation.x+=-0.55*wind+1.35*chop-0.80*rec;
+    swingArm=-0.50*wind+1.10*chop-0.60*rec;
   }
   parts.armL.rotation.x = swing*0.08*(1-e)-0.62*e;
   parts.armL.rotation.z = 0.16*e;
-  parts.armR.rotation.x = -swing*0.08*(1-e)-0.52*e;
+  parts.armR.rotation.x = -swing*0.08*(1-e)-0.52*e+swingArm;
   parts.armR.rotation.z = -0.10*e;
   parts.head.rotation.z = 0.10*e;   /* 貼腮瞄準 */
 }
@@ -5956,6 +6077,112 @@ function updateGodAim(dt){
     if (godHudText!=='level'){ godHudText='level'; hud.textContent='上帝功能啟用中 · 無敵人，視角回水平'; }
   }
 }
+/* 上帝功能＋近戰（斧頭/小刀）瞬殺：按攻擊瞬間衝到鎖定敵人正前方
+   （約 0.28 秒，金色殘影＋FOV 拉伸的速度感）、揮砍一擊擊殺、
+   再瞬移回原來的位置與朝向（約 0.22 秒）。目標沿用上帝鎖定規則
+   （godTarget：最近看得到頭的、全部躲掩體才鎖最近）；沒有敵人
+   時攻擊照常揮砍不瞬移。擊殺走 damageEnemy，計分/連殺/掉落照常；
+   合作模式客人把擊殺以 monsterHit 回報房主結算。無人機衝到其
+   前方空中擊殺再回地面原位。對打模式上帝功能停用，不會對真人用。 */
+var godDash=null;    /* {t,phase,from,fromYaw,fromPitch,target,weapon,dest} */
+var godDashFov=0;    /* 衝刺時 FOV 額外拉伸量（updateCamera 套用） */
+function startGodDash(target){
+  godDash={
+    t:0, phase:'go', target:target, weapon:player.weapon,
+    from:player.pos.clone(), fromYaw:player.yaw, fromPitch:player.pitch,
+    dest:player.pos.clone()
+  };
+  player.fireCd=0.55;   /* 衝刺全程約 0.5 秒，連續點擊接著斬下一隻 */
+  player.velY=0;
+  if (player.weapon==='knife') sfx.knifeSwing(); else sfx.swing();
+  if (game.netOnline)
+    GameNet.sendGameEvent({ t:'melee', weapon:player.weapon });
+  burst(player.pos.x,player.pos.y+1.2,player.pos.z,16,0xffd23e,2.2,0.4,1,0.6);
+}
+function godDashDest(e){
+  /* 敵人正前方 1.35m（朝玩家那一側）；無人機則到其前方空中 */
+  var p=e.group.position;
+  var dx=godDash.from.x-p.x, dz=godDash.from.z-p.z;
+  var d=Math.sqrt(dx*dx+dz*dz)||0.001;
+  var x=p.x+dx/d*1.35, z=p.z+dz/d*1.35;
+  var y=(e.type==='drone') ? Math.max(0,p.y-1.35)
+                           : groundHeightAt(x,z,godDash.from.y+2.5);
+  return new THREE.Vector3(x,y,z);
+}
+function updateGodDash(dt){
+  if (!godDash) return false;
+  if (game.mode!=='playing'){
+    /* 衝刺中死亡/結束：直接回原位取消，不卡在敵人面前 */
+    player.pos.copy(godDash.from);
+    player.yaw=godDash.fromYaw; player.pitch=godDash.fromPitch;
+    godDash=null; godDashFov=0;
+    return false;
+  }
+  var dash=godDash, e=dash.target;
+  dash.t+=dt;
+  player.fireCd-=dt;
+  if (player.swingT>0) player.swingT-=dt;
+  /* 金色殘影 */
+  burst(player.pos.x,player.pos.y+1.15,player.pos.z,3,0xffd23e,0.55,0.32,0.4,0.2);
+  if (dash.phase==='go'){
+    var k=clamp(dash.t/0.28,0,1);
+    var ease=1-Math.pow(1-k,3);   /* ease-out：起步最快 */
+    if (e && e.state==='alive') dash.dest.copy(godDashDest(e));
+    player.pos.lerpVectors(dash.from,dash.dest,ease);
+    godDashFov=16*Math.sin(k*Math.PI);
+    if (e){
+      var head=enemyHeadPoint(e);
+      var tx=head.x-player.pos.x, tz=head.z-player.pos.z;
+      var horiz=Math.sqrt(tx*tx+tz*tz)||0.0001;
+      var wantYaw=Math.atan2(-tx,-tz);
+      var dyaw=wantYaw-player.yaw;
+      while (dyaw>Math.PI) dyaw-=Math.PI*2;
+      while (dyaw<-Math.PI) dyaw+=Math.PI*2;
+      player.yaw+=dyaw*Math.min(1,dt*18);
+      player.pitch+=(clamp(Math.atan2(head.y-(player.pos.y+1.65),horiz),-1.2,1.2)
+        -player.pitch)*Math.min(1,dt*18);
+    }
+    if (k>=1){
+      /* 到位揮砍一擊擊殺（爆頭判定，計分/掉落照常） */
+      player.swingT=dash.weapon==='knife'?0.24:0.36;
+      if (surv) surv.swingT=player.swingT;
+      if (e && e.state==='alive'){
+        var hp=enemyHeadPoint(e);
+        var point=new THREE.Vector3(hp.x,hp.y,hp.z);
+        if (game.netOnline && !game.netHost && game.playMode==='coop'){
+          GameNet.sendGameEvent({ t:'monsterHit', id:e.netId, dmg:99999,
+            head:true, point:[point.x,point.y,point.z] });
+          showHitmark(true);
+        } else {
+          damageEnemy(e,99999,true,point,'player');
+        }
+        if (dash.weapon==='knife') sfx.knifeHit(); else sfx.chop();
+        burst(point.x,point.y,point.z,20,0xffd23e,3.4,0.5,5,1.2);
+      }
+      dash.phase='back'; dash.t=0;
+      dash.dest.copy(player.pos);
+    }
+  } else {   /* back：瞬移回原來的位置與朝向 */
+    var k2=clamp(dash.t/0.22,0,1);
+    var ease2=k2*k2*(3-2*k2);
+    player.pos.lerpVectors(dash.dest,dash.from,ease2);
+    godDashFov=12*Math.sin(k2*Math.PI);
+    var dyaw2=dash.fromYaw-player.yaw;
+    while (dyaw2>Math.PI) dyaw2-=Math.PI*2;
+    while (dyaw2<-Math.PI) dyaw2+=Math.PI*2;
+    player.yaw+=dyaw2*Math.min(1,dt*16);
+    player.pitch+=(dash.fromPitch-player.pitch)*Math.min(1,dt*16);
+    if (k2>=1){
+      player.pos.copy(dash.from);
+      player.yaw=dash.fromYaw; player.pitch=dash.fromPitch;
+      player.velY=0;
+      burst(player.pos.x,player.pos.y+1.2,player.pos.z,12,0xffd23e,1.8,0.35,1,0.5);
+      godDash=null; godDashFov=0;
+      godTarget=null;   /* 下一幀上帝鎖定自動改鎖最近的下一隻 */
+    }
+  }
+  return true;
+}
 var keys = {};
 var joyVec = { x:0, y:0 };
 var firing = false;
@@ -6132,7 +6359,8 @@ function updateHUD(){
   $('weaponName').textContent = curCfg().name + (player.ads ? ' · 瞄準中' : '') +
     (document.body.classList.contains('touch') ? ''
       : (game.playMode==='survival' ? '  [Q 換武器 · C 製作]' : '  [1-6/Q 換武器]'));
-  $('attachHud').textContent = curCfg().melee ? '' : attachSummary(player.weapon);
+  /* 子彈顯示區只留槍名與彈藥數字，不顯示配件列表（配件效果與
+     配件介面照舊，使用者要求畫面乾淨） */
   ammoEl.className = 'num' + (!curCfg().melee && player.ammo===0 ? ' empty' : '');
   $('reloadHint').textContent = player.reloading>0 ? '換彈中…' :
     (!curCfg().melee && player.ammo===0
@@ -6988,6 +7216,8 @@ bindHold('aimBtn',function(){ if(game.mode==='playing')setAds(!player.ads); });
 
 /* ================= Update ================= */
 function updatePlayer(dt){
+  if (godDash && updateGodDash(dt))
+    return { mag:0, sprint:false, strafe:0 };   /* 瞬殺衝刺中 */
   var ix=game.menuOpen?0:(keys['KeyD']?1:0)-(keys['KeyA']?1:0)+joyVec.x;
   var iz=game.menuOpen?0:(keys['KeyW']?1:0)-(keys['KeyS']?1:0)-joyVec.y;
   if (keys['ArrowUp'])iz+=1; if (keys['ArrowDown'])iz-=1;
@@ -7124,8 +7354,9 @@ function updateEnemies(dt){
     e.strafeT-=dt;
     if (e.strafeT<=0){ e.strafeT=rand(1.4,3.2); e.strafeDir*=-1; }
     var nx=dx/dist, nz=dz/dist;
-    if (e.type==='zombie' && dist>24){
-      /* far zombies just wander until the player gets close */
+    if (e.type==='zombie' && dist>24 && game.playMode==='story'){
+      /* 劇情街道：遠處殭屍先遊蕩，玩家靠近才追；生存模式殭屍
+         從森林深處出生、會一路追向玩家，不遊蕩 */
       mx=Math.sin(game.time*0.25+e.hoverSeed*3)*0.5;
       mz=Math.cos(game.time*0.21+e.hoverSeed*2)*0.5;
     } else if (dist>range+0.4){ mx=nx; mz=nz; }
@@ -7137,7 +7368,13 @@ function updateEnemies(dt){
     if (mm>0.01){
       mx/=Math.max(1,mm); mz/=Math.max(1,mm);
       var sp=e.speed*(dist>55?1.85:(dist>range+14?1.35:1));
-      if (e.type==='zombie') sp=Math.min(sp,dist>24?0.7:3.0);
+      if (e.type==='zombie'){
+        /* 近身搖晃速度上限隨波次略升（生存後期殭屍更快）；
+           遠距離生存殭屍加速趕路、劇情殭屍慢速遊蕩 */
+        var zCap=dist>24 ? (game.playMode==='survival'?4.4:0.7)
+                         : 3.0+Math.min(0.9,(game.wave-1)*0.09);
+        sp=Math.min(sp,zCap);
+      }
       p.x+=mx*sp*dt; p.z+=mz*sp*dt;
       e.walkT+=dt*sp*1.85;
     }
@@ -7433,7 +7670,7 @@ function updateCamera(dt, move){
   if (player.reloading<=0)resetReloadParts();
   player.adsT+=(adsTarget-player.adsT)*Math.min(1,dt*11*attachMods(player.weapon).adsSpeedMul);
   if (Math.abs(adsTarget-player.adsT)<0.002)player.adsT=adsTarget;
-  var wantFov=game.baseFov-(curCfg().adsZoom+attachMods(player.weapon).adsZoomAdd)*player.adsT;
+  var wantFov=game.baseFov-(curCfg().adsZoom+attachMods(player.weapon).adsZoomAdd)*player.adsT+godDashFov;
   if (Math.abs(camera.fov-wantFov)>0.01){ camera.fov=wantFov; camera.updateProjectionMatrix(); }
   var bobY=0,bobX=0;
   if (game.mode==='menu' && lobbyActive()){
@@ -7551,14 +7788,31 @@ function updateCamera(dt, move){
   gun.rotation.y=0.10*(1-hideK)+(rPose?rPose.yaw:0);
   gun.rotation.x=recoil*0.09*(1-adsT*0.45)+(rPose?rPose.pitch:0)+switchDip*2.2+0.32*hideK;
   gun.rotation.z=rPose?rPose.roll:0;
-  if (player.swingT>0){ /* 近戰揮砍：舉起劈下（斧頭大弧、小刀快刺） */
+  if (player.swingT>0){
+    /* 近戰揮砍三段式：舉起蓄勢（0-32%）→ 劈下/橫掃（32-62%）→
+       回復待機（62-100%）。舊版用 sin 把武器往鏡頭方向抬，斧頭
+       會甩向臉、看不到劈砍；新版劈下時 rotation.x 轉負（頭/刃
+       向前下方），全程模型都在畫面內、不穿 near plane。
+       pivot 是 gun 群組原點（握柄下方），模型斜持姿勢不變形。 */
     var swingDur=player.weapon==='knife'?0.24:0.36;
-    var sk=1-player.swingT/swingDur, sw=Math.sin(Math.min(1,sk)*Math.PI);
+    var sp=clamp(1-player.swingT/swingDur,0,1);
+    var wind=smooth01(sp/0.32);
+    var chop=smooth01((sp-0.32)/0.30);
+    var rec=smooth01((sp-0.62)/0.38);
     if (player.weapon==='knife'){
-      gun.rotation.x+=sw*0.45; gun.rotation.z-=sw*0.55;
-      gun.position.z-=sw*0.14; gun.position.y+=sw*0.03;
+      /* 小刀：右上蓄勢 → 向左橫掃＋前刺 */
+      gun.rotation.x+=0.30*wind-0.65*chop+0.35*rec;
+      gun.rotation.z+=-0.35*wind+1.15*chop-0.80*rec;
+      gun.position.x+=0.06*wind-0.20*chop+0.14*rec;
+      gun.position.y+=0.03*wind-0.05*chop+0.02*rec;
+      gun.position.z+=0.02*wind-0.16*chop+0.14*rec;
     } else {
-      gun.rotation.x+=sw*0.95; gun.rotation.z-=sw*0.35; gun.position.y-=sw*0.05;
+      /* 斧頭/石鎬：高舉 → 斜劈到左下 */
+      gun.rotation.x+=0.45*wind-1.05*chop+0.60*rec;
+      gun.rotation.z+=-0.24*wind+0.54*chop-0.30*rec;
+      gun.position.x+=0.03*wind-0.09*chop+0.06*rec;
+      gun.position.y+=0.05*wind+0.03*chop-0.08*rec;
+      gun.position.z+=0.02*wind-0.10*chop+0.08*rec;
     }
   }
   flashMat.opacity=Math.max(0,flashMat.opacity-dt*16);
@@ -7602,7 +7856,7 @@ function initSurvivalState(){
     weapons:['axe','knife'], craftedGuns:[], craftTab:'tool',
     facilities:{ campfire:null, furnace:null, workbench:null },
     burn:{ charcoal:{q:0,t:0,dur:4}, ingot:{q:0,t:0,dur:6} },
-    nodes:[], floats:[], questT:0, fireT:0, panelT:0
+    nodes:[], floats:[], questT:0, fireT:0, panelT:0, groanT:5
   };
   if (forestNodes){
     [['trees',3],['rocks',4],['ore',6],['bushes',1]].forEach(function(pair){
@@ -7679,6 +7933,14 @@ function setNodeVisible(node,visible){
 }
 function meleeSwing(){
   if (surv && surv.craftOpen) return;
+  /* 上帝功能＋斧頭/小刀：有鎖定敵人時瞬殺衝刺（見 startGodDash）；
+     沒有敵人照常揮砍（砍樹/採集不受影響） */
+  if (godActive() && !godDash &&
+      (player.weapon==='axe' || player.weapon==='knife') &&
+      godTarget && godTarget.state==='alive'){
+    startGodDash(godTarget);
+    return;
+  }
   var cfg=curCfg();
   player.fireCd=cfg.interval;
   player.swingT=player.weapon==='knife' ? 0.24 : 0.36;
@@ -7991,21 +8253,31 @@ function updateSurvival(dt){
   var minute=Math.floor(surv.time/60);
   if (minute>surv.minuteMark){
     surv.minuteMark=minute;
-    if (minute>=1) showBanner('生存 '+minute+' 分鐘','怪物越來越強，撐住！',2);
+    if (minute>=1) showBanner('生存 '+minute+' 分鐘','殭屍越來越多、越來越強，撐住！',2);
   }
-  /* monster trickle: quiet start, then stronger & more numerous */
+  /* 殭屍 trickle：生存模式的怪物全部是殭屍（劇情街道同款模型/行為：
+     搖晃走近、近身抓咬、爆頭雙倍），全部只用咬的，不會射擊；
+     沒有步兵/衝鋒/無人機/重裝。強度照舊隨時間增強：數量 cap 上升，
+     血量/速度/咬傷由 game.wave 縮放（spawnEnemy 與咬傷計算）。
+     特殊殭屍種類之後再說，這次不加。 */
   surv.spawnT-=dt;
   if (surv.spawnT<=0){
     var cap=Math.min(12,2+Math.floor(surv.time/55));
     if (aliveCount()<cap){
-      var roll=Math.random(), type='grunt';
-      if (surv.time>420 && roll<0.10) type='heavy';
-      else if (surv.time>240 && roll<0.28) type='drone';
-      else if (surv.time>120 && roll<0.45) type='rusher';
-      spawnEnemy(type);
-      if (surv.time<50) showBanner('怪物來了！','用斧頭打退牠們，繼續發育',2.2);
+      spawnEnemy('zombie');
+      if (surv.time<50) showBanner('殭屍來了！','用斧頭砍退牠們，繼續發育',2.2);
     }
     surv.spawnT=Math.max(7,26-surv.time/18)*rand(0.8,1.25);
+  }
+  /* 殭屍低吼：附近有殭屍時出聲提醒（跟劇情街道一樣） */
+  surv.groanT-=dt;
+  if (surv.groanT<=0){
+    surv.groanT=rand(3,7);
+    var nearZ=enemies.some(function(e){
+      return e.type==='zombie'&&e.state==='alive'&&
+        e.group.position.distanceTo(player.pos)<22;
+    });
+    if (nearZ) sfx.zombieGroan();
   }
   /* burning queues */
   [['charcoal','charcoal'],['ingot','iron']].forEach(function(pair){
@@ -8084,12 +8356,14 @@ function startSurvival(){
   fadeInScene();
   clearField(); resetPlayer();
   player.weapon='axe'; player.ammo=0;
+  applyWeaponVisual(); /* 開局就是斧頭模型（resetPlayer 預設顯示 AK，
+     改武器後必須切 viewmodel，否則拿斧頭砍樹卻看到 AK-47） */
   initSurvivalState();
   game.mode='playing';
   enterPlayUI();
   showSurvivalUI(true);
   updateSurvHud(); updateHUD();
-  showBanner('生存模式','森林 · 只有一把斧頭：砍樹、砸石頭，做出槍活下去',3.2);
+  showBanner('生存模式','森林 · 只有斧頭和小刀：砍樹採集、做出槍，提防殭屍抓咬',3.2);
   sfx.wave();
   pauseIfPortrait();
 }
@@ -8099,7 +8373,7 @@ function finishSurvival(){
   showEndScreen({
     kicker:'SURVIVAL OVER', title:'生存結束',
     summary:'你在森林裡活了 '+formatClock(surv?surv.time:0)+'，擊殺 '+game.kills
-      +' 名怪物，做出的槍：'+guns+'。',
+      +' 隻殭屍，做出的槍：'+guns+'。',
     stats:[[formatClock(surv?surv.time:0),'存活時間'],[game.kills,'擊殺'],[game.score,'分數']],
     primaryText:'再活一次', showLobby:true
   });
@@ -8689,7 +8963,7 @@ function showStorySubtitle(speaker, text, dur){
   el.classList.remove('dlg');
   el.innerHTML='<span class="dlgSpeaker"></span>';
   el.appendChild(document.createTextNode(text));
-  el.querySelector('.dlgSpeaker').textContent=speaker;
+  el.querySelector('.dlgSpeaker').textContent=speaker+'：';
   el.classList.add('on');
   story.transSubT=dur||4;
 }
@@ -8833,7 +9107,9 @@ function advanceDialogue(){
   var line=STORY_DIALOGUE[story.dlgIdx];
   story.dlgT=0;
   story.dlgDur=clamp(2.6+line[1].length*0.13,3.4,7);
-  $('storySub').innerHTML='<span class="dlgSpeaker">'+line[0]+'</span>'+line[1]+
+  var subEl=$('storySub');
+  subEl.classList.add('on'); subEl.classList.add('dlg');
+  subEl.innerHTML='<span class="dlgSpeaker">'+line[0]+'：</span>'+line[1]+
     '<span class="dlgHint">點按繼續 ▸</span>';
   sfx.pickup();
 }
@@ -8920,7 +9196,7 @@ function finishStoryChapter(){
   /* 章節完成字幕：留在結算畫面下方說明劇情進展 */
   var subEl=$('storySub');
   subEl.classList.remove('dlg');
-  subEl.innerHTML='<span class="dlgSpeaker">旁白</span>';
+  subEl.innerHTML='<span class="dlgSpeaker">旁白：</span>';
   subEl.appendChild(document.createTextNode(
     '第一章完成——你活著抵達軍營，守住了訓練場。僵屍爆發只是開始，將軍還有更重要的任務等著你。'));
   subEl.classList.add('on');
@@ -8938,6 +9214,8 @@ function updateStory(dt){
     if (story.transSubT<=0) $('storySub').classList.remove('on');
   }
   if (story.phase==='cinematic'){
+    $('storySub').classList.add('on');
+    $('skipCineBtn').classList.add('on');
     story.t+=dt;
     var t=story.t, keys=STORY_CINE_KEYS;
     var i=0;
@@ -8971,7 +9249,8 @@ function updateStory(dt){
       if (subIdx>=0){
         subEl.innerHTML='<span class="dlgSpeaker"></span>';
         subEl.appendChild(document.createTextNode(STORY_SUBS[subIdx][2]));
-        subEl.querySelector('.dlgSpeaker').textContent=STORY_SUBS[subIdx][1];
+        subEl.classList.add('on');
+        subEl.querySelector('.dlgSpeaker').textContent=STORY_SUBS[subIdx][1]+'：';
       } else subEl.textContent='';
     }
     if (t>=24) endCinematic();
@@ -8992,6 +9271,11 @@ function updateStory(dt){
       streetRefs.heroNpc.group.position.y=Math.sin(ct*1.9+1)*0.012;
   }
   if (story.phase==='general'){
+    /* 字幕保險：對話進行中每一幀都確保字幕框與跳過鈕是顯示狀態，
+       不被任何 UI 切換誤關（字幕元素在 #hud 外，見 CSS 說明） */
+    $('storySub').classList.add('on');
+    $('storySub').classList.add('dlg');
+    $('skipCineBtn').classList.add('on');
     story.dlgT+=dt;
     if (story.dlgT>=story.dlgDur){ advanceDialogue(); return; }
     var line=STORY_DIALOGUE[Math.max(0,story.dlgIdx)];
@@ -9142,6 +9426,8 @@ function enterPlayUI(){
   showSurvivalUI(false);
   showStoryUI(false);
   gun.visible=true;
+  applyWeaponVisual(); /* 保險：進遊戲時模型一定跟目前武器一致
+     （生存斧頭/小刀、劇情 Glock、單人/多人 AK 都一樣） */
   hudEl.classList.add('on');
   $('touchUI').classList.add('playing');
   updateHUD(); drawCrosshair();

@@ -708,8 +708,15 @@
   /* 背包畫面（E 開關）：左上玩家人物 3D 畫面、人物右邊一排裝備帶
      （刀帶×2、槍套、背帶、袋子）；右上玩家血量與身體數值（同伴區
      預留）、右下合成（左合成書、右產出格）；最下面一排物品欄，
-     與底部 1~0 快捷欄同一排。 */
-  #bagScreen { position:fixed; inset:0; z-index:9; display:none;
+     與底部 1~0 快捷欄同一排。
+     合成書設計（使用者指定）：點合成書，左上人物區整塊換成配方表
+     （點配方製作進產出格）；再點一次合成書，配方表關掉、人物畫面
+     重新出現。之前配方表塞在右下合成區，手機橫屏高度不夠被擠到
+     高度 0、配方列掉到畫面外，看起來像合成書沒用——換到人物區後
+     配方表拿到整欄高度，一定看得到、點得到。
+     圖層：背包 z-index 12 蓋過 HUD(5)/觸控(7)/場景淡出(9)；
+     人物 3D 畫布 pointer-events:none，絕不蓋住合成書與配方表。 */
+  #bagScreen { position:fixed; inset:0; z-index:12; display:none;
     align-items:center; justify-content:center; background:rgba(5,10,6,.55);
     padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
   #bagScreen.on { display:flex; }
@@ -723,12 +730,19 @@
     font-size:13.5px; font-weight:700; padding:7px 12px; }
   #bagMain { display:grid; grid-template-columns:232px 106px 1fr; gap:12px;
     min-height:0; flex:1; }
+  /* 合成書打開：左欄（原人物區）加寬放配方表，右欄照常數值＋產出格 */
+  #bagPanel.bookOpen #bagMain { grid-template-columns:minmax(330px,1.2fr) 106px 1fr; }
+  #bagPanel.bookOpen #bagCharCanvas,
+  #bagPanel.bookOpen #bagHandLabel { display:none; }
+  #bagScreen button { touch-action:manipulation; }
   .bagSecTitle { font-size:12px; font-weight:900; letter-spacing:.22em;
     color:#bef264; margin-bottom:6px; }
-  #bagCharWrap { display:flex; flex-direction:column; min-height:0;
+  #bagCharWrap { display:flex; flex-direction:column; min-height:0; min-width:0;
+    overflow:hidden; position:relative;
     background:radial-gradient(ellipse at 50% 78%, rgba(77,104,20,.5), rgba(10,18,12,.4) 70%);
     border:1px solid rgba(190,242,100,.3); border-radius:14px; padding:10px; }
-  #bagCharCanvas { flex:1; width:100%; min-height:190px; display:block; }
+  #bagCharCanvas { flex:1; width:100%; min-height:190px; display:block;
+    pointer-events:none; }
   #bagHandLabel { text-align:center; font-size:13px; font-weight:800; color:#ecfccb;
     padding-top:6px; }
   #bagEquipWrap { min-height:0; }
@@ -743,10 +757,10 @@
   .equipCell.sel { border-color:#bef264; box-shadow:0 0 0 2px rgba(163,230,53,.45); }
   .equipCell.hand { background:rgba(77,104,20,.75); }
   .equipCell.noGear { border-style:dashed; opacity:.72; }
-  #bagRight { display:flex; flex-direction:column; gap:10px; min-height:0; min-width:0;
-    padding-right:118px; }
+  #bagRight { display:flex; flex-direction:column; gap:10px; min-height:0; min-width:0; }
+  /* 只有最上面的數值區要避開右上角關閉鈕，合成區用滿寬度 */
   #bagStats { background:rgba(255,255,255,.04); border:1px solid rgba(190,242,100,.25);
-    border-radius:14px; padding:10px 12px; }
+    border-radius:14px; padding:10px 118px 10px 12px; }
   .statHpRow { display:flex; align-items:center; gap:10px; }
   .statHpRow .hpLab2 { font-size:13px; font-weight:900; letter-spacing:.12em; color:#fca5a5; }
   #bagHpWrap { flex:1; height:14px; border-radius:999px; overflow:hidden;
@@ -762,7 +776,8 @@
     background:rgba(255,255,255,.04); border:1px solid rgba(190,242,100,.25);
     border-radius:14px; padding:10px 12px; }
   #bagCraftHead { display:flex; gap:10px; align-items:stretch; }
-  #bookBtn { flex:1; pointer-events:auto; cursor:pointer; font-family:inherit;
+  #bookBtn { flex:1; position:relative; z-index:2; min-height:58px;
+    pointer-events:auto; cursor:pointer; font-family:inherit;
     background:rgba(77,104,20,.9); border:1.5px solid rgba(190,242,100,.8);
     border-radius:12px; color:#fff; font-size:19px; font-weight:900;
     letter-spacing:.24em; padding:10px 8px; line-height:1.3; }
@@ -770,7 +785,8 @@
     letter-spacing:.08em; color:#d9f99d; }
   #bookBtn.open { background:rgba(101,163,13,.95); }
   #outputSlot { width:96px; flex:none; pointer-events:auto; cursor:pointer;
-    position:relative; font-family:inherit; border-radius:12px; padding:6px 4px;
+    position:relative; z-index:2; min-height:58px;
+    font-family:inherit; border-radius:12px; padding:6px 4px;
     background:rgba(10,18,12,.85); border:2px dashed rgba(255,210,62,.55); color:#e7f5d0; }
   #outputSlot .outLab { display:block; font-size:10.5px; font-weight:900;
     letter-spacing:.18em; color:#ffd23e; }
@@ -779,11 +795,14 @@
   #outputSlot .cnt { position:absolute; right:6px; bottom:3px; font-size:13px;
     font-weight:900; color:#ffd23e; }
   #outputSlot.hasItem { border-style:solid; background:rgba(60,44,4,.75); }
-  #bookPanel { display:none; flex:1; overflow-y:auto; min-height:0; margin-top:9px;
-    padding-right:2px; touch-action:pan-y; -webkit-overflow-scrolling:touch; }
-  #bookPanel.on { display:block; }
-  .craftSub { color:#c9d8b8; font-size:12.5px; margin:0 0 10px; line-height:1.55; }
-  #craftTabs { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-bottom:10px; }
+  /* 配方表：住在左上人物區（與人物畫面共用同一塊位置），
+     分類鈕固定在上、配方清單在下面自己捲，永遠有可見高度 */
+  #bookPanel { display:none; flex:1; min-height:0; position:relative; z-index:2;
+    pointer-events:auto; }
+  #bookPanel.on { display:flex; flex-direction:column; }
+  .craftSub { flex:none; color:#c9d8b8; font-size:12.5px; margin:0 0 8px; line-height:1.5; }
+  #craftHint { margin-top:9px; color:#c9d8b8; font-size:12.5px; line-height:1.55; }
+  #craftTabs { flex:none; display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-bottom:9px; }
   .craftTab { pointer-events:auto; cursor:pointer; font-family:inherit;
     background:rgba(255,255,255,.06); border:1px solid rgba(190,242,100,.3);
     border-radius:10px; color:#d9e8c8; font-size:15px; font-weight:800;
@@ -792,14 +811,17 @@
   .craftTab .readyDot { display:inline-block; min-width:18px; margin-left:6px;
     background:#a3e635; color:#1a2e05; border-radius:999px; font-size:11px;
     font-weight:900; padding:1px 5px; vertical-align:1px; }
-  #craftList { display:grid; grid-template-columns:repeat(auto-fill,minmax(202px,1fr));
-    gap:10px; }
-  #craftMsg { display:none; margin:0 0 10px; padding:9px 12px; border-radius:10px;
+  #craftList { flex:1; min-height:0; overflow-y:auto; align-content:start;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(202px,1fr));
+    gap:10px; padding-right:2px; touch-action:pan-y;
+    -webkit-overflow-scrolling:touch; }
+  #craftMsg { flex:none; display:none; margin:0 0 9px; padding:9px 12px; border-radius:10px;
     font-size:13.5px; font-weight:800; line-height:1.5;
     background:rgba(124,45,18,.45); border:1px solid rgba(255,170,120,.75); color:#ffe2d0; }
   #craftMsg.on { display:block; }
   #craftMsg.ok { background:rgba(77,104,20,.5); border-color:rgba(190,242,100,.8); color:#ecfccb; }
   .craftRow { display:flex; flex-direction:column; gap:5px; text-align:left; cursor:pointer;
+    pointer-events:auto; touch-action:pan-y;
     font-family:inherit; background:rgba(255,255,255,.05);
     border:1px solid rgba(190,242,100,.22); border-radius:12px; color:#e6eef8;
     padding:12px 13px; min-height:108px; }
@@ -846,13 +868,24 @@
       font-size:12.5px; padding:5px 14px; }
     #bagPanel { padding:9px 11px 8px; gap:6px; max-height:97dvh; }
     #bagMain { grid-template-columns:168px 90px 1fr; gap:8px; }
+    #bagPanel.bookOpen #bagMain { grid-template-columns:minmax(298px,1.25fr) 90px 1fr; }
     #bagCharCanvas { min-height:104px; }
     #bagHandLabel { font-size:11.5px; padding-top:3px; }
-    .equipCell { min-height:41px; padding:4px 7px; }
+    #bagEquip { gap:4px; }
+    .equipCell { min-height:34px; padding:3px 7px; }
     .equipCell .eqItem { font-size:12.5px; }
     .equipCell .eqNote { display:none; }
-    #bagRight { gap:7px; padding-right:104px; }
-    #bagStats, #bagCraft { padding:7px 9px; }
+    #bagRight { gap:7px; }
+    #bagStats { padding:7px 104px 7px 9px; }
+    #bagCraft { padding:7px 9px; }
+    /* 矮螢幕：數值區壓縮（同伴列/提示收起、數值三欄），
+       開合成書時數值只留血量，把高度留給合成書與產出格，不溢出 */
+    #bagMate { display:none; }
+    .statGrid { grid-template-columns:repeat(3,1fr); gap:3px 8px; }
+    #bagPanel.bookOpen .statGrid { display:none; }
+    .craftSub { display:none; }
+    #craftHint { display:none; }
+    #bookBtn, #outputSlot { min-height:48px; }
     .statGrid { font-size:11.5px; margin-top:5px; }
     #bagMate { margin-top:5px; font-size:11.5px; }
     #bookBtn { font-size:16px; padding:6px 6px; }
@@ -1021,9 +1054,16 @@
     <button type="button" id="bagCloseBtn">關閉（E）</button>
     <div id="bagMain">
       <section id="bagCharWrap" aria-label="玩家人物">
-        <div class="bagSecTitle">玩家人物</div>
+        <div class="bagSecTitle" id="bagCharTitle">玩家人物</div>
         <canvas id="bagCharCanvas"></canvas>
         <div id="bagHandLabel">手持：斧頭</div>
+        <!-- 配方表與人物畫面共用這一塊：點合成書換成配方表，再點一次人物回來 -->
+        <div id="bookPanel">
+          <p class="craftSub">綠框＝現在做得出來，材料數字是「背包持有／需要」（同種一格最多 64 個）。點配方就合成，做好的先進右邊產出格，再點產出格收進背包；材料不夠點了會告訴你缺什麼。營火燒木炭、熔爐燒鐵錠、工作台做槍和子彈，都要站在設施旁邊。</p>
+          <div id="craftMsg" aria-live="polite"></div>
+          <div id="craftTabs" role="tablist" aria-label="製作分類"></div>
+          <div id="craftList"></div>
+        </div>
       </section>
       <section id="bagEquipWrap" aria-label="裝備帶">
         <div class="bagSecTitle">裝備帶</div>
@@ -1034,15 +1074,10 @@
         <div id="bagCraft" aria-label="合成">
           <div class="bagSecTitle">合成</div>
           <div id="bagCraftHead">
-            <button type="button" id="bookBtn" aria-label="合成書，點開配方清單">合成書<span>點開配方 · 點配方合成</span></button>
+            <button type="button" id="bookBtn" aria-label="合成書，點開配方表，再點一次關閉">合成書<span>點開配方表 · 再點一次關閉</span></button>
             <button type="button" id="outputSlot" aria-label="合成產出格，點一下收進背包"></button>
           </div>
-          <div id="bookPanel">
-            <p class="craftSub">綠框＝現在做得出來，材料數字是「背包持有／需要」，材料就放在背包格子裡（同種一格最多 64 個）。點配方就合成，做好的物品先進右邊產出格，再點產出格收進背包。材料不夠點了會告訴你缺什麼。營火燒木炭、熔爐燒鐵錠、工作台做槍和子彈——都要站在設施旁邊。</p>
-            <div id="craftMsg" aria-live="polite"></div>
-            <div id="craftTabs" role="tablist" aria-label="製作分類"></div>
-            <div id="craftList"></div>
-          </div>
+          <div id="craftHint">點合成書，配方表會換到左邊人物區；再點一次關閉，人物重新出現。</div>
         </div>
       </section>
     </div>
@@ -8752,7 +8787,7 @@ function toggleBag(open){
     if (document.exitPointerLock) document.exitPointerLock();
     renderBag();
     if (surv.bookOpen) renderCraft();
-    startBagPreview();
+    else startBagPreview();
   } else {
     surv.moving=null;
     stopBagPreview();
@@ -8771,6 +8806,51 @@ function closeBagUI(){
   if (el) el.classList.remove('on');
   if (surv){ surv.bagOpen=false; surv.moving=null; }
   stopBagPreview();
+}
+/* 手機點按可靠化：pointerup 直接處理（不等 click 合成），手指移動
+   超過 14px 視為捲動不觸發。瀏覽器隨後補發的 click 必須擋掉，否則
+   會二次觸發（合成書開了又關、配方做兩次扣兩份材料）——實測發現
+   那個 click 可能因主執行緒卡頓延遲數秒、也可能落在重渲染後的新
+   元素上，靠元素/時間窗去重擋不住。所以每次 pointerup 處理後，
+   在 capture 階段攔下接下來那一個 click（不管落在哪、5 秒內都算）。
+   真正的第二次點按走 pointerup 照樣觸發；鍵盤 Enter/空白只發
+   click、佇列是空的，照樣走 click 分支。 */
+var pendingTapClicks=[];
+document.addEventListener('click',function(e){
+  var now=performance.now();
+  while (pendingTapClicks.length && now-pendingTapClicks[0]>5000)
+    pendingTapClicks.shift();
+  if (pendingTapClicks.length){
+    pendingTapClicks.shift();
+    e.stopPropagation();
+    e.preventDefault();
+  }
+},true);
+function bindTap(el,fn){
+  var downX=0, downY=0, downAt=0;
+  el.addEventListener('pointerdown',function(e){
+    downX=e.clientX; downY=e.clientY; downAt=performance.now();
+  });
+  el.addEventListener('pointerup',function(e){
+    if (e.pointerType==='mouse' && e.button!==0) return;
+    if (!downAt) return;
+    var dx=e.clientX-downX, dy=e.clientY-downY;
+    downAt=0;
+    if (dx*dx+dy*dy>14*14) return;
+    pendingTapClicks.push(performance.now());
+    fn(e);
+  });
+  el.addEventListener('click',function(e){ fn(e); });
+}
+/* 合成書開關：開＝左上人物區換成配方表（人物畫布隱藏、停預覽）；
+   再點一次＝配方表關掉、人物畫面重新出現（重啟預覽）。 */
+function toggleBook(){
+  if (!surv) return;
+  surv.bookOpen=!surv.bookOpen;
+  craftSig=''; /* 打開合成書一定重新畫配方清單 */
+  renderBag();
+  if (surv.bookOpen){ stopBagPreview(); renderCraft(); }
+  else if (surv.bagOpen) startBagPreview();
 }
 /* ---- 合成產出格 ---- */
 function collectOutput(){
@@ -8932,7 +9012,7 @@ function renderOutput(){
     el.classList.add('hasItem');
   } else {
     var em=document.createElement('span'); em.className='iname';
-    em.textContent='合成好的物品會先放在這裡';
+    em.textContent='做好放這裡 · 點收';
     em.style.marginTop='8px'; em.style.display='block';
     el.appendChild(em);
     el.classList.remove('hasItem');
@@ -9105,6 +9185,14 @@ function renderBag(){
     +slotCapacity()+' 格，袋子/帶子擴充）';
   $('bookPanel').classList.toggle('on',!!surv.bookOpen);
   $('bookBtn').classList.toggle('open',!!surv.bookOpen);
+  $('bagPanel').classList.toggle('bookOpen',!!surv.bookOpen);
+  var charTitle=$('bagCharTitle');
+  if (charTitle) charTitle.textContent=surv.bookOpen
+    ? '合成書 · 配方表（點配方製作）' : '玩家人物';
+  var craftHint=$('craftHint');
+  if (craftHint) craftHint.textContent=surv.bookOpen
+    ? '配方表在左邊：點配方製作，做好進產出格；再點一次合成書關閉，人物回來。'
+    : '點合成書，配方表會換到左邊人物區；再點一次關閉，人物重新出現。';
   renderOutput();
   renderBagStats();
   renderAction();
@@ -9651,7 +9739,7 @@ function renderCraft(){
       dot.className='readyDot'; dot.textContent=ready;
       b.appendChild(dot);
     }
-    b.addEventListener('click',function(){ surv.craftTab=tab.id; renderCraft(); });
+    bindTap(b,function(){ surv.craftTab=tab.id; renderCraft(); });
     tabsEl.appendChild(b);
   });
   list.innerHTML='';
@@ -9679,7 +9767,7 @@ function renderCraft(){
       ? '可以製作，點一下完成（進產出格）' : '可以製作，點一下完成')
       : st.note+'（點一下看缺什麼）';
     btn.appendChild(note);
-    btn.addEventListener('click',function(){ craftRecipe(r); });
+    bindTap(btn,function(){ craftRecipe(r); });
     list.appendChild(btn);
   });
 }
@@ -11592,16 +11680,10 @@ $('storySub').addEventListener('click',function(){
 $('lobbyAttachBtn').addEventListener('click',openAttachPanel);
 $('pauseAttachBtn').addEventListener('click',openAttachPanel);
 $('attachCloseBtn').addEventListener('click',closeAttachPanel);
-$('bagBtn').addEventListener('click',function(){ toggleBag(true); });
-$('bagCloseBtn').addEventListener('click',function(){ toggleBag(false); });
-$('bookBtn').addEventListener('click',function(){
-  if (!surv) return;
-  surv.bookOpen=!surv.bookOpen;
-  craftSig=''; /* 打開合成書一定重新畫配方清單 */
-  renderBag();
-  if (surv.bookOpen) renderCraft();
-});
-$('outputSlot').addEventListener('click',collectOutput);
+bindTap($('bagBtn'),function(){ toggleBag(true); });
+bindTap($('bagCloseBtn'),function(){ toggleBag(false); });
+bindTap($('bookBtn'),toggleBook);
+bindTap($('outputSlot'),collectOutput);
 document.querySelectorAll('#singleMapChoices .mapBtn:not(.locked)').forEach(function(btn){
   btn.addEventListener('click',function(){ setSelectedMap(btn.getAttribute('data-map')); });
 });

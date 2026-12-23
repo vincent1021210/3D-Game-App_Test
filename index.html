@@ -694,22 +694,6 @@
   .slotCell.hand { background:rgba(77,104,20,.92); }
   .slotCell.moving { border-style:dashed; border-color:#ffd23e; }
   .slotCell.emptyCell { background:rgba(10,18,12,.45); border-style:dashed; }
-  .invChip { display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:1px; min-width:54px; padding:5px 6px 4px; border-radius:10px;
-    background:rgba(255,255,255,.05); border:1px solid rgba(190,242,100,.18);
-    color:#e7f5d0; font-family:inherit; }
-  .invChip .resTop { display:flex; align-items:center; gap:4px; }
-  .resDot { width:9px; height:9px; border-radius:3px; display:inline-block; flex:none; }
-  .resDot.wood{background:#b07a3f}.resDot.stone{background:#9aa4b2}
-  .resDot.ore{background:#ff9a3c}.resDot.fiber{background:#5da24a}
-  .resDot.charcoal{background:#3a3f46}.resDot.iron{background:#d7dee6}
-  .resDot.gunpowder{background:#8a7a5a}.resDot.bandage{background:#f3f4f6}
-  .invChip .resName { font-size:11px; font-weight:700; letter-spacing:.08em; color:#c9d8b8; }
-  .invChip .resNum { font-size:18px; font-weight:800; line-height:1.05;
-    font-variant-numeric:tabular-nums; }
-  button.invChip { cursor:pointer; pointer-events:auto; }
-  button.invChip:hover { background:rgba(77,104,20,.55); border-color:rgba(190,242,100,.7); }
-  button.invChip .resName { color:#bef264; }
   #bagBtn, #craftBtn { pointer-events:auto; cursor:pointer; font-family:inherit;
     background:rgba(77,104,20,.92); border:1px solid rgba(190,242,100,.85);
     border-radius:10px; color:#fff; font-size:14.5px; font-weight:800;
@@ -773,9 +757,6 @@
   .statGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr));
     gap:5px 12px; margin-top:8px; font-size:12.5px; color:#c9d8b8; }
   .statGrid b { color:#fff; font-variant-numeric:tabular-nums; }
-  .bagResRow { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
-  .bagResRow .invChip { min-width:46px; padding:3px 5px 2px; }
-  .bagResRow .resNum { font-size:14.5px; }
   #bagMate { margin-top:8px; font-size:12.5px; color:#9db38a; line-height:1.5; }
   #bagCraft { display:flex; flex-direction:column; min-height:0; flex:1;
     background:rgba(255,255,255,.04); border:1px solid rgba(190,242,100,.25);
@@ -798,7 +779,8 @@
   #outputSlot .cnt { position:absolute; right:6px; bottom:3px; font-size:13px;
     font-weight:900; color:#ffd23e; }
   #outputSlot.hasItem { border-style:solid; background:rgba(60,44,4,.75); }
-  #bookPanel { display:none; overflow-y:auto; min-height:0; margin-top:9px; padding-right:2px; }
+  #bookPanel { display:none; flex:1; overflow-y:auto; min-height:0; margin-top:9px;
+    padding-right:2px; touch-action:pan-y; -webkit-overflow-scrolling:touch; }
   #bookPanel.on { display:block; }
   .craftSub { color:#c9d8b8; font-size:12.5px; margin:0 0 10px; line-height:1.55; }
   #craftTabs { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-bottom:10px; }
@@ -811,7 +793,12 @@
     background:#a3e635; color:#1a2e05; border-radius:999px; font-size:11px;
     font-weight:900; padding:1px 5px; vertical-align:1px; }
   #craftList { display:grid; grid-template-columns:repeat(auto-fill,minmax(202px,1fr));
-    gap:10px; overflow-y:auto; padding-right:2px; }
+    gap:10px; }
+  #craftMsg { display:none; margin:0 0 10px; padding:9px 12px; border-radius:10px;
+    font-size:13.5px; font-weight:800; line-height:1.5;
+    background:rgba(124,45,18,.45); border:1px solid rgba(255,170,120,.75); color:#ffe2d0; }
+  #craftMsg.on { display:block; }
+  #craftMsg.ok { background:rgba(77,104,20,.5); border-color:rgba(190,242,100,.8); color:#ecfccb; }
   .craftRow { display:flex; flex-direction:column; gap:5px; text-align:left; cursor:pointer;
     font-family:inherit; background:rgba(255,255,255,.05);
     border:1px solid rgba(190,242,100,.22); border-radius:12px; color:#e6eef8;
@@ -825,8 +812,8 @@
   .craftRow em { font-style:normal; font-size:12.5px; font-weight:700; color:#fca5a5; }
   .craftRow.ready { border-color:rgba(163,230,53,.9); background:rgba(77,104,20,.32); }
   .craftRow.ready em { color:#bef264; }
-  .craftRow:disabled { opacity:.72; cursor:not-allowed; }
-  .craftRow:not(:disabled):hover { filter:brightness(1.22); }
+  .craftRow.notReady { opacity:.8; }
+  .craftRow:hover, .craftRow:active { filter:brightness(1.22); }
   #bagAction { display:flex; gap:7px; align-items:center; flex-wrap:wrap; min-height:38px;
     background:rgba(255,255,255,.04); border:1px solid rgba(190,242,100,.22);
     border-radius:12px; padding:6px 10px; }
@@ -867,7 +854,6 @@
     #bagRight { gap:7px; padding-right:104px; }
     #bagStats, #bagCraft { padding:7px 9px; }
     .statGrid { font-size:11.5px; margin-top:5px; }
-    .bagResRow { margin-top:5px; }
     #bagMate { margin-top:5px; font-size:11.5px; }
     #bookBtn { font-size:16px; padding:6px 6px; }
     #outputSlot { width:82px; }
@@ -1053,7 +1039,8 @@
             <button type="button" id="outputSlot" aria-label="合成產出格，點一下收進背包"></button>
           </div>
           <div id="bookPanel">
-            <p class="craftSub">綠框＝現在做得出來，材料數字是「持有／需要」。做好的物品先進右邊產出格，點產出格收進物品欄。營火燒木炭、熔爐燒鐵錠、工作台做槍和子彈——都要站在設施旁邊。</p>
+            <p class="craftSub">綠框＝現在做得出來，材料數字是「背包持有／需要」，材料就放在背包格子裡（同種一格最多 64 個）。點配方就合成，做好的物品先進右邊產出格，再點產出格收進背包。材料不夠點了會告訴你缺什麼。營火燒木炭、熔爐燒鐵錠、工作台做槍和子彈——都要站在設施旁邊。</p>
+            <div id="craftMsg" aria-live="polite"></div>
             <div id="craftTabs" role="tablist" aria-label="製作分類"></div>
             <div id="craftList"></div>
           </div>
@@ -8283,8 +8270,10 @@ var RECIPES = [
   { id:'bag', cat:'gear', name:'袋子', desc:'纖維 8 + 木材 2 · 每個袋子 +6 格，多做多擴充', cost:{fiber:8,wood:2}, gear:'bag' }
 ];
 /* ================= 生存背包系統 =================
-   底部常駐 1~0 十格快捷欄，一個物品佔一格（同種資源/子彈疊加顯示
-   數量，武器/工具/帶子各佔一格），沒拿在手上的物品放在身上格子裡。
+   底部常駐 1~0 十格快捷欄，一個物品佔一格（同種材料/子彈/繃帶
+   一格最多疊 64 個，超過自動佔下一格，武器/工具/帶子不疊、各佔
+   一格），沒拿在手上的物品放在身上格子裡。材料只放在背包格子，
+   畫面上不再另外顯示一排資源數量，看材料就開背包。
    按 E 開背包：左上玩家人物 3D 畫面（拿著目前武器）、人物右邊一排
    裝備位（刀帶×2、槍套、背帶、袋子）、右上血量與身體數值（同伴區
    預留）、右下合成（左合成書、右產出格，做好的先進產出格再收進
@@ -8374,6 +8363,11 @@ function resizeSlots(){
     surv.slots.length=cap;
     var dropped=false;
     overflow.forEach(function(it){
+      if (isStackable(it.id)){
+        var left=addStackable(it.id,it.n);
+        if (left>0){ dropItem({ id:it.id, n:left }); dropped=true; }
+        return;
+      }
       var e=firstEmptySlot();
       if (e>=0) surv.slots[e]=it;
       else { dropItem(it); dropped=true; }
@@ -8389,30 +8383,64 @@ function resizeSlots(){
     }
   }
 }
-/* 資源數量以 surv.inv 為準，格子裡的堆疊跟著同步；格子滿時新資源
-   先放在身上（inv 有數、統計區看得到），有空格後自動入格。 */
-function syncResSlot(key){
-  var n=surv.inv[key]||0, idx=findStack(key);
-  if (n<=0){ if (idx>=0) surv.slots[idx]=null; return; }
-  if (idx>=0){ surv.slots[idx].n=n; return; }
-  var e=firstEmptySlot();
-  if (e>=0) surv.slots[e]={ id:key, n:n };
+/* 材料/子彈/繃帶只存在背包格子裡，不另外計數、不另外顯示：
+   同一種物品一格最多疊 STACK_MAX(64) 個，超過自動佔下一格。
+   surv.inv 只是從格子算出來的總數快取（任務文字用），每次增減
+   都由 recomputeInv() 從格子重算，合成/換彈直接跨格扣除。 */
+var STACK_MAX = 64;
+function countItem(id){
+  var total=0;
+  surv.slots.forEach(function(it){ if (it && it.id===id) total+=it.n; });
+  return total;
 }
-function syncAllRes(){
-  Object.keys(RES_NAMES).forEach(syncResSlot);
-  Object.keys(surv.pendingAmmo).forEach(function(id){
-    var n=surv.pendingAmmo[id];
-    if (!n) return;
-    var idx=findStack(id);
-    if (idx>=0){ surv.slots[idx].n+=n; surv.pendingAmmo[id]=0; return; }
-    var e=firstEmptySlot();
-    if (e>=0){ surv.slots[e]={ id:id, n:n }; surv.pendingAmmo[id]=0; }
+function recomputeInv(){
+  Object.keys(RES_NAMES).forEach(function(k){ surv.inv[k]=countItem(k); });
+}
+/* 還能再放幾個 id（既有堆疊的空位＋空格×64） */
+function stackRoom(id){
+  var room=0;
+  surv.slots.forEach(function(it){
+    if (!it) room+=STACK_MAX;
+    else if (it.id===id) room+=Math.max(0,STACK_MAX-it.n);
   });
+  return room;
 }
-function ammoCount(id){
-  var idx=findStack(id);
-  return (idx>=0?surv.slots[idx].n:0) + (surv.pendingAmmo[id]||0);
+/* 把 n 個可疊物品放進背包：先補既有堆疊到 64，再開新格（每格≤64）。
+   回傳放不下的數量（背包滿），呼叫端負責提示/掉在腳邊，不憑空消失。 */
+function addStackable(id,n){
+  var left=n;
+  for (var i=0;i<surv.slots.length && left>0;i++){
+    var it=surv.slots[i];
+    if (it && it.id===id && it.n<STACK_MAX){
+      var add=Math.min(STACK_MAX-it.n,left);
+      it.n+=add; left-=add;
+    }
+  }
+  for (var j=0;j<surv.slots.length && left>0;j++){
+    if (!surv.slots[j]){
+      var put=Math.min(STACK_MAX,left);
+      surv.slots[j]={ id:id, n:put }; left-=put;
+    }
+  }
+  recomputeInv();
+  return left;
 }
+/* 跨格扣除 n 個（先扣小堆疊、早點空出格子），回傳實際扣掉的數量 */
+function removeStackable(id,n){
+  var idxs=[];
+  surv.slots.forEach(function(it,i){ if (it && it.id===id) idxs.push(i); });
+  idxs.sort(function(a,b){ return surv.slots[a].n-surv.slots[b].n; });
+  var left=n;
+  idxs.forEach(function(i){
+    if (left<=0) return;
+    var take=Math.min(left,surv.slots[i].n);
+    surv.slots[i].n-=take; left-=take;
+    if (surv.slots[i].n<=0) surv.slots[i]=null;
+  });
+  recomputeInv();
+  return n-left;
+}
+function ammoCount(id){ return countItem(id); }
 function syncReserve(){
   if (!surv || game.playMode!=='survival') return;
   player.reserve.glock=ammoCount('ammoPistol');
@@ -8423,13 +8451,7 @@ function syncReserve(){
 function deductAmmo(weapon,n){
   var id = weapon==='glock' ? 'ammoPistol'
     : weapon==='awm' ? 'ammoSniper' : 'ammoRifle';
-  var idx=findStack(id);
-  if (idx>=0){
-    var take=Math.min(n,surv.slots[idx].n);
-    surv.slots[idx].n-=take; n-=take;
-    if (surv.slots[idx].n<=0) surv.slots[idx]=null;
-  }
-  if (n>0) surv.pendingAmmo[id]=Math.max(0,(surv.pendingAmmo[id]||0)-n);
+  removeStackable(id,n); /* 換彈跨格扣除備用子彈 */
   syncReserve();
 }
 function refreshOwnedWeapons(){
@@ -8446,7 +8468,7 @@ function refreshOwnedWeapons(){
 function refreshInventory(){
   if (!surv) return;
   resizeSlots();
-  syncAllRes();
+  recomputeInv();
   refreshOwnedWeapons();
   syncReserve();
   renderHotbar();
@@ -8459,8 +8481,9 @@ function refreshInventory(){
 }
 function placeItem(item){
   if (isStackable(item.id)){
-    var idx=findStack(item.id);
-    if (idx>=0){ surv.slots[idx].n+=item.n; return true; }
+    if (stackRoom(item.id)<item.n) return false; /* 全放得下才放，不放一半 */
+    addStackable(item.id,item.n);
+    return true;
   }
   var e=firstEmptySlot();
   if (e>=0){ surv.slots[e]=item; return true; }
@@ -8473,7 +8496,7 @@ function placeItem(item){
   return false;
 }
 function canGainRes(key){
-  return findStack(key)>=0 || firstEmptySlot()>=0;
+  return stackRoom(key)>0;
 }
 /* ---- 手持與選格 ---- */
 function equipHand(id, from, ref){
@@ -8604,12 +8627,7 @@ function discardSlot(i){
   var it=surv.slots[i];
   if (!it) return;
   var def=itemDef(it.id), drop={ id:it.id, n:it.n };
-  surv.slots[i]=null;
-  if (def.kind==='res'){ drop.n=surv.inv[it.id]||it.n; surv.inv[it.id]=0; }
-  if (def.kind==='ammo'){
-    drop.n=it.n+(surv.pendingAmmo[it.id]||0);
-    surv.pendingAmmo[it.id]=0;
-  }
+  surv.slots[i]=null; /* 只丟這一格的堆疊（最多 64），其他格同種物品留著 */
   if (surv.handFrom==='slot' && surv.handRef===i)
     equipHand('hands','slot',i);
   surv.moving=null;
@@ -8640,6 +8658,14 @@ function placeMoving(target){
   surv.moving=null;
   if (target===from){ renderHotbar(); if (surv.bagOpen) renderBag(); return; }
   var a=surv.slots[from], b=surv.slots[target];
+  if (a && b && a.id===b.id && isStackable(a.id)){
+    var add=Math.min(STACK_MAX-b.n,a.n);
+    b.n+=add; a.n-=add;
+    if (a.n<=0) surv.slots[from]=null;
+    surv.sel=target; surv.selEquip=null;
+    refreshInventory();
+    return;
+  }
   surv.slots[from]=b; surv.slots[target]=a;
   if (surv.handFrom==='slot' && surv.handRef===from) surv.handRef=target;
   else if (surv.handFrom==='slot' && surv.handRef===target) surv.handRef=from;
@@ -8681,14 +8707,10 @@ function cleanupDrops(){
   surv.drops.forEach(function(d){ scene.remove(d.group); });
   surv.drops=[];
 }
+/* 回傳撿不下的數量：0=全撿走；等於原數量=一格都放不下 */
 function acceptDrop(item){
-  var def=itemDef(item.id);
-  if (def.kind==='res'){
-    if (!canGainRes(item.id)) return false;
-    surv.inv[item.id]=(surv.inv[item.id]||0)+item.n;
-    return true;
-  }
-  return placeItem(item);
+  if (isStackable(item.id)) return addStackable(item.id,item.n);
+  return placeItem(item) ? 0 : item.n;
 }
 function updateDrops(dt){
   if (surv.fullMsgT>0) surv.fullMsgT-=dt;
@@ -8700,16 +8722,23 @@ function updateDrops(dt){
     d.box.position.y=0.24+Math.sin(d.t*3)*0.05;
     var dx=d.x-player.pos.x, dz=d.z-player.pos.z;
     if (d.cool<=0 && dx*dx+dz*dz<1.55*1.55 && player.hp>0){
-      if (acceptDrop(d.item)){
+      var before=d.item.n, left=acceptDrop(d.item);
+      if (left<before){
         scene.remove(d.group);
         surv.drops.splice(i,1);
+        var got=before-left;
         scorePop('撿起 '+itemDef(d.item.id).name
-          +(d.item.n>1?' ×'+d.item.n:''),false);
+          +(got>1?' ×'+got:''),false);
         sfx.pickup();
+        if (left>0){ /* 背包滿，剩下的留在地上，不消失 */
+          dropItem({ id:d.item.id, n:left });
+          scorePop('背包滿了，'+itemDef(d.item.id).name+' ×'+left
+            +' 留在地上（按 E 看背包，做袋子擴充）',false);
+        }
         refreshInventory();
       } else if (surv.fullMsgT<=0){
         surv.fullMsgT=2.5;
-        scorePop('格子滿了，撿不起來（按 E 看背包，做袋子擴充）',false);
+        scorePop('背包滿了，撿不起來（按 E 看背包，做袋子擴充）',false);
       }
     }
   }
@@ -8757,23 +8786,25 @@ function toggleCraft(force){
 }
 /* ---- 合成產出格 ---- */
 function collectOutput(){
-  if (!surv || !surv.output) return;
+  if (!surv) return;
+  if (!surv.output){
+    setCraftMsg('產出格是空的：先點合成書，選一個配方製作，做好會放在這裡。',false);
+    sfx.empty();
+    return;
+  }
   var item=surv.output, def=itemDef(item.id);
-  if (def.kind==='res'){
-    surv.inv[item.id]=(surv.inv[item.id]||0)+item.n;
-    surv.output=null;
-    refreshInventory();
-    scorePop(findStack(item.id)>=0
-      ? '收進背包：'+def.name+' ×'+item.n
-      : '格子滿了，'+def.name+' 先放在身上，做袋子後自動入格',false);
-  } else if (def.kind==='ammo'){
-    if (placeItem(item)){
-      surv.output=null;
-      scorePop('收進背包：'+def.name+' ×'+item.n,false);
+  if (isStackable(item.id)){
+    var left=addStackable(item.id,item.n), got=item.n-left;
+    if (left>0){
+      item.n=left; /* 放不下的留在產出格，清出空間再點一次 */
+      setCraftMsg('背包滿了：'+def.name+' 收了 '+got+' 個，還剩 '+left
+        +' 個在產出格。丟掉或用掉一些物品、或做袋子擴充後再點產出格。',false);
+      sfx.empty();
     } else {
-      surv.pendingAmmo[item.id]=(surv.pendingAmmo[item.id]||0)+item.n;
       surv.output=null;
-      scorePop('格子滿了，'+def.name+' 先放在身上，做袋子後自動入格',false);
+      setCraftMsg('收進背包：'+def.name+' ×'+got
+        +'（同種一格最多 64 個，材料都在背包格子裡）',true);
+      scorePop('收進背包：'+def.name+' ×'+got,false);
     }
     refreshInventory();
   } else if (def.kind==='weapon'){
@@ -8785,22 +8816,27 @@ function collectOutput(){
     if (beltKey){
       surv.equip[beltKey].item=item.id;
       surv.output=null;
+      setCraftMsg(def.name+' 放進'+equipDef(beltKey).label+'，點帶子格就能拿起。',true);
       scorePop(def.name+' 放進'+equipDef(beltKey).label,false);
       refreshInventory();
     } else if (placeItem(item)){
       surv.output=null;
+      setCraftMsg('收進背包：'+def.name+'（點下方格子拿起）',true);
       scorePop('收進背包：'+def.name+'（點格子拿起）',false);
       refreshInventory();
     } else {
+      setCraftMsg('背包滿了，'+def.name+' 先留在產出格：清出一格或做袋子再點產出格收。',false);
       scorePop('格子滿了，先清出一格或做袋子再收',false); sfx.empty();
       return;
     }
   } else { /* gear：本身擴充格子，幾乎一定收得進去 */
     if (placeItem(item)){
       surv.output=null;
+      setCraftMsg('收進背包：'+def.name+'（格子 +'+def.bonus+'）',true);
       scorePop('收進背包：'+def.name+'（格子 +'+def.bonus+'）',false);
       refreshInventory();
     } else {
+      setCraftMsg('格子已達上限，'+def.name+' 先留在產出格：清出一格再收。',false);
       scorePop('格子已達上限，清出一格再收',false); sfx.empty();
       return;
     }
@@ -8842,10 +8878,20 @@ function slotCell(item, i){
   b.addEventListener('click',function(){ selectSlot(i); });
   return b;
 }
+var hotbarSig='';
 function renderHotbar(){
   if (!surv) return;
   var bar=$('hotbar'), chips=$('beltChips');
   if (!bar || !chips) return;
+  var sig=surv.slots.map(function(it){ return it?it.id+'x'+it.n:'-'; }).join(',')
+    +'|'+surv.sel+'|'+surv.selEquip+'|'+surv.handFrom+surv.handRef
+    +'|'+player.weapon+'|'+(surv.moving?surv.moving.idx:'-')
+    +'|'+EQUIP_DEFS.map(function(d){
+      var eq=surv.equip[d.key];
+      return (eq.gear?'1':'0')+(eq.item||'');
+    }).join(',');
+  if (sig===hotbarSig && bar.children.length) return;
+  hotbarSig=sig;
   bar.innerHTML='';
   surv.slots.forEach(function(it,i){ bar.appendChild(slotCell(it,i)); });
   chips.innerHTML='';
@@ -8929,10 +8975,8 @@ function renderBagStats(){
     ['擊殺',game.kills],
     ['分數',game.score],
     ['手持',WEAPONS[player.weapon]?WEAPONS[player.weapon].name:'空手'],
-    ['格子',usedSlots()+' / '+slotCapacity()],
-    ['備用子彈','手槍 '+ammoCount('ammoPistol')+' · 步槍 '+ammoCount('ammoRifle')
-      +' · 狙擊 '+ammoCount('ammoSniper')]
-  ];
+    ['格子',usedSlots()+' / '+slotCapacity()]
+  ]; /* 材料與子彈只顯示在下方背包格子裡，不在這裡重複列一排 */
   stats.forEach(function(pair){
     var d=document.createElement('div');
     d.textContent=pair[0]+' ';
@@ -8940,23 +8984,6 @@ function renderBagStats(){
     d.appendChild(b); grid.appendChild(d);
   });
   el.appendChild(grid);
-  var resRow=document.createElement('div'); resRow.className='bagResRow';
-  Object.keys(RES_NAMES).forEach(function(key){
-    var chip=document.createElement(key==='bandage'?'button':'span');
-    if (key==='bandage'){ chip.type='button'; chip.title='使用繃帶回血 35（H）'; }
-    chip.className='invChip';
-    var top=document.createElement('span'); top.className='resTop';
-    var dot=document.createElement('i'); dot.className='resDot '+key;
-    var nm=document.createElement('span'); nm.className='resName';
-    nm.textContent=RES_NAMES[key]+(key==='bandage'?'·用':'');
-    top.appendChild(dot); top.appendChild(nm);
-    var num=document.createElement('b'); num.className='resNum';
-    num.textContent=surv.inv[key];
-    chip.appendChild(top); chip.appendChild(num);
-    if (key==='bandage') chip.addEventListener('click',useBandage);
-    resRow.appendChild(chip);
-  });
-  el.appendChild(resRow);
   var mate=document.createElement('div'); mate.id='bagMate';
   if (partner){
     mate.textContent='同伴：'+partner.name+' · 血量 '
@@ -8964,15 +8991,6 @@ function renderBagStats(){
   } else {
     mate.textContent='同伴：生存模式目前單人；之後多人時，同伴血量與身上物品會顯示在這裡。';
   }
-  var pending=[];
-  Object.keys(RES_NAMES).forEach(function(key){
-    if (surv.inv[key]>0 && findStack(key)<0) pending.push(RES_NAMES[key]);
-  });
-  Object.keys(surv.pendingAmmo).forEach(function(id){
-    if (surv.pendingAmmo[id]>0) pending.push(itemDef(id).name);
-  });
-  if (pending.length)
-    mate.textContent+=' 格子滿了先放在身上：'+pending.join('、')+'（做袋子/帶子擴充後自動入格）。';
   el.appendChild(mate);
 }
 function renderAction(){
@@ -9199,6 +9217,7 @@ function stopBagPreview(){
 /* 之後生存多人同步/查看同伴背包用的純資料快照（目前單人，未同步） */
 function survInventorySnapshot(){
   if (!surv) return null;
+  recomputeInv();
   var equip={};
   EQUIP_DEFS.forEach(function(d){
     equip[d.key]={ gear:surv.equip[d.key].gear, item:surv.equip[d.key].item };
@@ -9222,7 +9241,7 @@ function initSurvivalState(){
             holster:{gear:false,item:null}, sling:{gear:false,item:null},
             bag:{gear:false,item:null} },
     sel:0, selEquip:null, handFrom:'slot', handRef:0, pendingHand:null,
-    drops:[], pendingAmmo:{}, fullMsgT:0,
+    drops:[], fullMsgT:0,
     inv:{ wood:0, stone:0, ore:0, fiber:0, charcoal:0, iron:0, gunpowder:0, bandage:0 },
     totals:{ charcoal:0, iron:0, pistolAmmo:0 },
     weapons:['axe','knife'], craftedGuns:[], craftTab:'tool',
@@ -9244,9 +9263,20 @@ function showSurvivalUI(on){
   if (!on){ closeBagUI(); cleanupDrops(); }
 }
 function addRes(key,n,atPos){
-  surv.inv[key]+=n;
-  if (atPos) survFloat('+'+n+' '+RES_NAMES[key], atPos);
+  var left=addStackable(key,n), got=n-left;
+  if (got>0 && atPos) survFloat('+'+got+' '+RES_NAMES[key], atPos);
+  if (left>0){
+    /* 背包滿：多的掉在腳邊可撿回，並明確提示，不憑空消失 */
+    dropItem({ id:key, n:left });
+    if (surv.fullMsgT<=0){
+      surv.fullMsgT=2.5;
+      scorePop('背包滿了！'+RES_NAMES[key]+' ×'+left
+        +' 掉在腳邊（按 E 看背包，做袋子擴充格子）',false);
+    }
+    sfx.empty();
+  }
   refreshInventory();
+  return got;
 }
 function survFloat(text,pos){
   var el=document.createElement('div');
@@ -9484,16 +9514,31 @@ function nearFacility(kind){
   return dx*dx+dz*dz<3.4*3.4;
 }
 /* ---- crafting ---- */
+/* 合成材料判定與扣除都直接看背包格子（跨格合計、跨格扣除） */
 function canAfford(cost){
-  return Object.keys(cost).every(function(k){ return surv.inv[k]>=cost[k]; });
+  return Object.keys(cost).every(function(k){ return countItem(k)>=cost[k]; });
 }
 function payCost(cost){
-  Object.keys(cost).forEach(function(k){ surv.inv[k]-=cost[k]; });
+  Object.keys(cost).forEach(function(k){ removeStackable(k,cost[k]); });
 }
 function costText(cost){
   return Object.keys(cost).map(function(k){
-    return RES_NAMES[k]+' '+surv.inv[k]+'/'+cost[k];
+    return RES_NAMES[k]+' '+countItem(k)+'/'+cost[k];
   }).join(' · ');
+}
+function missingText(cost){
+  return Object.keys(cost).filter(function(k){
+    return countItem(k)<cost[k];
+  }).map(function(k){
+    return RES_NAMES[k]+'還缺 '+(cost[k]-countItem(k))
+      +'（背包有 '+countItem(k)+'／需要 '+cost[k]+'）';
+  }).join('、');
+}
+function setCraftMsg(text,ok){
+  var el=$('craftMsg');
+  if (!el) return;
+  el.textContent=text;
+  el.className='on'+(ok?' ok':'');
 }
 function recipeProducesItem(r){
   return !!(r.once || r.give || r.weapon || r.ammo || r.gear);
@@ -9523,28 +9568,42 @@ function recipeState(r){
   if (r.near && !nearFacility(r.near))
     return { ok:false, note:'走到'+(r.near==='campfire'?'營火':r.near==='furnace'?'熔爐':'工作台')+'旁邊' };
   if (r.burn==='charcoal')
-    return { ok:surv.inv.wood>=1, note:'木材 '+surv.inv.wood+'/1'
+    return { ok:countItem('wood')>=1, note:'木材 '+countItem('wood')+'/1'
       +(surv.burn.charcoal.q?' · 燒製中 ×'+surv.burn.charcoal.q:'') };
   if (r.burn==='ingot')
-    return { ok:surv.inv.ore>=1&&surv.inv.charcoal>=1,
-      note:'鐵礦石 '+surv.inv.ore+'/1 · 木炭 '+surv.inv.charcoal+'/1'
+    return { ok:countItem('ore')>=1&&countItem('charcoal')>=1,
+      note:'鐵礦石 '+countItem('ore')+'/1 · 木炭 '+countItem('charcoal')+'/1'
       +(surv.burn.ingot.q?' · 燒製中 ×'+surv.burn.ingot.q:'') };
   return { ok:canAfford(r.cost), note:costText(r.cost) };
 }
 function craftRecipe(r){
   var st=recipeState(r);
-  if (!st.ok){ sfx.empty(); return; }
+  if (!st.ok){
+    /* 材料不夠/條件未到：明確告訴玩家缺什麼，不能點了沒反應 */
+    var miss=r.cost?missingText(r.cost):'';
+    setCraftMsg('還做不了「'+r.name+'」：'+st.note
+      +(miss?'。缺的材料：'+miss+'。去採集補齊，材料都在背包格子裡（按 E 查看）。':''),false);
+    sfx.empty();
+    return;
+  }
   if (r.burn==='charcoal'){
-    surv.inv.wood-=1; surv.burn.charcoal.q++;
+    removeStackable('wood',1); surv.burn.charcoal.q++;
     if (surv.burn.charcoal.q===1) surv.burn.charcoal.t=surv.burn.charcoal.dur;
+    setCraftMsg('開始燒木炭（排隊 ×'+surv.burn.charcoal.q+'），燒好自動進背包格子。',true);
     sfx.craft();
   } else if (r.burn==='ingot'){
-    surv.inv.ore-=1; surv.inv.charcoal-=1; surv.burn.ingot.q++;
+    removeStackable('ore',1); removeStackable('charcoal',1); surv.burn.ingot.q++;
     if (surv.burn.ingot.q===1) surv.burn.ingot.t=surv.burn.ingot.dur;
+    setCraftMsg('開始燒鐵錠（排隊 ×'+surv.burn.ingot.q+'），燒好自動進背包格子。',true);
     sfx.craft();
   } else if (r.place){
-    if (!placeFacility(r.place)) return;
+    if (!placeFacility(r.place)){
+      setCraftMsg('「'+r.name+'」放不下：找一塊空地再點一次（材料還沒扣）。',false);
+      sfx.empty();
+      return;
+    }
     payCost(r.cost);
+    setCraftMsg('已放置「'+r.name+'」，站在旁邊就能用合成書做進階物品。',true);
   } else {
     /* 做好的物品先進產出格，點產出格才收進背包/快捷欄 */
     payCost(r.cost);
@@ -9552,6 +9611,7 @@ function craftRecipe(r){
     var itemN = r.give ? r.give[itemId] : (r.ammo ? r.ammo[1] : 1);
     if (surv.output && surv.output.id===itemId) surv.output.n+=itemN;
     else surv.output={ id:itemId, n:itemN };
+    setCraftMsg('做好了「'+r.name+'」！材料已從背包扣除，點右邊產出格收進背包。',true);
     if (r.weapon){
       surv.craftedGuns.push(r.name);
       player.ammoBy[r.weapon]=0;
@@ -9573,10 +9633,22 @@ var CRAFT_TABS = [
   { id:'weapon', name:'武器' }, { id:'gear', name:'裝備' },
   { id:'consumable', name:'消耗品' }
 ];
+var craftSig='';
 function renderCraft(){
   var list=$('craftList'), tabsEl=$('craftTabs');
   if (!list || !surv) return;
   if (!surv.craftTab) surv.craftTab='tool';
+  /* 定時刷新（updateSurvival 每 0.6 秒）若內容沒變就不要重建清單，
+     否則手指按下到放開之間 DOM 被換掉，點擊會消失、看起來像沒反應 */
+  var sig=surv.craftTab+'|'+Object.keys(RES_NAMES).map(function(k){
+      return countItem(k); }).join(',')
+    +'|'+(surv.output?surv.output.id+'x'+surv.output.n:'-')
+    +'|'+['campfire','furnace','workbench'].map(function(k){
+      return (surv.facilities[k]?'1':'0')+(nearFacility(k)?'n':''); }).join(',')
+    +'|'+surv.burn.charcoal.q+','+surv.burn.ingot.q
+    +'|'+surv.weapons.join(',');
+  if (sig===craftSig && list.children.length) return;
+  craftSig=sig;
   tabsEl.innerHTML='';
   CRAFT_TABS.forEach(function(tab){
     var ready=RECIPES.filter(function(r){
@@ -9599,8 +9671,8 @@ function renderCraft(){
     var st=recipeState(r);
     var btn=document.createElement('button');
     btn.type='button';
-    btn.className='craftRow'+(st.ok?' ready':'');
-    btn.disabled=!st.ok;
+    btn.className='craftRow'+(st.ok?' ready':' notReady');
+    /* 不用 disabled：材料不夠也要能點，點了顯示缺什麼 */
     var title=document.createElement('strong'); title.textContent=r.name;
     var desc=document.createElement('span'); desc.className='craftDesc'; desc.textContent=r.desc;
     btn.appendChild(title); btn.appendChild(desc);
@@ -9608,23 +9680,28 @@ function renderCraft(){
       var costs=document.createElement('span'); costs.className='craftCosts';
       Object.keys(r.cost).forEach(function(k){
         var chip=document.createElement('span');
-        chip.className='costChip'+(surv.inv[k]>=r.cost[k]?' ok':'');
-        chip.textContent=RES_NAMES[k]+' '+surv.inv[k]+'/'+r.cost[k];
+        chip.className='costChip'+(countItem(k)>=r.cost[k]?' ok':'');
+        chip.textContent=RES_NAMES[k]+' '+countItem(k)+'/'+r.cost[k];
         costs.appendChild(chip);
       });
       btn.appendChild(costs);
     }
     var note=document.createElement('em');
     note.textContent=st.ok ? (recipeProducesItem(r)
-      ? '可以製作，點一下完成（進產出格）' : '可以製作，點一下完成') : st.note;
+      ? '可以製作，點一下完成（進產出格）' : '可以製作，點一下完成')
+      : st.note+'（點一下看缺什麼）';
     btn.appendChild(note);
     btn.addEventListener('click',function(){ craftRecipe(r); });
     list.appendChild(btn);
   });
 }
 function useBandage(){
-  if (!surv || surv.inv.bandage<=0 || player.hp>=100 || game.mode!=='playing') return;
-  surv.inv.bandage--;
+  if (!surv || countItem('bandage')<=0 || player.hp>=100 || game.mode!=='playing'){
+    if (surv && countItem('bandage')<=0 && game.mode==='playing')
+      scorePop('背包裡沒有繃帶（纖維 3 在合成書製作）',false);
+    return;
+  }
+  removeStackable('bandage',1);
   player.hp=Math.min(100,player.hp+35);
   sfx.pickup();
   survFloat('+35 生命',new THREE.Vector3(player.pos.x,1.9,player.pos.z));
@@ -11533,6 +11610,7 @@ $('bagCloseBtn').addEventListener('click',function(){ toggleBag(false); });
 $('bookBtn').addEventListener('click',function(){
   if (!surv) return;
   surv.bookOpen=!surv.bookOpen;
+  craftSig=''; /* 打開合成書一定重新畫配方清單 */
   renderBag();
   if (surv.bookOpen) renderCraft();
 });

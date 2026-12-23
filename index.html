@@ -648,8 +648,8 @@
     padding:6px 11px; backdrop-filter:blur(4px); }
   #godHud.on { display:block; }
   /* HUD：生存模式重新設計——常駐畫面只留兩組：
-     ① 頂部中央一行任務目標；② 底部中央 dock（精簡資源列＋製作按鈕）。
-     製作選單點「製作」才展開成分類分頁面板。兩組都避開左搖桿與
+     ① 頂部中央一行任務目標；② 底部中央 dock（背包按鈕＋快捷欄）。
+     合成沒有獨立按鈕：開背包點裡面的合成書才展開配方。兩組都避開左搖桿與
      右側開火/跳躍/換彈/切槍/瞄準按鈕區，手機橫屏不重疊。 */
   #survHud { position:absolute; inset:0; display:none; pointer-events:none; }
   #survHud.on { display:block; }
@@ -661,7 +661,7 @@
     letter-spacing:.04em; padding:7px 18px; text-align:center;
     backdrop-filter:blur(6px); box-shadow:0 4px 18px rgba(0,0,0,.35); }
   /* 生存背包系統：底部常駐 1~0 十格快捷欄（袋子/帶子擴充格子接在後面），
-     上方一排帶子快速格（刀帶×2/槍套/背帶/袋子）＋背包/製作按鈕。
+     上方一排帶子快速格（刀帶×2/槍套/背帶/袋子）＋背包按鈕（合成書在背包裡）。
      避開左搖桿與右側開火按鈕區，手機橫屏不重疊。 */
   #hotbarWrap { position:absolute; left:50%; transform:translateX(-50%);
     bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -694,11 +694,11 @@
   .slotCell.hand { background:rgba(77,104,20,.92); }
   .slotCell.moving { border-style:dashed; border-color:#ffd23e; }
   .slotCell.emptyCell { background:rgba(10,18,12,.45); border-style:dashed; }
-  #bagBtn, #craftBtn { pointer-events:auto; cursor:pointer; font-family:inherit;
+  #bagBtn { pointer-events:auto; cursor:pointer; font-family:inherit;
     background:rgba(77,104,20,.92); border:1px solid rgba(190,242,100,.85);
     border-radius:10px; color:#fff; font-size:14.5px; font-weight:800;
     letter-spacing:.1em; padding:4px 14px; }
-  #bagBtn:hover, #craftBtn:hover { filter:brightness(1.18); }
+  #bagBtn:hover { filter:brightness(1.18); }
   #survPrompt { position:absolute; left:50%; transform:translateX(-50%);
     bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     display:none; background:rgba(14,26,12,.85); border:1px solid rgba(163,230,53,.6);
@@ -841,7 +841,7 @@
     .slotCell .iname { font-size:8.5px; }
     .beltChip { min-width:45px; font-size:9.5px; padding:2px 5px; }
     .beltChip b { font-size:11px; }
-    #bagBtn, #craftBtn { font-size:12.5px; padding:3px 9px; }
+    #bagBtn { font-size:12.5px; padding:3px 9px; }
     #survPrompt { bottom:calc(108px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
       font-size:12.5px; padding:5px 14px; }
     #bagPanel { padding:9px 11px 8px; gap:6px; max-height:97dvh; }
@@ -965,7 +965,6 @@
       <div id="beltRow">
         <button type="button" id="bagBtn" aria-label="打開背包（E）">背包 E</button>
         <div id="beltChips" aria-label="裝備帶快速格"></div>
-        <button type="button" id="craftBtn" aria-label="打開合成書（C）">製作 C</button>
       </div>
       <div id="hotbar" aria-label="物品快捷欄 1 到 0"></div>
     </div>
@@ -1135,7 +1134,7 @@
             <p style="text-align:left;margin:0">開局只有斧頭和小刀，放在底部 1–0 物品欄。砍樹、砸石頭、挖帶橘色紋路的鐵礦石、打灌木拿纖維；做石鎬、營火、熔爐、工作台，燒木炭與鐵錠，目標 5 分鐘內做出 Glock 19，再進階 M4A1 / AK-47，最後做出 AWM 狙擊槍。刀具帶放近戰、槍套只放 Glock 19、長槍做背帶、袋子擴充格子。森林裡的怪物全部是殭屍，只會搖晃走近抓咬（不會開槍），而且越來越多、越來越強，活越久分數越高。</p>
           </div>
           <div>
-            <p style="text-align:left;margin:0 0 12px">操作：左鍵揮砍採集／打怪，底部 1–0 十格快捷欄選物品（手機點格子），<b>E</b> 開背包（人物、刀帶／槍套／背帶、合成書都在裡面），<b>C</b> 直接開合成書，<b>Q</b> 換武器，<b>H</b> 用繃帶。做袋子和帶子可以擴充格子；營火旁可回血，畫面頂部有任務提示帶你照路線發育。</p>
+            <p style="text-align:left;margin:0 0 12px">操作：左鍵揮砍採集／打怪，底部 1–0 十格快捷欄選物品（手機點格子），<b>E</b> 開背包（人物、刀帶／槍套／背帶都在裡面），合成就點背包裡的<b>合成書</b>，<b>Q</b> 換武器，<b>H</b> 用繃帶。做袋子和帶子可以擴充格子；營火旁可回血，畫面頂部有任務提示帶你照路線發育。</p>
             <button type="button" class="bigBtn lobbyAction" id="survivalStartBtn">開始生存</button>
           </div>
         </div>
@@ -6707,7 +6706,7 @@ function updateHUD(){
   else ammoEl.innerHTML = player.ammo + '<small> / ' + curMag() + '</small>';
   $('weaponName').textContent = curCfg().name + (player.ads ? ' · 瞄準中' : '') +
     (document.body.classList.contains('touch') ? ''
-      : (game.playMode==='survival' ? '  [1-0 選格 · E 背包 · C 合成]' : '  [1-6/Q 換武器]'));
+      : (game.playMode==='survival' ? '  [1-0 選格 · E 背包（合成書）]' : '  [1-6/Q 換武器]'));
   /* 子彈顯示區只留槍名與彈藥數字，不顯示配件列表（配件效果與
      配件介面照舊，使用者要求畫面乾淨） */
   ammoEl.className = 'num' + (!curCfg().melee && player.ammo===0 ? ' empty' : '');
@@ -7395,15 +7394,13 @@ window.addEventListener('keydown',function(e){
     if (e.code==='KeyP'||e.code==='Escape')resumeGame();
   } else if (game.mode==='playing'){
     if (game.playMode==='survival' && surv){
-      /* E 開/關背包；背包開著時 Esc 關背包（不暫停）、數字選格、
-         C 開關合成書、H 用繃帶，其他操作先擋下 */
+      /* E 開/關背包（合成只透過背包裡的合成書，沒有獨立按鈕/快捷鍵）；
+         背包開著時 Esc 關背包（不暫停）、數字選格、H 用繃帶，其他操作先擋下 */
       if (e.code==='KeyE'){ toggleBag(); return; }
       if (surv.bagOpen){
         if (e.code==='Escape')toggleBag(false);
         else if (/^Digit[0-9]$/.test(e.code))
           selectSlot(e.code==='Digit0' ? 9 : Number(e.code.slice(-1))-1);
-        else if (e.code==='KeyC'){ surv.bookOpen=!surv.bookOpen; renderBag();
-          if (surv.bookOpen)renderCraft(); }
         else if (e.code==='KeyH')useBandage();
         return;
       }
@@ -7411,7 +7408,6 @@ window.addEventListener('keydown',function(e){
       if (/^Digit[0-9]$/.test(e.code))
         selectSlot(e.code==='Digit0' ? 9 : Number(e.code.slice(-1))-1);
       if (e.code==='KeyQ')switchWeapon();
-      if (e.code==='KeyC')toggleCraft();
       if (e.code==='KeyH')useBandage();
       if (e.code==='Space')tryJump();
       if (e.code==='KeyP'||e.code==='Escape')pauseGame();
@@ -8744,12 +8740,11 @@ function updateDrops(dt){
   }
 }
 /* ---- 背包開關 ---- */
-function toggleBag(open, book){
+function toggleBag(open){
   if (!surv || game.playMode!=='survival') return;
   if (open===undefined) open=!surv.bagOpen;
   if (open && game.mode!=='playing') return;
   surv.bagOpen=open;
-  if (book!==undefined) surv.bookOpen=book;
   $('bagScreen').classList.toggle('on',open);
   clearInputs(); keys={}; joyVec.x=0; joyVec.y=0;
   if (open){
@@ -8776,13 +8771,6 @@ function closeBagUI(){
   if (el) el.classList.remove('on');
   if (surv){ surv.bagOpen=false; surv.moving=null; }
   stopBagPreview();
-}
-/* C / 製作按鈕：直接開背包並展開合成書；再按一次關閉 */
-function toggleCraft(force){
-  if (!surv || game.playMode!=='survival') return;
-  if (force===false){ surv.bookOpen=false; if (surv.bagOpen) renderBag(); return; }
-  if (surv.bagOpen && surv.bookOpen) toggleBag(false);
-  else toggleBag(true,true);
 }
 /* ---- 合成產出格 ---- */
 function collectOutput(){
@@ -9287,22 +9275,22 @@ function survFloat(text,pos){
 function survQuest(){
   var inv=surv.inv, f=surv.facilities;
   if (surv.weapons.indexOf('pick')<0)
-    return '任務：砍樹（木材 '+inv.wood+'/4）、砸石頭（石頭 '+inv.stone+'/3），按 E 開背包合成石鎬';
+    return '任務：砍樹（木材 '+inv.wood+'/4）、砸石頭（石頭 '+inv.stone+'/3），按 E 開背包點合成書做石鎬';
   if (!f.campfire)
-    return '任務：做營火放在地上（木材 '+inv.wood+'/5、石頭 '+inv.stone+'/4）';
+    return '任務：開背包點合成書做營火放在地上（木材 '+inv.wood+'/5、石頭 '+inv.stone+'/4）';
   if (!f.furnace && surv.totals.charcoal<3)
-    return '任務：在營火旁燒木炭（已燒 '+surv.totals.charcoal+'/3），並挖帶橘色紋路的鐵礦石';
+    return '任務：開背包點合成書，在營火旁燒木炭（已燒 '+surv.totals.charcoal+'/3），並挖帶橘色紋路的鐵礦石';
   if (!f.furnace)
-    return '任務：做熔爐（石頭 '+inv.stone+'/10、木材 '+inv.wood+'/4），繼續挖鐵礦石';
+    return '任務：開背包點合成書做熔爐（石頭 '+inv.stone+'/10、木材 '+inv.wood+'/4），繼續挖鐵礦石';
   if (surv.totals.iron<5)
-    return '任務：在熔爐旁燒鐵錠（已燒 '+surv.totals.iron+'/5），鐵礦石 '+inv.ore+'、木炭 '+inv.charcoal;
+    return '任務：開背包點合成書，在熔爐旁燒鐵錠（已燒 '+surv.totals.iron+'/5），鐵礦石 '+inv.ore+'、木炭 '+inv.charcoal;
   if (!f.workbench)
-    return '任務：做工作台（木材 '+inv.wood+'/8、石頭 '+inv.stone+'/4）';
+    return '任務：開背包點合成書做工作台（木材 '+inv.wood+'/8、石頭 '+inv.stone+'/4）';
   if (surv.weapons.indexOf('glock')<0)
-    return '任務：在工作台旁做 Glock 19（鐵錠 '+inv.iron+'/4、木材 '+inv.wood+'/2）';
+    return '任務：開背包點合成書，在工作台旁做 Glock 19（鐵錠 '+inv.iron+'/4、木材 '+inv.wood+'/2）';
   if (surv.totals.pistolAmmo<15)
-    return '任務：做手槍子彈（鐵錠 1 + 火藥 1；火藥 = 木炭 2 + 石頭 1）';
-  return '活下去！做 M4A1 / AK-47 / AWM 狙擊槍強化火力，撐得越久分數越高';
+    return '任務：開背包點合成書做手槍子彈（鐵錠 1 + 火藥 1；火藥 = 木炭 2 + 石頭 1）';
+  return '活下去！開背包點合成書做 M4A1 / AK-47 / AWM 狙擊槍強化火力，撐得越久分數越高';
 }
 function updateSurvHud(){
   if (!surv) return;
@@ -9603,7 +9591,7 @@ function craftRecipe(r){
       return;
     }
     payCost(r.cost);
-    setCraftMsg('已放置「'+r.name+'」，站在旁邊就能用合成書做進階物品。',true);
+    setCraftMsg('已放置「'+r.name+'」，站在旁邊開背包點合成書就能做進階物品。',true);
   } else {
     /* 做好的物品先進產出格，點產出格才收進背包/快捷欄 */
     payCost(r.cost);
@@ -9698,7 +9686,7 @@ function renderCraft(){
 function useBandage(){
   if (!surv || countItem('bandage')<=0 || player.hp>=100 || game.mode!=='playing'){
     if (surv && countItem('bandage')<=0 && game.mode==='playing')
-      scorePop('背包裡沒有繃帶（纖維 3 在合成書製作）',false);
+      scorePop('背包裡沒有繃帶（開背包點合成書，纖維 3 製作）',false);
     return;
   }
   removeStackable('bandage',1);
@@ -9782,9 +9770,9 @@ function updateSurvival(dt){
   });
   /* facility prompt */
   var prompt='';
-  [['campfire','營火：按 E 開背包合成燒木炭 · 附近回血中'],
-   ['furnace','熔爐：按 E 開背包合成燒鐵錠'],
-   ['workbench','工作台：按 E 開背包合成做槍和子彈']].forEach(function(pair){
+  [['campfire','營火：按 E 開背包點合成書燒木炭 · 附近回血中'],
+   ['furnace','熔爐：按 E 開背包點合成書燒鐵錠'],
+   ['workbench','工作台：按 E 開背包點合成書做槍和子彈']].forEach(function(pair){
     if (!prompt && nearFacility(pair[0])) prompt=pair[1];
   });
   var promptEl=$('survPrompt');
@@ -9837,7 +9825,7 @@ function startSurvival(){
   enterPlayUI();
   showSurvivalUI(true);
   refreshInventory(); updateSurvHud(); updateHUD();
-  showBanner('生存模式','森林 · 斧頭小刀在 1、2 格：砍樹採集、按 E 開背包合成、做出槍',3.4);
+  showBanner('生存模式','森林 · 斧頭小刀在 1、2 格：砍樹採集、按 E 開背包點合成書、做出槍',3.4);
   sfx.wave();
   pauseIfPortrait();
 }
@@ -11604,7 +11592,6 @@ $('storySub').addEventListener('click',function(){
 $('lobbyAttachBtn').addEventListener('click',openAttachPanel);
 $('pauseAttachBtn').addEventListener('click',openAttachPanel);
 $('attachCloseBtn').addEventListener('click',closeAttachPanel);
-$('craftBtn').addEventListener('click',function(){ toggleCraft(); });
 $('bagBtn').addEventListener('click',function(){ toggleBag(true); });
 $('bagCloseBtn').addEventListener('click',function(){ toggleBag(false); });
 $('bookBtn').addEventListener('click',function(){

@@ -356,6 +356,9 @@
     width:62px; height:62px; font-size:13px; border-color:rgba(120,200,255,.7); }
   #aimBtn { right:150px; bottom:calc(246px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     width:62px; height:62px; font-size:13px; border-color:rgba(255,210,62,.75); }
+  /* 趴下切換鈕：放在左搖桿右側、血量板下方，不與右側開火簇和生存快捷欄重疊 */
+  #proneBtn { left:158px; bottom:calc(140px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:62px; height:62px; font-size:13px; border-color:rgba(120,230,160,.75); }
   .tbtn.on { background:rgba(255,122,26,.65); border-color:#ffd23e; color:#fff; }
   .gunNote { font-size:13px; color:#ffb066; font-weight:600; letter-spacing:.04em; margin:-6px 0 14px; }
   .onlyTouch { display:none; }
@@ -1046,6 +1049,7 @@
   <button type="button" class="tbtn" id="reloadBtn" aria-label="換彈">換彈</button>
   <button type="button" class="tbtn" id="swapBtn" aria-label="換槍">換槍</button>
   <button type="button" class="tbtn" id="aimBtn" aria-label="瞄準切換">瞄準</button>
+  <button type="button" class="tbtn" id="proneBtn" aria-label="趴下" aria-pressed="false">趴下</button>
 </div>
 
 <!-- 生存背包（E 開關）：左上人物、人物右邊裝備帶、右上數值、右下合成、最下物品欄 -->
@@ -1100,14 +1104,16 @@
       <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
       <div><b>左鍵</b>開火／揮砍（步槍連發／手槍半自動／AWM 拉栓／斧頭小刀近戰）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
       <div><b>R</b>換彈匣</div><div><b>Shift</b>衝刺</div>
-      <div><b>空白鍵</b>跳躍</div><div><b>1–6 / Q</b>切換 AK-47／M4A1／Glock 19／AWM／斧頭／小刀</div>
-      <div><b>P / Esc</b>暫停</div><div><b>M</b>音效開關</div>
+      <div><b>空白鍵</b>跳躍</div><div><b>Z / Ctrl</b>趴下／起身（趴著匍匐移動慢、射擊更穩、掩體後更難被打中，不能跳躍衝刺）</div>
+      <div><b>1–6 / Q</b>切換 AK-47／M4A1／Glock 19／AWM／斧頭／小刀</div><div><b>P / Esc</b>暫停</div>
+      <div><b>M</b>音效開關</div>
     </div>
     <div class="controls" id="ctrlTouch" style="display:none">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
       <div><b>開火</b>步槍連發／手槍連點／AWM 拉栓一發一發打</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
       <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換四把槍＋斧頭／小刀</div>
-      <div><b>跳躍</b>閃避攻擊</div><div><b>右上 ❚❚</b>暫停</div>
+      <div><b>跳躍</b>閃避攻擊</div><div><b>趴下</b>切換趴下／起身（移動慢、射擊更穩、更難被打中）</div>
+      <div><b>右上 ❚❚</b>暫停</div>
     </div>
     <div class="buttonStack" style="margin-bottom:12px">
       <button type="button" class="bigBtn" id="startBtn" disabled>開始遊戲</button>
@@ -1169,7 +1175,7 @@
             <p style="text-align:left;margin:0">開局只有斧頭和小刀，放在底部 1–0 物品欄。砍樹、砸石頭、挖帶橘色紋路的鐵礦石、打灌木拿纖維；做石鎬、營火、熔爐、工作台，燒木炭與鐵錠，目標 5 分鐘內做出 Glock 19，再進階 M4A1 / AK-47，最後做出 AWM 狙擊槍。刀具帶放近戰、槍套只放 Glock 19、長槍做背帶、袋子擴充格子。森林裡的怪物全部是殭屍，只會搖晃走近抓咬（不會開槍），而且越來越多、越來越強，活越久分數越高。</p>
           </div>
           <div>
-            <p style="text-align:left;margin:0 0 12px">操作：左鍵揮砍採集／打怪，底部 1–0 十格快捷欄選物品（手機點格子），<b>E</b> 開背包（人物、刀帶／槍套／背帶都在裡面），合成就點背包裡的<b>合成書</b>，<b>Q</b> 換武器，<b>H</b> 用繃帶。做袋子和帶子可以擴充格子；營火旁可回血，畫面頂部有任務提示帶你照路線發育。</p>
+            <p style="text-align:left;margin:0 0 12px">操作：左鍵揮砍採集／打怪，底部 1–0 十格快捷欄選物品（手機點格子），<b>E</b> 開背包（人物、刀帶／槍套／背帶都在裡面），合成就點背包裡的<b>合成書</b>，<b>Q</b> 換武器，<b>H</b> 用繃帶，<b>Z / Ctrl</b>（手機「趴下」鈕）趴下／起身。做袋子和帶子可以擴充格子；營火旁可回血，畫面頂部有任務提示帶你照路線發育。</p>
             <button type="button" class="bigBtn lobbyAction" id="survivalStartBtn">開始生存</button>
           </div>
         </div>
@@ -1272,11 +1278,13 @@
       <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
       <div><b>左鍵</b>開火／揮砍（步槍連發／手槍半自動／AWM 拉栓／斧頭小刀近戰）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
       <div><b>R</b>換彈匣</div><div><b>1–6 / Q</b>切換 AK-47／M4A1／Glock 19／AWM／斧頭／小刀</div>
+      <div><b>Z / Ctrl</b>趴下／起身</div><div><b>Shift / 空白鍵</b>衝刺／跳躍（趴下時不能用）</div>
     </div>
     <div class="controls onlyTouch">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
       <div><b>開火</b>步槍連發／手槍連點／AWM 拉栓一發一發打</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
       <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換四把槍＋斧頭／小刀</div>
+      <div><b>趴下</b>切換趴下／起身</div><div><b>跳躍</b>閃避攻擊（趴下時不能跳）</div>
     </div>
     <div class="codePanel">
       <label class="fieldLabel" for="officialCodeInput">官方代碼（輸入後解鎖功能）</label>
@@ -4233,21 +4241,24 @@ function makeSoldier(rival, scheme){
     skin:new THREE.MeshStandardMaterial({ color:0xc99a76, roughness:0.8, metalness:0.02 })
   };
   var parts={ mats:mats };
+  /* 身體群組：趴下姿勢整體往前倒（applySoldierProne），名牌留在外層
+     group 不跟著倒；大廳/背包預覽不趴下時 body 是恆等變換、無影響 */
+  var body=new THREE.Group(); g.add(body); parts.body=body;
   ['legL','legR'].forEach(function(name,i){
     var hip=new THREE.Group(); hip.position.set(i===0?-0.17:0.17,0.92,0);
     var thigh=roundedBox(0.21,0.46,0.25,0.06,mats.uniform); thigh.position.y=-0.23; hip.add(thigh);
     var shin=roundedBox(0.18,0.43,0.21,0.05,mats.vest); shin.position.y=-0.65; hip.add(shin);
     var boot=roundedBox(0.21,0.11,0.36,0.03,mats.dark); boot.position.set(0,-0.88,0.06); hip.add(boot);
-    g.add(hip); parts[name]=hip;
+    body.add(hip); parts[name]=hip;
   });
-  var pelvis=roundedBox(0.52,0.27,0.35,0.06,mats.vest); pelvis.position.y=0.99; g.add(pelvis);
-  var torso=roundedBox(0.66,0.72,0.42,0.09,mats.uniform); torso.position.y=1.43; g.add(torso);
-  var vest=roundedBox(0.56,0.52,0.12,0.04,mats.vest); vest.position.set(0,1.45,0.25); g.add(vest);
+  var pelvis=roundedBox(0.52,0.27,0.35,0.06,mats.vest); pelvis.position.y=0.99; body.add(pelvis);
+  var torso=roundedBox(0.66,0.72,0.42,0.09,mats.uniform); torso.position.y=1.43; body.add(torso);
+  var vest=roundedBox(0.56,0.52,0.12,0.04,mats.vest); vest.position.set(0,1.45,0.25); body.add(vest);
   [-0.16,0,0.16].forEach(function(x){
-    var pouch=roundedBox(0.13,0.18,0.06,0.02,mats.accent); pouch.position.set(x,1.3,0.34); g.add(pouch);
+    var pouch=roundedBox(0.13,0.18,0.06,0.02,mats.accent); pouch.position.set(x,1.3,0.34); body.add(pouch);
   });
-  var pack=roundedBox(0.46,0.58,0.22,0.06,mats.vest); pack.position.set(0,1.46,-0.32); g.add(pack);
-  var stripe=roundedBox(0.48,0.07,0.04,0.01,mats.accent); stripe.position.set(0,1.68,-0.44); g.add(stripe);
+  var pack=roundedBox(0.46,0.58,0.22,0.06,mats.vest); pack.position.set(0,1.46,-0.32); body.add(pack);
+  var stripe=roundedBox(0.48,0.07,0.04,0.01,mats.accent); stripe.position.set(0,1.68,-0.44); body.add(stripe);
 
   var headG=new THREE.Group(); headG.position.y=1.92;
   var head=new THREE.Mesh(new THREE.SphereGeometry(0.24,18,14),mats.skin);
@@ -4257,20 +4268,20 @@ function makeSoldier(rival, scheme){
   var brim=roundedBox(0.52,0.05,0.2,0.02,mats.vest); brim.position.set(0,0.12,0.25); headG.add(brim);
   var goggles=roundedBox(0.38,0.11,0.05,0.02,mats.dark); goggles.position.set(0,0.02,0.23); headG.add(goggles);
   var lens=roundedBox(0.32,0.055,0.02,0.01,mats.accent); lens.position.set(0,0.02,0.265); headG.add(lens);
-  g.add(headG); parts.head=headG;
+  body.add(headG); parts.head=headG;
 
   [-1,1].forEach(function(side){
     var pad=new THREE.Mesh(new THREE.SphereGeometry(0.21,14,12),mats.accent);
-    pad.scale.set(1,0.82,1); pad.position.set(side*0.44,1.72,0); pad.castShadow=true; g.add(pad);
+    pad.scale.set(1,0.82,1); pad.position.set(side*0.44,1.72,0); pad.castShadow=true; body.add(pad);
   });
   var armL=new THREE.Group(); armL.position.set(-0.44,1.68,0);
   var uaL=roundedBox(0.18,0.44,0.2,0.05,mats.uniform); uaL.position.set(0.1,-0.13,0.17); uaL.rotation.set(-1.05,0,-0.35); armL.add(uaL);
   var faL=roundedBox(0.15,0.42,0.17,0.04,mats.vest); faL.position.set(0.28,-0.25,0.42); faL.rotation.set(-1.25,0,-0.2); armL.add(faL);
-  g.add(armL); parts.armL=armL;
+  body.add(armL); parts.armL=armL;
   var armR=new THREE.Group(); armR.position.set(0.44,1.68,0);
   var uaR=roundedBox(0.18,0.44,0.2,0.05,mats.uniform); uaR.position.set(-0.05,-0.15,0.15); uaR.rotation.set(-0.95,0,0.18); armR.add(uaR);
   var faR=roundedBox(0.15,0.4,0.17,0.04,mats.vest); faR.position.set(-0.18,-0.28,0.34); faR.rotation.set(-1.1,0,0.1); armR.add(faR);
-  g.add(armR); parts.armR=armR;
+  body.add(armR); parts.armR=armR;
 
   var gunG=new THREE.Group(); gunG.position.set(0.16,1.43,0.48); gunG.rotation.x=-0.03;
   var gunMats={
@@ -4339,7 +4350,7 @@ function makeSoldier(rival, scheme){
   parts.axeModel=tpMelee(buildAxeModel(),0.95,1.12,-0.02,0.02);
   parts.pickModel=tpMelee(buildPickModel(),0.95,1.12,-0.02,0.02);
   parts.knifeModel=tpMelee(buildKnifeModel(),1.32,1.05,0,0.06);
-  g.add(gunG); parts.gun=gunG;
+  body.add(gunG); parts.gun=gunG;
   parts.muzzle=new THREE.Object3D(); parts.muzzle.position.set(0,0.035,1.08); gunG.add(parts.muzzle);
   return { group:g, parts:parts };
 }
@@ -4369,7 +4380,7 @@ function spawnRemotePlayer(info, mode){
     hp:100, maxHp:100, state:'alive', walkT:0, shootT:1.1, burstLeft:0, burstT:0,
     strafeDir:1, strafeT:2, flashT:0, respawnT:0, hurtT:9, moving:false,
     targetEnemy:null, reactT:0.8, remote:true, weapon:'ak', reloading:false,
-    adsT:0, netAds:0, netPos:null, netYaw:0, netPitch:0
+    adsT:0, netAds:0, netPos:null, netYaw:0, netPitch:0, proneT:0, netProne:0
   };
   remotes[info.id] = ent;
   remoteList.push(ent);
@@ -4424,7 +4435,7 @@ function spawnPartner(mode, name){
     strafeDir:Math.random()<0.5?-1:1, strafeT:rand(1.4,2.6), flashT:0,
     respawnT:0, hurtT:9, moving:false, targetEnemy:null, reactT:0.8,
     remote:false, weapon:'ak', reloading:false, adsT:0, aiming:false,
-    netPos:null, netYaw:0, netPitch:0
+    netPos:null, netYaw:0, netPitch:0, proneT:0, netProne:0
   };
   drawNameplate(plate,1);
   updatePartnerHUD();
@@ -5141,7 +5152,7 @@ function partnerShootAt(targetPos, damage, accuracy, tracerColor){
   if (!willHit){
     target.x+=rand(-1.35,1.35); target.y+=rand(-0.45,1.0); target.z+=rand(-1.35,1.35);
   }
-  if (losBlocked(from.x,from.y,from.z,target.x,target.y,target.z)){
+  if (losBlocked(from.x,from.y,from.z,target.x,target.y,target.z,target.y<0.8?0.45:1.15)){
     var mid=from.clone().lerp(target,0.55);
     tracer(from,mid,tracerColor);
     burst(mid.x,mid.y,mid.z,6,0xffcf90,2,0.35,5,0.6);
@@ -5224,7 +5235,9 @@ function updatePartner(dt){
   var dx=targetPos.x-p.x, dz=targetPos.z-p.z;
   var dist=Math.sqrt(dx*dx+dz*dz)||0.001;
   var nx=dx/dist, nz=dz/dist;
-  var blockedToTarget=losBlocked(p.x,1.45,p.z,targetPos.x,(targetPos.y||0)+1.3,targetPos.z);
+  var targetAimY=game.playMode==='pvp' ? player.pos.y+1.35-0.93*proneK() : (targetPos.y||0)+1.3;
+  var blockedToTarget=losBlocked(p.x,1.45,p.z,targetPos.x,targetAimY,targetPos.z,
+    game.playMode==='pvp'&&proneK()>0.5?0.45:1.15);
   partner.strafeT-=dt;
   if (partner.strafeT<=0){ partner.strafeT=rand(1.3,2.8); partner.strafeDir*=-1; }
   var mx=0,mz=0;
@@ -5247,7 +5260,7 @@ function updatePartner(dt){
   while(dy>Math.PI)dy-=Math.PI*2;
   while(dy<-Math.PI)dy+=Math.PI*2;
   partner.group.rotation.y+=dy*Math.min(1,dt*7);
-  var swing=Math.sin(partner.walkT)*(partner.moving?0.62:0.04);
+  var swing=Math.sin(partner.walkT)*(partner.moving?0.62:0.04)*(1-0.72*smooth01(partner.proneT||0));
   partner.parts.legL.rotation.x=swing;
   partner.parts.legR.rotation.x=-swing;
   /* AI 瞄準（有目標、看得到、在射程內）時舉槍到肩/眼高，和真人 ADS 姿勢一致 */
@@ -5265,8 +5278,8 @@ function updatePartner(dt){
       partner.shootT=0.35; return;
     }
     var playerMoving=moveInputMag();
-    var accuracy=clamp(0.5-dist*0.008-playerMoving*0.18-(player.adsT>0.5?0.05:0),0.16,0.5);
-    var hitPoint=partnerShootAt(new THREE.Vector3(player.pos.x,player.pos.y+1.35,player.pos.z),
+    var accuracy=clamp(0.5-dist*0.008-playerMoving*0.18-(player.adsT>0.5?0.05:0),0.16,0.5)*(1-0.3*proneK());
+    var hitPoint=partnerShootAt(new THREE.Vector3(player.pos.x,player.pos.y+1.35-0.93*proneK(),player.pos.z),
       8,accuracy,0xff5040);
     if (hitPoint) hurtPlayer(rand(6.5,9.5),p);
     partner.burstLeft--;
@@ -5388,17 +5401,34 @@ function angleLerp(cur, target, k){
    頭靠向瞄具；非 ADS 時槍放低、槍口微垂，一眼分得出有沒有在瞄準。
    本機第一人稱剛好相反——ADS 時自己的槍下沉隱藏不擋視線（見 updateCamera），
    但對手看到的你的角色必須真的舉槍，不能沒舉槍卻在放大瞄準。 */
+/* 第三人稱趴下姿勢：身體整體往前倒貼地（頭在前方、腳在後方、背包朝上），
+   雙腿微張；名牌跟著降低。回傳平滑後的趴下程度 k（0 站立 ~ 1 趴下），
+   updateSoldierAim 再用它把槍/手臂/頭反向轉正，讓槍口朝前、眼睛看前方。 */
+function applySoldierProne(ent){
+  var parts=ent.parts;
+  if (!parts || !parts.body) return 0;
+  var t=clamp(ent.proneT||0,0,1), k=t*t*(3-2*t);
+  parts.body.rotation.x=1.45*k;
+  parts.body.position.set(0,0.16*k,-1.0*k);
+  parts.legL.rotation.z=-0.14*k;
+  parts.legR.rotation.z=0.14*k;
+  if (ent.plate) ent.plate.sprite.position.y=2.38-1.28*k;
+  return k;
+}
 function updateSoldierAim(ent, dt, swing, pitch){
   var target = ent.remote ? (ent.netAds||0) : (ent.aiming ? 1 : 0);
   ent.adsT = (ent.adsT||0) + (target-(ent.adsT||0))*Math.min(1,dt*10);
   if (Math.abs(target-ent.adsT)<0.002) ent.adsT=target;
   var k=ent.adsT, e=k*k*(3-2*k);   /* smoothstep：姿勢切換平順 */
   var parts=ent.parts;
-  parts.gun.position.set(
-    0.16-0.06*e,
-    1.34+0.40*e + (ent.remote?0:Math.sin(game.time*2.2)*0.012*(1-e)),
-    0.48-0.08*e);
-  parts.gun.rotation.x = 0.20*(1-e)-0.03*e-(pitch||0)*(0.35+0.65*e);
+  var pk=applySoldierProne(ent);
+  var gx=0.16-0.06*e,
+      gy=1.34+0.40*e + (ent.remote?0:Math.sin(game.time*2.2)*0.012*(1-e)),
+      gz=0.48-0.08*e;
+  /* 趴下時槍移到頭前方貼地（身體局部座標的頭頂前方），槍口反向轉正朝前 */
+  parts.gun.position.set(gx+(0.08-gx)*pk, gy+(2.04-gy)*pk, gz+(0.04-gz)*pk);
+  var gunRotX=0.20*(1-e)-0.03*e-(pitch||0)*(0.35+0.65*e);
+  parts.gun.rotation.x = gunRotX*(1-pk) + (-1.45-(pitch||0)*0.9)*pk;
   var swingArm=0;
   if (ent.swingT>0){
     /* 近戰揮砍同步動畫（對手/隊友看到的）：舉起 → 劈下 → 回復，
@@ -5412,11 +5442,13 @@ function updateSoldierAim(ent, dt, swing, pitch){
     parts.gun.rotation.x+=-0.55*wind+1.35*chop-0.80*rec;
     swingArm=-0.50*wind+1.10*chop-0.60*rec;
   }
-  parts.armL.rotation.x = swing*0.08*(1-e)-0.62*e;
-  parts.armL.rotation.z = 0.16*e;
-  parts.armR.rotation.x = -swing*0.08*(1-e)-0.52*e+swingArm;
-  parts.armR.rotation.z = -0.10*e;
-  parts.head.rotation.z = 0.10*e;   /* 貼腮瞄準 */
+  /* 趴下時雙臂往前伸撐槍、頭抬起看前方（反向抵銷身體前倒） */
+  parts.armL.rotation.x = swing*0.08*(1-e)-0.62*e-1.18*pk;
+  parts.armL.rotation.z = 0.16*e-0.08*pk;
+  parts.armR.rotation.x = -swing*0.08*(1-e)-0.52*e+swingArm-1.18*pk;
+  parts.armR.rotation.z = -0.10*e+0.08*pk;
+  parts.head.rotation.x = -1.12*pk-(pitch||0)*0.65*(1-0.35*pk);
+  parts.head.rotation.z = 0.10*e*(1-pk);   /* 貼腮瞄準 */
 }
 function updateRemoteOnline(ent, dt){
   var p = ent.group.position;
@@ -5439,12 +5471,14 @@ function updateRemoteOnline(ent, dt){
       if (ent.moving) ent.walkT += dt*(3+dist*9);
     }
   }
+  /* 趴下狀態同步：朝對方送來的 prone 值平滑過渡，姿勢在 updateSoldierAim 套用 */
+  ent.proneT=(ent.proneT||0)+((ent.netProne||0)-(ent.proneT||0))*Math.min(1,dt*7);
+  if (Math.abs((ent.netProne||0)-ent.proneT)<0.002) ent.proneT=ent.netProne||0;
   ent.group.rotation.y = angleLerp(ent.group.rotation.y, ent.netYaw, Math.min(1,dt*14));
-  var swing=Math.sin(ent.walkT)*(ent.moving?0.62:0.04);
+  var swing=Math.sin(ent.walkT)*(ent.moving?0.62:0.04)*(1-0.72*smooth01(ent.proneT));
   ent.parts.legL.rotation.x=swing;
   ent.parts.legR.rotation.x=-swing;
   updateSoldierAim(ent, dt, swing, ent.netPitch);
-  ent.parts.head.rotation.x=-ent.netPitch*0.65;
 }
 function updateNetSync(dt){
   if (!game.netOnline || game.playMode==='single') return;
@@ -5459,7 +5493,8 @@ function updateNetSync(dt){
       weapon:player.weapon, hp:Math.max(0,Math.round(player.hp)),
       alive: game.mode==='playing' && player.hp>0,
       reloading: player.reloading>0, moving: moveInputMag()>0.1,
-      ads:+player.adsT.toFixed(2)   /* 對手端據此舉槍；換彈時 adsT 歸零自動放下 */
+      ads:+player.adsT.toFixed(2),   /* 對手端據此舉槍；換彈時 adsT 歸零自動放下 */
+      prone:+player.proneT.toFixed(2)   /* 對手端據此讓你的角色真的趴下/起身 */
     };
     if (game.netHost){
       msg.ts = game.teamScore; msg.pk = game.playerKills;
@@ -5508,12 +5543,13 @@ function applyRemoteState(m){
   ent.netYaw = (m.yaw||0) + Math.PI;
   ent.netPitch = m.pitch||0;
   ent.netAds = clamp(m.ads||0,0,1);   /* 舊版 client 沒送 ads 時視為未瞄準 */
+  ent.netProne = clamp(m.prone||0,0,1);   /* 舊版 client 沒送 prone 時視為站立 */
   ent.reloading = !!m.reloading;
   if (m.weapon && m.weapon!==ent.weapon) setPartnerWeapon(m.weapon, ent);
   var wasState = ent.state;
   ent.hp = clamp(m.hp!=null?m.hp:100, 0, ent.maxHp);
   if (m.alive && wasState!=='alive'){
-    ent.state='alive'; ent.respawnT=0; ent.adsT=0;
+    ent.state='alive'; ent.respawnT=0; ent.adsT=0; ent.proneT=ent.netProne;
     ent.group.visible=true;
     ent.group.rotation.x=0;
     ent.group.position.copy(ent.netPos);
@@ -5526,7 +5562,7 @@ function applyRemoteState(m){
     }
   } else if (!m.alive && wasState==='alive'){
     ent.state = game.playMode==='pvp' ? 'respawn' : 'down';
-    ent.netAds=0; ent.adsT=0;
+    ent.netAds=0; ent.adsT=0; ent.netProne=0; ent.proneT=0; applySoldierProne(ent);
     ent.respawnT = game.playMode==='pvp' ? 2.6 : 8;
     ent.group.rotation.x=-Math.PI/2;
     ent.plate.sprite.visible=false;
@@ -6100,10 +6136,39 @@ var player = {
   pos:new THREE.Vector3(0,0,16), velY:0, yaw:0, pitch:0,
   hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30,glock:15,awm:5,axe:0,knife:0,pick:0,hands:0},
   reserve:{glock:0,m4:0,ak:0,awm:0}, switchT:0, reloadDur:1.9, semiLatch:false, boltT:0, boltPhase:0, swingT:0,
-  reloading:0, fireCd:0, hurtT:9, bobT:0, boostT:0, deadT:0, ads:false, adsT:0
+  reloading:0, fireCd:0, hurtT:9, bobT:0, boostT:0, deadT:0, ads:false, adsT:0,
+  prone:false, proneT:0
 };
 var enemies = [], pickups = [];
 var partner = null; /* second player: remote human online, or AI in local fallback */
+
+/* ================= 趴下（全模式） =================
+   PC 按 Z 或 Ctrl 切換、手機按「趴下」鈕，再按一次起身。prone 是目標
+   狀態，proneT 0~1 平滑過渡（updatePlayer 推進）：視角從站立眼高
+   1.65 降到貼地 0.48、匍匐移動變慢、不能跳躍/衝刺、射擊散布與後座
+   降低、被擊中判定高度變低（掩體後更難被打中）。第三人稱角色真的
+   趴在地上，多人以 state 的 prone 欄位同步，對手看得到也打得到。
+   與瞄準/換彈/上帝功能不衝突（眼高統一走 eyeHeight()）。 */
+function proneK(){ var t=clamp(player.proneT,0,1); return t*t*(3-2*t); }
+function eyeHeight(){ return 1.65-1.17*proneK(); }
+function refreshProneBtn(){
+  var b=$('proneBtn'); if (!b) return;
+  b.classList.toggle('on', player.prone);
+  b.textContent = player.prone ? '起身' : '趴下';
+  b.setAttribute('aria-pressed', player.prone ? 'true' : 'false');
+  b.setAttribute('aria-label', player.prone ? '起身' : '趴下');
+}
+function setProne(on, instant){
+  player.prone=!!on;
+  if (instant) player.proneT = player.prone ? 1 : 0;
+  refreshProneBtn();
+}
+function toggleProne(){
+  if (game.mode!=='playing' || game.menuOpen || player.hp<=0) return;
+  if (surv && surv.bagOpen) return;
+  setProne(!player.prone);
+  scorePop(player.prone ? '趴下 · 射擊更穩' : '起身', false);
+}
 
 /* ================= 官方代碼 / 上帝功能 =================
    暫停畫面輸入官方代碼解鎖功能；之後要加新功能，只要在 OFFICIAL_CODES
@@ -6249,7 +6314,7 @@ function godHeadVisible(e, head){
      （與 shoot() 相同的 colliders + rayBox）。掩體面落在頭部球體
      表面之前才算擋住，所以頭剛好探出掩體邊緣、子彈打得到的，
      仍算看得到。 */
-  var eyeY=player.pos.y+1.65;
+  var eyeY=player.pos.y+eyeHeight();
   _godEye.set(player.pos.x, eyeY, player.pos.z);
   _godDir.set(head.x-player.pos.x, head.y-eyeY, head.z-player.pos.z);
   var dist=_godDir.length();
@@ -6285,7 +6350,7 @@ function updateGodAim(dt){
     var e=enemies[i];
     if (e.state!=='alive') continue;
     var hp=enemyHeadPoint(e);
-    var dx=hp.x-player.pos.x, dy=hp.y-(player.pos.y+1.65), dz=hp.z-player.pos.z;
+    var dx=hp.x-player.pos.x, dy=hp.y-(player.pos.y+eyeHeight()), dz=hp.z-player.pos.z;
     var d2=dx*dx+dy*dy+dz*dz;
     var vis=godHeadVisible(e,hp);
     e._godVis=vis;
@@ -6313,7 +6378,7 @@ function updateGodAim(dt){
   if (godTarget){
     godManualPitch=false;   /* 重新鎖定：之後沒怪時再自動回水平 */
     var head=enemyHeadPoint(godTarget);
-    var tx=head.x-player.pos.x, ty=head.y-(player.pos.y+1.65), tz=head.z-player.pos.z;
+    var tx=head.x-player.pos.x, ty=head.y-(player.pos.y+eyeHeight()), tz=head.z-player.pos.z;
     var horiz=Math.sqrt(tx*tx+tz*tz) || 0.0001;
     /* 與 shoot() 相同的方向慣例：dir=(-sin(yaw)cos(pitch), sin(pitch), -cos(yaw)cos(pitch)) */
     var wantYaw=Math.atan2(-tx,-tz);
@@ -6400,7 +6465,7 @@ function updateGodDash(dt){
       while (dyaw>Math.PI) dyaw-=Math.PI*2;
       while (dyaw<-Math.PI) dyaw+=Math.PI*2;
       player.yaw+=dyaw*Math.min(1,dt*18);
-      player.pitch+=(clamp(Math.atan2(head.y-(player.pos.y+1.65),horiz),-1.2,1.2)
+      player.pitch+=(clamp(Math.atan2(head.y-(player.pos.y+eyeHeight()),horiz),-1.2,1.2)
         -player.pitch)*Math.min(1,dt*18);
     }
     if (k>=1){
@@ -6600,11 +6665,12 @@ function collideCircle(p, radius, feetY){
   p.x = clamp(p.x, -ARENA+0.6, ARENA-0.6);
   p.z = clamp(p.z, -ARENA+0.6, ARENA-0.6);
 }
-function losBlocked(ax,ay,az,bx,by,bz){
+function losBlocked(ax,ay,az,bx,by,bz,minH){
   var dx=bx-ax, dy=by-ay, dz=bz-az;
   for (var i=0;i<colliders.length;i++){
     var c=colliders[i];
-    if (c.h < 1.15) continue;
+    /* 預設只算高掩體；目標趴下時傳 minH=0.45，低掩體也擋得住趴著的人 */
+    if (c.h < (minH===undefined?1.15:minH)) continue;
     var tmin=0.02, tmax=0.98, ok=true;
     var axes=[[ax,dx,c.x1,c.x2],[az,dz,c.z1,c.z2],[ay,dy,0,c.h]];
     for (var a=0;a<3;a++){
@@ -6975,7 +7041,7 @@ function clearRecoil(){
 function scopeSway(){
   if (player.weapon!=='awm' || player.adsT<0.4 || game.mode!=='playing') return null;
   if (typeof godOpt==='function' && godOpt('aim') && godTarget) return null;
-  var amp=0.0026*attachMods('awm').swayMul*clamp((player.adsT-0.4)/0.6,0,1);
+  var amp=0.0026*attachMods('awm').swayMul*clamp((player.adsT-0.4)/0.6,0,1)*(1-0.65*proneK());
   var t=game.time;
   return { yaw:Math.sin(t*1.25)*amp+Math.sin(t*2.7)*amp*0.35,
            pitch:Math.sin(t*0.9+1.3)*amp*0.8+Math.cos(t*2.2)*amp*0.3 };
@@ -7029,8 +7095,9 @@ function addRecoil(cfg,adsK){
   var room=Math.max(0,1.45-player.pitch-recoilPitch);
   var capRoom=Math.max(0,cfg.recoilCap-recoilPitch);
   var rMods=attachMods(player.weapon);
-  recoilPitch+=Math.min(cfg.pitchKick*rMods.pitchMul*(1-0.55*adsK),room,capRoom);
-  recoilYaw=clamp(recoilYaw+rand(-cfg.yawKick,cfg.yawKick)*rMods.pitchMul*(1-0.6*adsK),-0.08,0.08);
+  var proneMul=1-0.45*proneK();   /* 趴下射擊更穩：後座抬升與左右偏移都降低 */
+  recoilPitch+=Math.min(cfg.pitchKick*rMods.pitchMul*(1-0.55*adsK)*proneMul,room,capRoom);
+  recoilYaw=clamp(recoilYaw+rand(-cfg.yawKick,cfg.yawKick)*rMods.pitchMul*(1-0.6*adsK)*proneMul,-0.08,0.08);
   recoilDelayT=cfg.recoverDelay*rMods.recoverDelayMul;   /* every shot postpones recovery */
   recoilRecoverT=-1;
 }
@@ -7065,14 +7132,15 @@ function shoot(){
   if (cfg.bolt){ player.boltT=0.98; player.boltPhase=0; } /* 拉栓上膛 */
   var adsK=player.adsT;
   var sMods=attachMods(player.weapon);
+  var pkShoot=proneK();   /* 趴下：散布累積與槍身跳動降低 */
   var spreadMul=sMods.hipSpreadMul+(sMods.adsSpreadMul-sMods.hipSpreadMul)*adsK;
-  game.spread=Math.min(0.04-0.026*adsK, game.spread+cfg.spreadAdd*spreadMul*(1-0.65*adsK));
-  recoil=Math.min(1.15,recoil+cfg.kick*sMods.pitchMul*(1-0.5*adsK));
+  game.spread=Math.min(0.04-0.026*adsK, game.spread+cfg.spreadAdd*spreadMul*(1-0.65*adsK)*(1-0.45*pkShoot));
+  recoil=Math.min(1.15,recoil+cfg.kick*sMods.pitchMul*(1-0.5*adsK)*(1-0.4*pkShoot));
   /* the bullet leaves along the current (already kicked) aim; this shot's
      own kick is added afterwards and lifts the view for the next one */
   var aimPitch=effectivePitch(), aimYaw=effectiveYaw();
   addRecoil(cfg,adsK);
-  if(!reducedMotion) game.shake=Math.min(0.35,game.shake+0.09*(1-0.55*adsK));
+  if(!reducedMotion) game.shake=Math.min(0.35,game.shake+0.09*(1-0.55*adsK)*(1-0.5*pkShoot));
   var flashK=(sMods.suppressed?0.32:(sMods.compensator?1.25:1))*(cfg.flashMul||1);
   flashMat.opacity=0.95*flashK; flash.rotation.z=Math.random()*Math.PI;
   flash.scale.set(rand(0.8,1.25)*flashK,rand(0.8,1.25)*flashK,rand(2,3)*flashK);
@@ -7085,8 +7153,8 @@ function shoot(){
     Math.sin(aimPitch),
     -Math.cos(aimYaw)*Math.cos(aimPitch)
   );
-  var effSpread=game.spread*(1-0.72*adsK)*(sMods.hipSpreadMul+(sMods.adsSpreadMul-sMods.hipSpreadMul)*adsK)
-    +(cfg.hipSpread||0)*(1-adsK)*sMods.hipSpreadMul; /* AWM 腰射本來就散，雷射可收 */
+  var effSpread=(game.spread*(1-0.72*adsK)*(sMods.hipSpreadMul+(sMods.adsSpreadMul-sMods.hipSpreadMul)*adsK)
+    +(cfg.hipSpread||0)*(1-adsK)*sMods.hipSpreadMul)*(1-0.5*pkShoot); /* AWM 腰射本來就散，雷射可收；趴下再收一半 */
   dir.x+=rand(-1,1)*effSpread*0.55;
   dir.y+=rand(-1,1)*effSpread*0.55;
   dir.z+=rand(-1,1)*effSpread*0.55;
@@ -7122,10 +7190,23 @@ function shoot(){
     targets.forEach(function(ent){
       if (ent.state!=='alive') return;
       var pp=ent.group.position;
-      var tb2=raySphere(origin,dir,_v1.set(pp.x,pp.y+1.32,pp.z),0.58);
+      /* 趴下判定：身體貼地沿朝向展開（頭在前方、腿在後方），判定球跟著
+         降到貼地高度並沿朝向偏移——掩體後更難被打中，但趴著照樣打得到 */
+      var epk=smooth01(ent.proneT||0);
+      var fwdX=Math.sin(ent.group.rotation.y), fwdZ=Math.cos(ent.group.rotation.y);
+      var tb2=raySphere(origin,dir,_v1.set(
+        pp.x+fwdX*0.28*epk, pp.y+1.32+(0.36-1.32)*epk, pp.z+fwdZ*0.28*epk),
+        0.58+(0.50-0.58)*epk);
       if (tb2>0&&tb2<bestT){bestT=tb2;hitEnemy=null;hitPartner=true;hitRemote=ent;hitHead=false;}
-      var th2=raySphere(origin,dir,_v2.set(pp.x,pp.y+1.92,pp.z),0.34);
+      var th2=raySphere(origin,dir,_v2.set(
+        pp.x+fwdX*0.88*epk, pp.y+1.92+(0.44-1.92)*epk, pp.z+fwdZ*0.88*epk),
+        0.34+(0.30-0.34)*epk);
       if (th2>0&&th2<bestT){bestT=th2;hitEnemy=null;hitPartner=true;hitRemote=ent;hitHead=true;}
+      if (epk>0.3){
+        var tl2=raySphere(origin,dir,_v1.set(
+          pp.x-fwdX*0.62*epk, pp.y+0.26*epk, pp.z-fwdZ*0.62*epk),0.42);
+        if (tl2>0&&tl2<bestT){bestT=tl2;hitEnemy=null;hitPartner=true;hitRemote=ent;hitHead=false;}
+      }
     });
   }
   var coverT=260;
@@ -7299,6 +7380,7 @@ function hurtPlayer(dmg, fromPos){
   updateHUD();
   if (player.hp<=0){
     player.hp=0; game.mode='dying'; player.deadT=0; clearInputs();
+    player.prone=false; refreshProneBtn(); /* 重生時起身；proneT 留給倒地鏡頭 */
     if (game.playMode==='survival') closeBagUI(); /* 死亡關背包 */
     clearRecoil(); recoil=0;
     if (game.playMode==='pvp'){
@@ -7369,18 +7451,20 @@ function enemyShoot(e){
   var from=new THREE.Vector3();
   e.parts.muzzle.getWorldPosition(from);
   var tgt=enemyTarget(e);
-  var chest=new THREE.Vector3(tgt.pos.x,(tgt.pos.y||0)+1.35,tgt.pos.z);
+  /* 趴下目標判定高度貼地：低掩體也擋得住、命中率再降低 */
+  var tgtPk=tgt.isPartner ? smooth01((tgt.ent&&tgt.ent.proneT)||0) : proneK();
+  var chest=new THREE.Vector3(tgt.pos.x,(tgt.pos.y||0)+1.35-0.93*tgtPk,tgt.pos.z);
   var dist=from.distanceTo(chest);
   var moving=tgt.isPartner ? ((tgt.ent&&tgt.ent.moving)?0.75:0.15) : moveInputMag();
   var airborne=!tgt.isPartner && player.pos.y>0.25;
-  var hitChance=clamp(0.62-dist*0.014-moving*0.22-(airborne?0.18:0),0.1,0.62);
+  var hitChance=clamp(0.62-dist*0.014-moving*0.22-(airborne?0.18:0),0.1,0.62)*(1-0.28*tgtPk);
   if (tgt.isPartner) hitChance*=0.82;
   var willHit=Math.random()<hitChance;
   var target=chest.clone();
   if (!willHit){
     target.x+=rand(-1.5,1.5); target.y+=rand(-0.5,1.1); target.z+=rand(-1.5,1.5);
   }
-  var blocked=losBlocked(from.x,from.y,from.z,target.x,target.y,target.z);
+  var blocked=losBlocked(from.x,from.y,from.z,target.x,target.y,target.z,tgtPk>0.5?0.45:1.15);
   if (blocked){
     /* tracer stops at cover: approximate midpoint impact */
     var mid=from.clone().lerp(target,0.55);
@@ -7444,6 +7528,9 @@ window.addEventListener('keydown',function(e){
         selectSlot(e.code==='Digit0' ? 9 : Number(e.code.slice(-1))-1);
       if (e.code==='KeyQ')switchWeapon();
       if (e.code==='KeyH')useBandage();
+      if (e.code==='KeyZ'||e.code==='ControlLeft'||e.code==='ControlRight'){
+        e.preventDefault(); if (!e.repeat)toggleProne();
+      }
       if (e.code==='Space')tryJump();
       if (e.code==='KeyP'||e.code==='Escape')pauseGame();
       return;
@@ -7456,6 +7543,9 @@ window.addEventListener('keydown',function(e){
     if (e.code==='Digit5')switchWeapon('axe');
     if (e.code==='Digit6')switchWeapon('knife');
     if (e.code==='KeyQ')switchWeapon();
+    if (e.code==='KeyZ'||e.code==='ControlLeft'||e.code==='ControlRight'){
+      e.preventDefault(); if (!e.repeat)toggleProne();
+    }
     if (e.code==='Space')tryJump();
     if (e.code==='KeyP'||e.code==='Escape')pauseGame();
   } else if (game.mode==='paused' && (e.code==='KeyP'||e.code==='Escape'))resumeGame();
@@ -7464,6 +7554,7 @@ window.addEventListener('keydown',function(e){
 });
 window.addEventListener('keyup',function(e){ keys[e.code]=false; });
 function tryJump(){
+  if (player.prone || player.proneT>0.25) return;   /* 趴下時不能跳，先起身 */
   var g=groundHeightAt(player.pos.x,player.pos.z,player.pos.y);
   if (player.pos.y<=g+0.02 && player.velY<=0){ player.velY=5.4; sfx.jump(); }
 }
@@ -7636,11 +7727,17 @@ bindHold('jumpBtn',function(){ if(game.mode==='playing')tryJump(); });
 bindHold('reloadBtn',function(){ startReload(); });
 bindHold('swapBtn',function(){ switchWeapon(); });
 bindHold('aimBtn',function(){ if(game.mode==='playing')setAds(!player.ads); });
+bindHold('proneBtn',function(){ toggleProne(); });
 
 /* ================= Update ================= */
 function updatePlayer(dt){
   if (godDash && updateGodDash(dt))
     return { mag:0, sprint:false, strafe:0 };   /* 瞬殺衝刺中 */
+  /* 趴下/起身平滑過渡（約 0.45 秒）；開背包/選單時也完成過渡不卡住 */
+  var proneTarget=player.prone?1:0;
+  if (player.proneT!==proneTarget)
+    player.proneT+=clamp(proneTarget-player.proneT,-dt/0.45,dt/0.45);
+  var pkMove=proneK();
   var inputBlocked=game.menuOpen || (surv && surv.bagOpen);
   var ix=inputBlocked?0:(keys['KeyD']?1:0)-(keys['KeyA']?1:0)+joyVec.x;
   var iz=inputBlocked?0:(keys['KeyW']?1:0)-(keys['KeyS']?1:0)-joyVec.y;
@@ -7649,9 +7746,9 @@ function updatePlayer(dt){
   if (keys['ArrowRight'])applyLookInput(-1.9*dt,0);
   var mag=Math.sqrt(ix*ix+iz*iz);
   if (mag>1){ ix/=mag; iz/=mag; mag=1; }
-  var sprint=(keys['ShiftLeft']||keys['ShiftRight'])&&iz>0.1&&player.adsT<0.3;
+  var sprint=(keys['ShiftLeft']||keys['ShiftRight'])&&iz>0.1&&player.adsT<0.3&&pkMove<0.25;   /* 趴下不能衝刺 */
   var wcfg=curCfg();
-  var speed=(sprint?8.2:5.6)*wcfg.moveMult*(1-(1-Math.min(0.92,wcfg.adsMove*attachMods(player.weapon).adsMoveMul))*player.adsT);
+  var speed=(sprint?8.2:5.6)*wcfg.moveMult*(1-(1-Math.min(0.92,wcfg.adsMove*attachMods(player.weapon).adsMoveMul))*player.adsT)*(1-0.62*pkMove);   /* 趴下匍匐變慢 */
   var sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
   var wx=(ix*cos-iz*sin)*speed;
   var wz=(-ix*sin-iz*cos)*speed;
@@ -7662,7 +7759,7 @@ function updatePlayer(dt){
   player.pos.y+=player.velY*dt;
   if (player.pos.y<=groundY){ player.pos.y=groundY; player.velY=0; }
   var grounded=player.pos.y<=groundY+0.02;
-  if (mag>0.1&&grounded)player.bobT+=dt*(sprint?11:8.5);
+  if (mag>0.1&&grounded)player.bobT+=dt*(sprint?11:8.5)*(1-0.5*pkMove);
   player.hurtT+=dt;
   if (game.playMode!=='survival'&&player.hurtT>6.5&&player.hp>0&&player.hp<100){
     player.hp=Math.min(100,player.hp+5.5*dt); updateHUD();
@@ -7725,13 +7822,13 @@ function updatePlayer(dt){
       resetReloadParts(); updateHUD();
     }
   }
-  game.spread=Math.max(0.0015*(1-0.7*player.adsT)*(1-(1-attachMods(player.weapon).hipSpreadMul)*(1-player.adsT)),game.spread-dt*0.055*(1+player.adsT));
+  game.spread=Math.max(0.0015*(1-0.7*player.adsT)*(1-(1-attachMods(player.weapon).hipSpreadMul)*(1-player.adsT))*(1-0.5*pkMove),game.spread-dt*0.055*(1+player.adsT)*(1+0.6*pkMove));
   /* combo decay */
   if (game.combo>0){
     game.comboT-=dt;
     if (game.comboT<=0){ game.combo=0; updateHUD(); }
   }
-  return { mag:mag, sprint:sprint, strafe:ix };
+  return { mag:mag, sprint:sprint, strafe:ix, prone:pkMove };
 }
 function updateEnemies(dt){
   var i,j,e;
@@ -7861,10 +7958,11 @@ function updateEnemies(dt){
         e.meleeT=e.type==='zombie'?1.1:0.95;
         e.parts.armL.rotation.x=-2.2;
         var meleeDmg=e.cfg.dmg*(1+(game.wave-1)*0.06);
+        var meleeY=(tgt.isPartner ? smooth01((tgt.ent&&tgt.ent.proneT)||0) : proneK())>0.5 ? 0.4 : 1.3;
         if (tgt.isPartner && tgt.ent && tgt.ent.remote) damageRemote(tgt.ent,meleeDmg,p);
-        else if (tgt.isPartner) damagePartner(meleeDmg,false,new THREE.Vector3(tgt.pos.x,1.3,tgt.pos.z),'enemy',p);
+        else if (tgt.isPartner) damagePartner(meleeDmg,false,new THREE.Vector3(tgt.pos.x,meleeY,tgt.pos.z),'enemy',p);
         else hurtPlayer(meleeDmg,p);
-        burst(tgt.pos.x,1.3,tgt.pos.z,8,0xff6a4d,2.4,0.35,5,1);
+        burst(tgt.pos.x,meleeY,tgt.pos.z,8,0xff6a4d,2.4,0.35,5,1);
       }
     } else {
       e.shootT-=dt;
@@ -8158,7 +8256,8 @@ function updateCamera(dt, move){
     gunHide=0; gun.visible=true;
     player.deadT+=dt;
     var k=Math.min(1,player.deadT/1.1);
-    camera.position.set(player.pos.x,1.65-1.25*k*k,player.pos.z);
+    var dieStartY=player.pos.y+eyeHeight();   /* 趴著死就從貼地高度倒下，不跳回站立眼高 */
+    camera.position.set(player.pos.x,dieStartY+(0.4-dieStartY)*k*k,player.pos.z);
     camera.rotation.order='YXZ';
     camera.rotation.y=player.yaw; camera.rotation.x=player.pitch+0.5*k;
     camera.rotation.z=0.85*k;
@@ -8181,14 +8280,15 @@ function updateCamera(dt, move){
     }
     return;
   }
+  var pkCam=proneK();
   if (move&&move.mag>0.1){
-    bobY=Math.abs(Math.sin(player.bobT))*0.045;
-    bobX=Math.sin(player.bobT*0.5)*0.02;
+    bobY=Math.abs(Math.sin(player.bobT))*0.045*(1-0.7*pkCam);
+    bobX=Math.sin(player.bobT*0.5)*0.02*(1-0.6*pkCam);
   }
   game.shake=Math.max(0,game.shake-dt*2.6);
   var shx=reducedMotion?0:(Math.random()-0.5)*game.shake*0.05;
   var shy=reducedMotion?0:(Math.random()-0.5)*game.shake*0.05;
-  camera.position.set(player.pos.x+bobX*Math.cos(player.yaw),player.pos.y+1.65+bobY,player.pos.z-bobX*Math.sin(player.yaw));
+  camera.position.set(player.pos.x+bobX*Math.cos(player.yaw),player.pos.y+eyeHeight()+bobY,player.pos.z-bobX*Math.sin(player.yaw));
   camera.rotation.order='YXZ';
   camera.rotation.y=effectiveYaw()+shx;
   camera.rotation.x=effectivePitch()+shy;
@@ -8199,7 +8299,7 @@ function updateCamera(dt, move){
   if (player.reloading>0)rPose=applyReloadPose(1-player.reloading/player.reloadDur);
   var switchDip=0;
   if (player.switchT>0)switchDip=Math.sin((1-player.switchT/0.3)*Math.PI)*0.22;
-  var adsT=player.adsT, cfg=curCfg(), calm=1-adsT*0.85;
+  var adsT=player.adsT, cfg=curCfg(), calm=(1-adsT*0.85)*(1-0.4*pkCam);
   /* ADS（畫面放大）時自己的槍不要舉到畫面中央擋視線：槍身平順下沉移出
      畫面，只留放大畫面與瞄具準心（紅點/4倍鏡瞄準畫面照舊）。
      換彈、切槍時槍回來，抽彈匣/切槍動畫照舊看得到；退出 ADS 恢復。
@@ -8217,9 +8317,9 @@ function updateCamera(dt, move){
   var hipZ=cfg.hipZ!==undefined?cfg.hipZ:gunBase.z;
   gun.position.set(
     hipX+0.05*hideK+swayX+(rPose?rPose.x:0)+Math.sin(player.bobT*0.5)*0.008*(move&&move.mag>0.1?1:0)*calm,
-    hipY-0.46*hideK-(rPose?rPose.dip:0)-switchDip
+    hipY-0.46*hideK-0.05*pkCam-(rPose?rPose.dip:0)-switchDip
       +Math.abs(Math.cos(player.bobT))*0.012*(move&&move.mag>0.1?1:0)*calm,
-    hipZ+0.06*hideK+recoil*0.075*(1-adsT*0.5)+(rPose?rPose.z:0)
+    hipZ+0.06*hideK-0.05*pkCam+recoil*0.075*(1-adsT*0.5)+(rPose?rPose.z:0)
   );
   /* slide cycles rearward per shot; reload rack / lock-back adds on top */
   if (glockSlide)glockSlide.position.z=recoil*0.045+reloadSlideZ;
@@ -10626,7 +10726,7 @@ function startGeneralDialogue(){
   if (!story || story.phase!=='street') return;
   story.phase='general';
   story.dlgIdx=-1; story.dlgT=0;
-  clearInputs(); keys={};
+  clearInputs(); keys={}; setProne(false,true);   /* 對話過場主角站著講話 */
   if (document.exitPointerLock) document.exitPointerLock();
   game._wasLocked=false;
   player.pos.set(0,0,-64.55); player.yaw=0; player.pitch=0;
@@ -10673,7 +10773,7 @@ function finishGeneralDialogue(){
   enterCampArena();
 }
 function enterCampArena(){
-  story.phase='arena';
+  story.phase='arena'; setProne(false,true);
   applyMap('training');
   fadeInScene();
   clearField();
@@ -10695,7 +10795,7 @@ function enterCampArena(){
   updateHUD();
 }
 function respawnStory(){
-  clearInputs(); clearRecoil(); recoil=0;
+  clearInputs(); clearRecoil(); recoil=0; setProne(false,true);
   player.velY=0; player.pitch=0; player.reloading=0; player.switchT=0;
   player.hurtT=9; player.adsT=0; player.deadT=0; player.hp=100;
   if (story && story.phase==='arena'){
@@ -10958,7 +11058,7 @@ function resetPlayer(){
   player.reloading=0; player.fireCd=0; player.switchT=0; player.deadT=0; player.respawnDelay=1.5;
   clearRecoil(); recoil=0;
   resetReloadParts(); applyWeaponVisual();
-  player.hurtT=9; player.boostT=0; player.adsT=0; clearInputs();
+  player.hurtT=9; player.boostT=0; player.adsT=0; clearInputs(); setProne(false,true);
   game.score=0; game.kills=0; game.combo=0; game.comboT=0; game.spread=0.0015; game.shake=0;
   game.partnerKills=0; game.timeLeft=180; game.targetScore=10;
   game.matchOver=false; game.lastTimerSecond=-1; game.wave=0;
@@ -11076,7 +11176,7 @@ function startDuoMatch(mode, netState){
   pauseIfPortrait();
 }
 function respawnPlayer(){
-  clearInputs(); clearRecoil(); recoil=0;
+  clearInputs(); clearRecoil(); recoil=0; setProne(false,true);
   player.velY=0; player.pitch=0; player.reloading=0; player.switchT=0;
   player.ammo=curMag(); player.ammoBy[player.weapon]=player.ammo;
   player.hurtT=9; player.adsT=0; player.deadT=0;

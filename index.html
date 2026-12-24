@@ -312,6 +312,33 @@
   #adsScope .scopeRange1 { top:calc(50% + 6.5vmin - 7px); }
   #adsScope .scopeRange2 { top:calc(50% + 13vmin - 7px); }
   #adsScope .scopeRange3 { top:calc(50% + 19.5vmin - 7px); }
+  /* 烏茲機瞄畫面：後照門覘孔（大而模糊的暗環）＋前準星護圈（銳利小環）
+     ＋中央準星柱，與其他槍的機瞄/紅點/倍鏡都不同 */
+  #adsUziSight { position:absolute; left:50%; top:50%; width:min(62vmin,460px);
+    height:min(62vmin,460px); transform:translate(-50%,-50%); opacity:0; pointer-events:none; }
+  #adsUziSight .uziRear { position:absolute; inset:0; border-radius:50%;
+    border:9vmin solid rgba(10,12,15,.55); filter:blur(6px); }
+  #adsUziSight .uziRing { position:absolute; left:50%; top:50%; width:15vmin; height:15vmin;
+    transform:translate(-50%,-50%); border-radius:50%;
+    border:1.1vmin solid rgba(12,14,18,.92);
+    box-shadow:0 0 0 2px rgba(255,255,255,.16), 0 4px 18px rgba(0,0,0,.4); }
+  #adsUziSight .uziPost { position:absolute; left:50%; top:50%; width:0.55vmin; height:7.5vmin;
+    margin-left:-0.275vmin; background:rgba(12,14,18,.95);
+    box-shadow:0 0 3px rgba(255,255,255,.35); }
+  #adsUziSight .uziPostTip { position:absolute; left:50%; top:50%; width:0.9vmin; height:0.9vmin;
+    margin:-0.45vmin 0 0 -0.45vmin; border-radius:50%; background:#ffb066;
+    box-shadow:0 0 6px rgba(255,176,102,.9); }
+  /* 拉弓蓄力條：準心下方，拉滿變亮 */
+  #bowCharge { position:absolute; left:50%; top:calc(50% + 34px); width:190px; height:9px;
+    margin-left:-95px; background:rgba(8,12,20,.55); border:1px solid rgba(255,255,255,.35);
+    border-radius:5px; opacity:0; pointer-events:none; overflow:hidden; }
+  #bowChargeFill { height:100%; width:0%; background:#ffb066; border-radius:5px; }
+  #bowCharge.full { border-color:#ffd23e; box-shadow:0 0 12px rgba(255,210,62,.8); }
+  /* 手機箭矢切換鈕：拿弓時才出現，放在開火簇左側空位不擠 */
+  #arrowBtn { right:236px; bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:104px; height:48px; border-radius:24px; font-size:13px; display:none;
+    border-color:rgba(255,210,62,.85); background:rgba(90,60,8,.5); }
+  body.touch #arrowBtn.show { display:flex; }
   #reloadHint { font-size:13px; color:#ffd23e; font-weight:700; height:17px; letter-spacing:.08em; text-shadow:0 1px 3px #000; }
 
   #banner {
@@ -1009,6 +1036,7 @@
   <div id="floatLayer"></div>
   <div id="crosshair"><div class="c dot"></div></div>
   <div id="adsRedDot" aria-hidden="true"><div class="rdDot"></div></div>
+  <div id="adsUziSight" aria-hidden="true"><div class="uziRear"></div><div class="uziRing"></div><div class="uziPost"></div><div class="uziPostTip"></div></div>
   <div id="adsScope" aria-hidden="true">
     <div class="scopeH"></div><div class="scopeV"></div>
     <div class="scopeMil scopeMilL"></div><div class="scopeMil scopeMilR"></div>
@@ -1020,6 +1048,7 @@
     <div class="scopeRange sniperOnly scopeRange2">400</div>
     <div class="scopeRange sniperOnly scopeRange3">600</div>
   </div>
+  <div id="bowCharge" aria-hidden="true"><div id="bowChargeFill"></div></div>
   <div id="hitmark"><span></span><span></span><span></span><span></span></div>
   <div id="hitDir"><div class="arc"></div></div>
   <div id="banner"><div class="big num" id="bannerBig">WAVE 1</div><div class="sub" id="bannerSub">敵人接近中</div></div>
@@ -1050,6 +1079,7 @@
   <button type="button" class="tbtn" id="swapBtn" aria-label="換槍">換槍</button>
   <button type="button" class="tbtn" id="aimBtn" aria-label="瞄準切換">瞄準</button>
   <button type="button" class="tbtn" id="proneBtn" aria-label="趴下" aria-pressed="false">趴下</button>
+  <button type="button" class="tbtn" id="arrowBtn" aria-label="切換箭矢">箭矢：普通箭</button>
 </div>
 
 <!-- 生存背包（E 開關）：左上人物、人物右邊裝備帶、右上數值、右下合成、最下物品欄 -->
@@ -1098,21 +1128,23 @@
     <div class="kicker">STEEL FRONTLINE</div>
     <h1>鋼鐵前線</h1>
     <p>按下開始遊戲進入獨立的 3D 作戰大廳，在大廳選好單人／AI組隊／多人／生存／劇情、地圖與模式後，才出發到戰場。想跟電腦隊友合作打怪物，進大廳直接點「AI組隊」；想從零發育選「生存模式」，想打故事選「劇情模式」第一章。</p>
-    <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍 · AWM 橄欖綠栓動狙擊槍（自帶 4 倍狙擊鏡） · 斧頭／小刀近戰</div>
+    <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍 · AWM 橄欖綠栓動狙擊槍（自帶 4 倍狙擊鏡） · 烏茲 Uzi 黑色鋼製衝鋒槍（彈匣插在握把裡、高速連發） · 弓（按住拉弓蓄力、V 換五種箭矢） · 斧頭／小刀近戰</div>
     <div class="gunNote">後座力會抬高視角，停火後慢慢回正；下壓滑鼠／拖曳可主動壓槍</div>
     <div class="controls" id="ctrlDesktop">
       <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
-      <div><b>左鍵</b>開火／揮砍（步槍連發／手槍半自動／AWM 拉栓／斧頭小刀近戰）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
+      <div><b>左鍵</b>開火／揮砍（步槍連發／手槍半自動／AWM 拉栓／烏茲高速連發／斧頭小刀近戰）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
       <div><b>R</b>換彈匣</div><div><b>Shift</b>衝刺</div>
       <div><b>空白鍵</b>跳躍</div><div><b>Z / Ctrl</b>趴下／起身（趴著匍匐移動慢、射擊更穩、掩體後更難被打中，不能跳躍衝刺）</div>
-      <div><b>1–6 / Q</b>切換 AK-47／M4A1／Glock 19／AWM／斧頭／小刀</div><div><b>P / Esc</b>暫停</div>
+      <div><b>1–8 / Q</b>切換 AK-47／M4A1／Glock 19／AWM／斧頭／小刀／烏茲 Uzi（7）／弓（8）</div><div><b>P / Esc</b>暫停</div>
+      <div><b>弓</b>按住左鍵拉弓蓄力、放開射箭（箭會下墜，遠處要抬高）</div><div><b>V</b>拿弓時切換箭矢（普通／爆炸／火焰／冰凍／雷電）</div>
       <div><b>M</b>音效開關</div>
     </div>
     <div class="controls" id="ctrlTouch" style="display:none">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
-      <div><b>開火</b>步槍連發／手槍連點／AWM 拉栓一發一發打</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
-      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換四把槍＋斧頭／小刀</div>
+      <div><b>開火</b>步槍連發／手槍連點／AWM 拉栓一發一發打／烏茲高速連發</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
+      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換五把槍＋斧頭／小刀／弓（共 8 把）</div>
       <div><b>跳躍</b>閃避攻擊</div><div><b>趴下</b>切換趴下／起身（移動慢、射擊更穩、更難被打中）</div>
+      <div><b>弓</b>按住開火拉弓蓄力、放開射箭</div><div><b>箭矢鈕</b>拿弓時點一下換箭種</div>
       <div><b>右上 ❚❚</b>暫停</div>
     </div>
     <div class="buttonStack" style="margin-bottom:12px">
@@ -1172,7 +1204,7 @@
         <div class="singlePanel">
           <div>
             <span class="fieldLabel">生存模式 · 森林地圖</span>
-            <p style="text-align:left;margin:0">開局只有斧頭和小刀，放在底部 1–0 物品欄。砍樹、砸石頭、挖帶橘色紋路的鐵礦石、打灌木拿纖維；做石鎬、營火、熔爐、工作台，燒木炭與鐵錠，目標 5 分鐘內做出 Glock 19，再進階 M4A1 / AK-47，最後做出 AWM 狙擊槍。刀具帶放近戰、槍套只放 Glock 19、長槍做背帶、袋子擴充格子。森林裡的怪物全部是殭屍，只會搖晃走近抓咬（不會開槍），而且越來越多、越來越強，活越久分數越高。</p>
+            <p style="text-align:left;margin:0">開局只有斧頭和小刀，放在底部 1–0 物品欄。砍樹、砸石頭、挖帶橘色紋路的鐵礦石、打灌木拿纖維；做石鎬、營火、熔爐、工作台，燒木炭與鐵錠，目標 5 分鐘內做出 Glock 19，再進階烏茲 Uzi（與 Glock 共用手槍子彈）/ M4A1 / AK-47，最後做出 AWM 狙擊槍。刀具帶放近戰、槍套只放 Glock 19、長槍做背帶、袋子擴充格子。森林裡的怪物全部是殭屍，只會搖晃走近抓咬（不會開槍），而且越來越多、越來越強，活越久分數越高。</p>
           </div>
           <div>
             <p style="text-align:left;margin:0 0 12px">操作：左鍵揮砍採集／打怪，底部 1–0 十格快捷欄選物品（手機點格子），<b>E</b> 開背包（人物、刀帶／槍套／背帶都在裡面），合成就點背包裡的<b>合成書</b>，<b>Q</b> 換武器，<b>H</b> 用繃帶，<b>Z / Ctrl</b>（手機「趴下」鈕）趴下／起身。做袋子和帶子可以擴充格子；營火旁可回血，畫面頂部有任務提示帶你照路線發育。</p>
@@ -1276,14 +1308,14 @@
     <p>戰況暫時凍結，準備好再繼續。</p>
     <div class="controls onlyDesktop">
       <div><b>W A S D</b>移動</div><div><b>滑鼠</b>轉向</div>
-      <div><b>左鍵</b>開火／揮砍（步槍連發／手槍半自動／AWM 拉栓／斧頭小刀近戰）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
-      <div><b>R</b>換彈匣</div><div><b>1–6 / Q</b>切換 AK-47／M4A1／Glock 19／AWM／斧頭／小刀</div>
+      <div><b>左鍵</b>開火／揮砍（步槍連發／手槍半自動／AWM 拉栓／烏茲高速連發／斧頭小刀近戰）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
+      <div><b>R</b>換彈匣</div><div><b>1–8 / Q</b>切換 AK-47／M4A1／Glock 19／AWM／斧頭／小刀／烏茲 Uzi（7）／弓（8）</div>
       <div><b>Z / Ctrl</b>趴下／起身</div><div><b>Shift / 空白鍵</b>衝刺／跳躍（趴下時不能用）</div>
     </div>
     <div class="controls onlyTouch">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
-      <div><b>開火</b>步槍連發／手槍連點／AWM 拉栓一發一發打</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
-      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換四把槍＋斧頭／小刀</div>
+      <div><b>開火</b>步槍連發／手槍連點／AWM 拉栓一發一發打／烏茲高速連發</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
+      <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換五把槍＋斧頭／小刀／弓（共 8 把）</div>
       <div><b>趴下</b>切換趴下／起身</div><div><b>跳躍</b>閃避攻擊（趴下時不能跳）</div>
     </div>
     <div class="codePanel">
@@ -1326,7 +1358,7 @@
   <div class="card attachCard">
     <div class="kicker">WEAPON ATTACHMENTS</div>
     <h2>武器配件</h2>
-    <p class="attachIntro">四把槍分開選，每個類別選一個或不用。AWM 自帶 4 倍狙擊鏡，可升級 8 倍／12 倍鏡。選擇會保存，下次進遊戲還在；單人、AI組隊、生存、劇情、多人都能用。</p>
+    <p class="attachIntro">五把槍分開選，每個類別選一個或不用。AWM 自帶 4 倍狙擊鏡，可升級 8 倍／12 倍鏡；烏茲 Uzi 可裝紅點、消音器／補償器、擴容彈匣 32→50、雷射與防滑握把貼。選擇會保存，下次進遊戲還在；單人、AI組隊、生存、劇情、多人都能用。弓不裝配件，拿弓時按 V（手機點箭矢鈕）換五種箭矢。</p>
     <div class="attachTabs" id="attachTabs" role="tablist" aria-label="選擇武器"></div>
     <div id="attachSummary" aria-live="polite"></div>
     <div id="attachList"></div>
@@ -2864,7 +2896,15 @@ var gunMats = {
   awmOlive:new THREE.MeshStandardMaterial({ color:0x55663c, roughness:0.82, metalness:0.05 }),
   awmOliveDark:new THREE.MeshStandardMaterial({ color:0x42522f, roughness:0.88, metalness:0.04 }),
   awmMetal:new THREE.MeshStandardMaterial({ color:0x22262c, roughness:0.42, metalness:0.78 }),
-  awmMetalEdge:new THREE.MeshStandardMaterial({ color:0x333943, roughness:0.48, metalness:0.70 })
+  awmMetalEdge:new THREE.MeshStandardMaterial({ color:0x333943, roughness:0.48, metalness:0.70 }),
+  /* Uzi: stamped black steel receiver (bluish-black, semi-matte) over a
+     near-black polymer grip/front panels; magazine a touch lighter so
+     the long straight mag through the grip reads clearly */
+  uziSteel:new THREE.MeshStandardMaterial({ color:0x23262c, roughness:0.52, metalness:0.72 }),
+  uziEdge:new THREE.MeshStandardMaterial({ color:0x363d47, roughness:0.46, metalness:0.70 }),
+  uziPoly:new THREE.MeshStandardMaterial({ color:0x17191d, roughness:0.90, metalness:0.06 }),
+  uziMag:new THREE.MeshStandardMaterial({ color:0x2e333c, roughness:0.44, metalness:0.76 }),
+  uziDark:new THREE.MeshStandardMaterial({ color:0x0a0b0d, roughness:0.70, metalness:0.30 })
 };
 function bBox(parent, x,y,z, sx,sy,sz, mat, rotX){
   var geo = THREE.RoundedBoxGeometry
@@ -3195,6 +3235,236 @@ function buildAWM(){
   return g;
 }
 
+var uziCharge = null;
+function buildUzi(){
+  /* 烏茲 Uzi 衝鋒槍，照經典外型建模：一眼認得出的招牌特徵——方正短小
+     的黑色鋼製機匣、短槍管突出前方、機匣上方大型拉機柄、護圈式前準星
+     與覘孔後照門、彈匣直直插在握把裡並從握把下方伸出、展開的折疊式
+     金屬槍托、握把後方的小型握把保險片。
+     瞄準線 z=0.64，槍管線 z=0.22，槍口 x=1.58。拉機柄與彈匣是獨立
+     零件：射擊時拉機柄前後往復，換彈時彈匣從握把下方抽出/插入。 */
+  var g = new THREE.Group(), M = gunMats;
+  /* 方正機匣 + 上蓋 + 沖壓加強肋 */
+  bBox(g,0.05,0,0.18, 1.85,0.42,0.48, M.uziSteel);
+  bBox(g,0.0,0,0.445, 1.72,0.37,0.09, M.uziEdge);               /* top cover */
+  [-0.62,-0.30,0.02,0.34,0.66].forEach(function(rx){
+    bBox(g,rx,0,0.50, 0.07,0.30,0.035, M.uziSteel);             /* cover ribs */
+  });
+  [1,-1].forEach(function(side){
+    bBox(g,0.02,side*0.218,0.30, 1.55,0.02,0.07, M.uziEdge);    /* stamped rib upper */
+    bBox(g,0.02,side*0.218,0.06, 1.55,0.02,0.07, M.uziEdge);    /* stamped rib lower */
+    bBox(g,-0.72,side*0.218,0.18, 0.30,0.02,0.30, M.uziEdge);   /* rear side plate */
+    [-0.55,0.55].forEach(function(px){
+      var pin=new THREE.Mesh(new THREE.CylinderGeometry(0.038*GS,0.038*GS,0.03*GS,8), M.uziDark);
+      pin.rotation.z=Math.PI/2;
+      pin.position.set(side*0.225*GS, 0.18*GS, -px*GS+GZ);
+      g.add(pin);
+    });
+  });
+  /* 拋殼口（右側）+ 選擇鈕（左側） */
+  bBox(g,0.30,0.222,0.30, 0.46,0.02,0.17, M.uziDark);
+  bBox(g,0.30,0.232,0.30, 0.34,0.014,0.11, M.uziEdge);
+  bBox(g,-0.42,-0.235,0.02, 0.30,0.04,0.09, M.uziEdge, 0.35);   /* selector lever */
+  /* 前護木面板（機匣前方下方）+ 防滑肋 */
+  bBox(g,0.70,0,-0.13, 0.58,0.38,0.26, M.uziPoly);
+  [0.52,0.66,0.80,0.94].forEach(function(rx){
+    [1,-1].forEach(function(side){ bBox(g,rx,side*0.198,-0.13, 0.05,0.02,0.20, M.uziDark); });
+  });
+  /* 短槍管 + 槍管螺帽 + 槍口 */
+  bCyl(g,1.00,0,0.22, 0.175,0.26, M.uziEdge, 14);               /* barrel nut */
+  bCyl(g,1.30,0,0.22, 0.078,0.56, M.uziSteel, 12);              /* short barrel */
+  bCyl(g,1.54,0,0.22, 0.105,0.15, M.uziEdge, 12);               /* muzzle nut */
+  bCyl(g,1.62,0,0.22, 0.045,0.03, M.uziDark, 10);               /* bore */
+  /* 護圈式前準星：底座 + 兩側護耳 + 中央準星柱（尖端 z=0.64） */
+  bBox(g,0.82,0,0.50, 0.20,0.30,0.12, M.uziSteel);
+  [1,-1].forEach(function(side){
+    bBox(g,0.82,side*0.125,0.60, 0.16,0.045,0.26, M.uziSteel);  /* protective ears */
+  });
+  bBox(g,0.82,0,0.735, 0.16,0.29,0.045, M.uziSteel);            /* guard top bridge */
+  bBox(g,0.82,0,0.56, 0.05,0.045,0.18, M.uziDark);              /* front post */
+  /* 覘孔後照門：護耳 + 中央覘孔（朝射手面深色圓孔） */
+  bBox(g,-0.78,0,0.50, 0.22,0.34,0.12, M.uziSteel);
+  [1,-1].forEach(function(side){
+    bBox(g,-0.78,side*0.135,0.60, 0.18,0.05,0.26, M.uziSteel);
+  });
+  bBox(g,-0.78,0,0.735, 0.18,0.32,0.045, M.uziSteel);
+  bBox(g,-0.78,0,0.60, 0.10,0.22,0.24, M.uziSteel);             /* aperture block */
+  bCyl(g,-0.845,0,0.64, 0.052,0.03, M.uziDark, 12);             /* peep hole */
+  /* 大型拉機柄（機匣上方）：獨立零件，射擊往復 + 換彈拉柄上膛 */
+  var charge = partGroup(g, 0.28,0,0.55);
+  uziCharge = charge;
+  bBoxP(charge,0.28,0,0.52, 0.20,0.16,0.10, M.uziEdge);         /* stem */
+  bBoxP(charge,0.28,0,0.63, 0.36,0.32,0.15, M.uziPoly);         /* big cocking knob */
+  [-0.10,0,0.10].forEach(function(dx){
+    bBoxP(charge,0.28+dx,0,0.715, 0.05,0.34,0.03, M.uziDark);   /* finger grooves */
+  });
+  /* 扳機護圈 + 扳機（在握把前方） */
+  bBox(g,0.42,0,-0.20, 0.10,0.26,0.34, M.uziSteel, 0.08);       /* guard front */
+  bBox(g,0.24,0,-0.36, 0.46,0.26,0.08, M.uziSteel);             /* guard bottom */
+  bBox(g,0.20,0,-0.18, 0.07,0.07,0.26, M.uziDark, -0.25);       /* trigger */
+  /* 握把：近乎垂直，彈匣就插在握把裡 */
+  bBox(g,-0.08,0,-0.55, 0.44,0.37,0.95, M.uziPoly, -0.05);
+  [1,-1].forEach(function(side){
+    bBox(g,-0.08,side*0.192,-0.56, 0.36,0.025,0.78, M.glockGrip, -0.05); /* grip panels */
+  });
+  bBox(g,-0.325,0,-0.40, 0.07,0.20,0.44, M.uziEdge, -0.05);     /* grip safety */
+  bBox(g,-0.08,0,-1.04, 0.48,0.41,0.07, M.uziSteel, -0.05);     /* grip base rim */
+  /* 彈匣：穿過握把、從下方伸出，獨立零件（換彈往下抽出/由下插入） */
+  var uziMag = partGroup(g, -0.08,0,-1.02);
+  bBoxP(uziMag,-0.08,0,-0.85, 0.34,0.30,1.16, M.uziMag, -0.05); /* mag body */
+  bBoxP(uziMag,-0.055,0,-0.26, 0.30,0.26,0.08, M.uziDark, -0.05);/* feed lips */
+  bBoxP(uziMag,-0.05,0,-0.20, 0.24,0.17,0.06,
+    new THREE.MeshStandardMaterial({ color:0xc9a227, roughness:0.35, metalness:0.85 }), -0.05); /* top round */
+  [-1.16,-1.30].forEach(function(mz){
+    bBoxP(uziMag,-0.08+( -0.85-mz)*0.05,0,mz, 0.36,0.325,0.05, M.uziEdge, -0.05); /* mag ribs */
+  });
+  [1,-1].forEach(function(side){
+    [-1.10,-1.24,-1.38].forEach(function(mz){
+      bBoxP(uziMag,-0.08+( -0.85-mz)*0.05,side*0.158,mz, 0.09,0.015,0.05, M.uziDark, -0.05); /* witness holes */
+    });
+  });
+  bBoxP(uziMag,-0.105,0,-1.46, 0.43,0.37,0.10, M.uziPoly, -0.05);/* baseplate */
+  /* 折疊式金屬槍托（展開）：鉸鏈 + 雙支桿 + 托底板 */
+  bBox(g,-0.92,0,0.14, 0.14,0.40,0.36, M.uziEdge);              /* stock hinge */
+  [1,-1].forEach(function(side){
+    bBox(g,-1.44,side*0.145,0.03, 1.02,0.07,0.13, M.uziSteel, 0.10); /* struts */
+    bBox(g,-1.44,side*0.145,-0.10, 1.02,0.06,0.07, M.uziEdge, 0.10);
+  });
+  bBox(g,-1.70,0,-0.02, 0.08,0.36,0.10, M.uziEdge);             /* cross bar */
+  bBox(g,-1.98,0,-0.04, 0.10,0.35,0.54, M.uziPoly, 0.06);       /* butt plate */
+  bBox(g,-2.04,0,-0.04, 0.05,0.38,0.58, M.rubber, 0.06);
+  reloadParts.uzi = { mag:uziMag, charge:charge };
+  return g;
+}
+
+/* ================= 弓與箭矢 =================
+   第 8 把武器（按 8）。按住射擊拉弓蓄力、放開射出；箭是真實飛行物
+   （重力下墜）。五種箭效果真的不同：普通高傷、爆炸範圍+擊退、
+   火焰持續燃燒+地面火堆、冰凍減速/凍結、雷電連鎖+抽搐停頓。
+   箭頭與尾羽顏色隨箭種改變，一眼分得出。 */
+var ARROW_ORDER = ['normal','explosive','fire','ice','lightning'];
+var ARROW_TYPES = {
+  normal:    { name:'普通箭', head:0xd7dde6, fletch:0xe8e2d4, dmg:34, dmgFull:100 },
+  explosive: { name:'爆炸箭', head:0xe03428, fletch:0xff6a4d, dmg:30, dmgFull:70 },
+  fire:      { name:'火焰箭', head:0xff7a1a, fletch:0xffa028, dmg:26, dmgFull:70 },
+  ice:       { name:'冰凍箭', head:0x9fdcff, fletch:0xcfefff, dmg:24, dmgFull:64 },
+  lightning: { name:'雷電箭', head:0xffd23e, fletch:0xffe98a, dmg:30, dmgFull:80 }
+};
+function arrowTypeName(t){ return (ARROW_TYPES[t]||ARROW_TYPES.normal).name; }
+function buildArrowMesh(type){
+  var cfg=ARROW_TYPES[type]||ARROW_TYPES.normal;
+  var g=new THREE.Group();
+  var shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.013,0.013,0.72,7),
+    new THREE.MeshStandardMaterial({ color:0x9a6b3f, roughness:0.8 }));
+  shaft.rotation.x=Math.PI/2; g.add(shaft);
+  var headMat=new THREE.MeshStandardMaterial({ color:cfg.head, roughness:0.3, metalness:0.6,
+    emissive:cfg.head, emissiveIntensity:(type==='normal'?0.05:0.55),
+    transparent:type==='ice', opacity:type==='ice'?0.85:1 });
+  var head=new THREE.Mesh(new THREE.ConeGeometry(type==='ice'?0.045:0.032,0.16,8),headMat);
+  head.rotation.x=Math.PI/2; head.position.z=0.43; g.add(head);
+  var fletchMat=new THREE.MeshStandardMaterial({ color:cfg.fletch, roughness:0.9,
+    emissive:cfg.fletch, emissiveIntensity:(type==='normal'?0:0.35), side:THREE.DoubleSide });
+  for (var i=0;i<3;i++){
+    var f=new THREE.Mesh(new THREE.BoxGeometry(0.004,0.085,0.16),fletchMat);
+    f.position.z=-0.29; f.rotation.z=i*Math.PI*2/3;
+    var holder=new THREE.Group(); holder.rotation.z=i*Math.PI*2/3;
+    f.position.y=0.045; holder.add(f); g.add(holder);
+  }
+  if (type==='explosive'){ /* 箭身小炸藥包 */
+    var pack=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.075,0.16),
+      new THREE.MeshStandardMaterial({ color:0xb3231b, roughness:0.7 }));
+    pack.position.z=0.22; g.add(pack);
+    var band=new THREE.Mesh(new THREE.BoxGeometry(0.082,0.082,0.035),
+      new THREE.MeshStandardMaterial({ color:0x2b2b2b, roughness:0.8 }));
+    band.position.z=0.22; g.add(band);
+  }
+  if (type==='fire'||type==='lightning'||type==='ice'){
+    var glow=new THREE.Sprite(new THREE.SpriteMaterial({ color:cfg.head,
+      transparent:true, opacity:0.75, blending:THREE.AdditiveBlending, depthWrite:false }));
+    glow.scale.set(0.22,0.22,1); glow.position.z=0.40; g.add(glow);
+  }
+  return g;
+}
+function setBeam(mesh,a,b){
+  var mid=a.clone().add(b).multiplyScalar(0.5);
+  mesh.position.copy(mid);
+  var len=a.distanceTo(b);
+  mesh.scale.set(1,len,1);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+    b.clone().sub(a).normalize());
+}
+var bowParts = null;
+function buildBow(){
+  /* 木質反曲弓（第一人稱 view 單位）：上下弓臂彎曲、握把纏繩、弓弦、
+     搭在弦上的箭。拉弓時弦與箭後移、弓臂微彎（poseBow 每幀更新）。 */
+  var g=new THREE.Group();
+  var wood=new THREE.MeshStandardMaterial({ map:woodTex, color:0xe8c9a0, roughness:0.65, metalness:0.02 });
+  var woodDark=new THREE.MeshStandardMaterial({ map:woodTex, color:0xb98a5e, roughness:0.7, metalness:0.02 });
+  var ropeMat=new THREE.MeshStandardMaterial({ color:0x8a6f4d, roughness:0.95 });
+  function limb(sign){
+    var grp=new THREE.Group();
+    var pts=[[0,0.05*sign,0],[0.005,0.24*sign,0.012],[0.01,0.42*sign,-0.01],[0.015,0.56*sign,-0.075]];
+    for (var i=0;i<pts.length-1;i++){
+      var a=new THREE.Vector3(pts[i][0],pts[i][1],pts[i][2]);
+      var b=new THREE.Vector3(pts[i+1][0],pts[i+1][1],pts[i+1][2]);
+      var seg=new THREE.Mesh(new THREE.CylinderGeometry(0.020-i*0.003,0.023-i*0.003,1,8),
+        i%2?woodDark:wood);
+      seg.castShadow=true;
+      setBeam(seg,a,b);
+      grp.add(seg);
+    }
+    var tip=new THREE.Mesh(new THREE.SphereGeometry(0.024,8,8),woodDark);
+    tip.position.set(0.015,0.56*sign,-0.075); grp.add(tip);
+    return grp;
+  }
+  var limbUp=limb(1), limbDn=limb(-1);
+  g.add(limbUp); g.add(limbDn);
+  var grip=new THREE.Mesh(new THREE.CylinderGeometry(0.030,0.030,0.17,10),ropeMat);
+  grip.position.set(0,0,0.004); g.add(grip);
+  [-0.055,-0.02,0.015,0.05].forEach(function(gy){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(0.031,0.005,6,14),woodDark);
+    ring.rotation.x=Math.PI/2; ring.position.y=gy; g.add(ring);
+  });
+  var stringMat=new THREE.MeshBasicMaterial({ color:0xe8e2d4 });
+  var strUp=new THREE.Mesh(new THREE.CylinderGeometry(0.0035,0.0035,1,5),stringMat);
+  var strDn=new THREE.Mesh(new THREE.CylinderGeometry(0.0035,0.0035,1,5),stringMat);
+  g.add(strUp); g.add(strDn);
+  var arrowHolder=new THREE.Group();
+  g.add(arrowHolder);
+  bowParts={ group:g, limbUp:limbUp, limbDn:limbDn, strUp:strUp, strDn:strDn,
+             arrowHolder:arrowHolder, arrowMesh:null, arrowType:null };
+  refreshBowArrow();
+  return g;
+}
+function refreshBowArrow(){
+  if (!bowParts) return;
+  var t=(typeof player!=='undefined' && player.arrowType) ? player.arrowType : 'normal';
+  if (bowParts.arrowType===t && bowParts.arrowMesh) return;
+  if (bowParts.arrowMesh) bowParts.arrowHolder.remove(bowParts.arrowMesh);
+  var m=buildArrowMesh(t);
+  m.rotation.y=Math.PI; /* 箭頭朝 -Z（前方） */
+  m.position.set(0.035,0.01,-0.16);
+  bowParts.arrowHolder.add(m);
+  bowParts.arrowMesh=m; bowParts.arrowType=t;
+}
+function poseBow(){
+  if (!bowParts) return;
+  var draw=(typeof player!=='undefined' && player.bowDraw>0)?player.bowDraw:0;
+  var nock=(typeof player!=='undefined' && player.bowNockT>0)
+    ? clamp(1-player.bowNockT/0.45,0,1) : 1;
+  var pull=draw*0.24;
+  var nockPt=new THREE.Vector3(0.01,0.01,-0.02+pull+(1-nock)*0.10);
+  var bend=draw*0.10;
+  bowParts.limbUp.rotation.x=bend; bowParts.limbDn.rotation.x=-bend;
+  var tipUp=new THREE.Vector3(0.015,0.56,-0.075-draw*0.045);
+  var tipDn=new THREE.Vector3(0.015,-0.56,-0.075-draw*0.045);
+  setBeam(bowParts.strUp,tipUp,nockPt);
+  setBeam(bowParts.strDn,tipDn,nockPt);
+  bowParts.arrowHolder.position.z=pull+(1-nock)*0.16;
+  bowParts.arrowHolder.position.y=-(1-nock)*0.05;
+  bowParts.arrowHolder.visible=nock>0.05;
+}
+
 /* ================= 近戰武器模型（斧頭 / 石鎬 / 小刀） =================
    重做原因（實機回報「模型壞掉」）：舊版斧柄 rotation.x 方向反了，
    柄身朝鏡頭倒、斧頭浮在柄端上方脫節；小刀刀刃薄面（8mm）正對
@@ -3364,18 +3634,18 @@ function buildKnife(){
   g.scale.set(0.92,0.92,0.92);
   return g;
 }
-var akModel = buildAK47(), m4Model = buildM4A1(), glockModel = buildGlock19(), awmModel = buildAWM();
+var akModel = buildAK47(), m4Model = buildM4A1(), glockModel = buildGlock19(), awmModel = buildAWM(), uziModel = buildUzi(), bowModel = buildBow();
 var axeModel = buildAxe(), pickModel = buildPick(), knifeModel = buildKnife();
-gun.add(akModel); gun.add(m4Model); gun.add(glockModel); gun.add(awmModel);
-gun.add(axeModel); gun.add(pickModel); gun.add(knifeModel);
-m4Model.visible = false; glockModel.visible = false; awmModel.visible = false;
-axeModel.visible = false; pickModel.visible = false; knifeModel.visible = false;
+gun.add(akModel); gun.add(m4Model); gun.add(glockModel); gun.add(awmModel); gun.add(uziModel);
+gun.add(axeModel); gun.add(pickModel); gun.add(knifeModel); gun.add(bowModel);
+m4Model.visible = false; glockModel.visible = false; awmModel.visible = false; uziModel.visible = false;
+axeModel.visible = false; pickModel.visible = false; knifeModel.visible = false; bowModel.visible = false;
 
 /* Attachment models, built in the same blender coords as each gun and
    toggled by refreshAttachmentModels() to match the saved loadout.
    Extended magazines parent to the reload magazine part so they rock /
    drop / seat with it during the reload animation. */
-var attachParts = { ak:{}, m4:{}, glock:{}, awm:{} };
+var attachParts = { ak:{}, m4:{}, glock:{}, awm:{}, uzi:{} };
 (function buildAttachmentModels(){
   var M = gunMats;
   var poly = new THREE.MeshStandardMaterial({ color:0x22262b, roughness:0.82, metalness:0.15 });
@@ -3580,6 +3850,26 @@ var attachParts = { ak:{}, m4:{}, glock:{}, awm:{} };
     box(0.14,0,-1.56, 0.58,0.40,0.10, M.awmMetalEdge, 0.04);
   });
   attachParts.awm.laser = laserUnit(awmModel, 1.55, 0.34, 0.02);
+  /* ---- 烏茲 Uzi（瞄準線 z=0.64、槍管 z=0.22、槍口 x=1.58、握把 x=-0.08） ---- */
+  attachParts.uzi.reddot = reddot(uziModel, -0.38, 0.74, 0.85);
+  attachParts.uzi.suppressor = suppressor(uziModel, 1.98, 0.22, 0.15, 0.85);
+  attachParts.uzi.compensator = compensator(uziModel, 1.72, 0.22);
+  attachParts.uzi.stipple = (function(){
+    var g = grp(uziModel);
+    [1,-1].forEach(function(side){
+      bBox(g,-0.08,side*0.208,-0.56, 0.38,0.03,0.80, M.glockGrip, -0.05);
+    });
+    [-0.30,-0.52,-0.74].forEach(function(gz){
+      bBox(g,0.145,0,gz, 0.06,0.39,0.07, M.uziDark, -0.05);    /* finger grooves */
+    });
+    return g;
+  })();
+  attachParts.uzi.extended = extMag('uzi', function(box){
+    box(-0.13,0,-1.74, 0.36,0.32,0.56, M.uziMag, -0.05);       /* 50 發長彈匣 */
+    box(-0.145,0,-1.88, 0.38,0.345,0.05, M.uziEdge, -0.05);
+    box(-0.155,0,-2.05, 0.44,0.38,0.10, M.uziPoly, -0.05);
+  });
+  attachParts.uzi.laser = laserUnit(uziModel, 0.70, 0.31, -0.08);
   attachParts.awm.cheek = (function(){
     var g = grp(awmModel);
     bBox(g,-2.10,0,0.52, 1.25,0.40,0.20, poly, 0.04);             /* raised cheek riser */
@@ -3889,7 +4179,12 @@ var GUN_VOICES = {
            mechF:3200, mechT:0.050, mechG:0.30, tail:0.24 },
   awm:   { crackF:1450, crackDur:0.30, crackG:1.0, presG:0.20,
            boomF:60,  boomTo:27, boomG:1.0, boomDur:0.55,
-           mechF:620,  mechT:0.10, mechG:0.16, tail:1.0 }
+           mechF:620,  mechT:0.10, mechG:0.16, tail:1.0 },
+  /* 烏茲：短促乾脆的「噠」＋明顯槍機往復聲，900 發/分連成快速噠噠噠，
+     和 AK 低沉、M4 清脆、Glock 單發短促、AWM 深沉轟聲都不同 */
+  uzi:   { crackF:4600, crackDur:0.062, crackG:0.66, presG:0.40,
+           boomF:175, boomTo:72, boomG:0.36, boomDur:0.085,
+           mechF:2600, mechT:0.028, mechG:0.32, tail:0.18 }
 };
 function gunshot(w, o){
   if (!AC || !masterGain) return;
@@ -3952,7 +4247,7 @@ function gunshot(w, o){
     noiseLayer(0.035, mechG, 'bandpass', p.mechF*Math.min(1,lpMul+0.3), 2.2, p.mechT);
     if (w!=='awm') /* bolt-action: no self-loading cycle, bolt is worked by hand */
       noiseLayer(0.028, mechG*0.75, 'bandpass', p.mechF*1.35*Math.min(1,lpMul+0.3), 2.2,
-        p.mechT + (w==='glock' ? 0.045 : 0.062));
+        p.mechT + (w==='uzi' ? 0.026 : w==='glock' ? 0.045 : 0.062));
   }
   gunVoices++;
   setTimeout(function(){ gunVoices = Math.max(0, gunVoices-1); }, 260);
@@ -4018,6 +4313,20 @@ var sfx = {
     setTimeout(function(){ noiseBurst(0.03,1400,0.14,'bandpass'); },42);
   },
   empty: function(){ tone(900,0.04,0.12,'square'); },
+  /* 弓：拉弦繃緊、拉滿提示、放箭破空、各箭命中聲（無槍聲） */
+  bowDraw: function(){ noiseBurst(0.35,1400,0.10,'bandpass'); tone(90,0.35,0.05,'triangle',150); },
+  bowFull: function(){ tone(1320,0.07,0.10,'sine'); noiseBurst(0.03,3200,0.08,'bandpass'); },
+  bowShoot: function(){ noiseBurst(0.16,950,0.30,'bandpass'); tone(210,0.12,0.16,'triangle',90); },
+  arrowFlesh: function(){ noiseBurst(0.07,700,0.32); tone(150,0.08,0.20,'triangle',80); },
+  arrowWood: function(){ noiseBurst(0.05,1800,0.26,'bandpass'); tone(420,0.06,0.14,'square',260); },
+  explosion: function(dist){
+    var v=1/(1+(dist||0)*0.10);
+    noiseBurst(0.55,420,0.85*v); tone(64,0.5,0.7*v,'triangle',30);
+    setTimeout(function(){ noiseBurst(0.4,240,0.4*v); },60);
+  },
+  fireHit: function(){ noiseBurst(0.3,1100,0.22,'bandpass'); },
+  iceHit: function(){ tone(2400,0.16,0.14,'sine',1500); noiseBurst(0.12,5200,0.16,'bandpass'); },
+  zapHit: function(){ noiseBurst(0.14,4200,0.24,'bandpass'); tone(1800,0.10,0.10,'sawtooth',600); },
   pickup: function(){ tone(660,0.1,0.2,'sine'); setTimeout(function(){tone(990,0.14,0.2,'sine');},80); },
   swing: function(){ noiseBurst(0.16,900,0.20,'bandpass'); },
   knifeSwing: function(){ noiseBurst(0.09,2600,0.14,'bandpass'); },
@@ -4347,6 +4656,47 @@ function makeSoldier(rival, scheme){
     gunG.add(wrap);
     return wrap;
   }
+  /* 烏茲第三人稱：方正短機匣＋短槍管＋上方拉機柄＋護圈準星＋彈匣直插
+     握把伸出下方＋折疊槍托支桿，對手/隊友一眼認得出 */
+  var uziTp=new THREE.Group();
+  var uziRecv=roundedBox(0.11,0.18,0.54,0.02,gunMats.main); uziTp.add(uziRecv);
+  var uziBarrel=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.032,0.24,10),gunMats.main);
+  uziBarrel.rotation.x=Math.PI/2; uziBarrel.position.set(0,0.02,0.38); uziBarrel.castShadow=true; uziTp.add(uziBarrel);
+  var uziKnob=roundedBox(0.09,0.07,0.13,0.015,gunMats.main); uziKnob.position.set(0,0.135,0.05); uziTp.add(uziKnob);
+  var uziSight=roundedBox(0.09,0.12,0.05,0.01,gunMats.main); uziSight.position.set(0,0.13,0.24); uziTp.add(uziSight);
+  var uziRear=roundedBox(0.10,0.12,0.05,0.01,gunMats.main); uziRear.position.set(0,0.13,-0.24); uziTp.add(uziRear);
+  var uziGripMag=roundedBox(0.085,0.46,0.12,0.02,gunMats.main);
+  uziGripMag.position.set(0,-0.30,-0.03); uziTp.add(uziGripMag);   /* grip + mag through it */
+  var uziBase=roundedBox(0.10,0.05,0.15,0.01,gunMats.main); uziBase.position.set(0,-0.55,-0.03); uziTp.add(uziBase);
+  [-1,1].forEach(function(side){
+    var strut=roundedBox(0.03,0.05,0.34,0.01,gunMats.main);
+    strut.position.set(side*0.055,-0.03,-0.42); uziTp.add(strut);
+  });
+  var uziButt=roundedBox(0.10,0.20,0.05,0.015,gunMats.main); uziButt.position.set(0,-0.05,-0.60); uziTp.add(uziButt);
+  uziTp.visible=false; gunG.add(uziTp); parts.uziModel=uziTp;
+  /* 弓第三人稱：木質反曲弓身＋弓弦＋搭好的箭，拉弓時箭後移 */
+  var bowTp=new THREE.Group();
+  [-1,1].forEach(function(sign){
+    var limbTp=roundedBox(0.035,0.62,0.045,0.012,gunMats.furn);
+    limbTp.position.set(0,sign*0.36,-0.03); limbTp.rotation.x=sign*0.16; bowTp.add(limbTp);
+    var tipTp=roundedBox(0.03,0.20,0.04,0.01,gunMats.furn);
+    tipTp.position.set(0,sign*0.72,0.045); tipTp.rotation.x=sign*0.55; bowTp.add(tipTp);
+    var strTp=roundedBox(0.008,0.78,0.008,0.002,mats.dark);
+    strTp.position.set(0,sign*0.40,-0.10); strTp.rotation.x=sign*0.10; bowTp.add(strTp);
+  });
+  var bowGripTp=roundedBox(0.05,0.20,0.06,0.015,gunMats.furn); bowTp.add(bowGripTp);
+  var bowArrowTp=new THREE.Group();
+  var tpShaft=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.78,7),
+    new THREE.MeshStandardMaterial({ color:0x9a6b3f, roughness:0.8 }));
+  tpShaft.rotation.x=Math.PI/2; bowArrowTp.add(tpShaft);
+  var tpHead=new THREE.Mesh(new THREE.ConeGeometry(0.032,0.14,8),
+    new THREE.MeshStandardMaterial({ color:0xd7dde6, roughness:0.3, metalness:0.6 }));
+  tpHead.rotation.x=Math.PI/2; tpHead.position.z=0.45; bowArrowTp.add(tpHead);
+  bowArrowTp.position.set(0.03,0.02,0.08);
+  bowTp.add(bowArrowTp);
+  bowTp.position.set(0,0.02,0.10);
+  bowTp.visible=false; gunG.add(bowTp);
+  parts.bowModel=bowTp; parts.bowArrow=bowArrowTp; parts.bowHead=tpHead;
   parts.axeModel=tpMelee(buildAxeModel(),0.95,1.12,-0.02,0.02);
   parts.pickModel=tpMelee(buildPickModel(),0.95,1.12,-0.02,0.02);
   parts.knifeModel=tpMelee(buildKnifeModel(),1.32,1.05,0,0.06);
@@ -5356,17 +5706,21 @@ function setPartnerWeapon(w, ent){
   ent.weapon = w;
   var parts = ent.parts;
   var isAwm = w==='awm';
+  var isUzi = w==='uzi';
+  var isBow = w==='bow';
   var isMelee = w==='axe' || w==='knife' || w==='pick';
   if (parts.awmScope){
     parts.awmScope.visible=isAwm; parts.awmBrake.visible=isAwm;
     parts.awmBipod.visible=isAwm; parts.awmBoltKnob.visible=isAwm;
-    parts.gunSight.visible=!isAwm && !isMelee; parts.gunDot.visible=!isAwm && !isMelee;
-    parts.muzzle.position.z = isAwm ? 1.30 : 1.08;
+    parts.gunSight.visible=!isAwm && !isMelee && !isUzi && !isBow; parts.gunDot.visible=!isAwm && !isMelee && !isUzi && !isBow;
+    parts.muzzle.position.z = isAwm ? 1.30 : isUzi ? 0.55 : isBow ? 0.62 : 1.08;
     parts.axeModel.visible = w==='axe';
     if (parts.pickModel) parts.pickModel.visible = w==='pick';
     parts.knifeModel.visible = w==='knife';
-    parts.gunBody.forEach(function(b){ b.visible=!isMelee; });
-    if (isMelee){
+    if (parts.uziModel) parts.uziModel.visible = isUzi;
+    if (parts.bowModel) parts.bowModel.visible = isBow;
+    parts.gunBody.forEach(function(b){ b.visible=!isMelee && !isUzi && !isBow; });
+    if (isMelee || isUzi || isBow){
       parts.gunStock.visible=false; parts.gunMag.visible=false; parts.gunBarrel.visible=false;
       parts.gun.scale.set(1,1,1);
       return;
@@ -5447,6 +5801,12 @@ function updateSoldierAim(ent, dt, swing, pitch){
   parts.armL.rotation.z = 0.16*e-0.08*pk;
   parts.armR.rotation.x = -swing*0.08*(1-e)-0.52*e+swingArm-1.18*pk;
   parts.armR.rotation.z = -0.10*e+0.08*pk;
+  if (parts.bowArrow){
+    var bd=clamp(ent.bowDraw||0,0,1);
+    parts.bowArrow.position.z=0.08-0.24*bd;
+    if (ent.arrowType && parts.bowHead && ARROW_TYPES[ent.arrowType])
+      parts.bowHead.material.color.setHex(ARROW_TYPES[ent.arrowType].head);
+  }
   parts.head.rotation.x = -1.12*pk-(pitch||0)*0.65*(1-0.35*pk);
   parts.head.rotation.z = 0.10*e*(1-pk);   /* 貼腮瞄準 */
 }
@@ -5494,7 +5854,8 @@ function updateNetSync(dt){
       alive: game.mode==='playing' && player.hp>0,
       reloading: player.reloading>0, moving: moveInputMag()>0.1,
       ads:+player.adsT.toFixed(2),   /* 對手端據此舉槍；換彈時 adsT 歸零自動放下 */
-      prone:+player.proneT.toFixed(2)   /* 對手端據此讓你的角色真的趴下/起身 */
+      prone:+player.proneT.toFixed(2),   /* 對手端據此讓你的角色真的趴下/起身 */
+      bowDraw:+(player.bowDraw>0?player.bowDraw:0).toFixed(2), arrowType:player.arrowType
     };
     if (game.netHost){
       msg.ts = game.teamScore; msg.pk = game.playerKills;
@@ -5544,6 +5905,8 @@ function applyRemoteState(m){
   ent.netPitch = m.pitch||0;
   ent.netAds = clamp(m.ads||0,0,1);   /* 舊版 client 沒送 ads 時視為未瞄準 */
   ent.netProne = clamp(m.prone||0,0,1);   /* 舊版 client 沒送 prone 時視為站立 */
+  ent.bowDraw = clamp(m.bowDraw||0,0,1);
+  if (m.arrowType) ent.arrowType=m.arrowType;
   ent.reloading = !!m.reloading;
   if (m.weapon && m.weapon!==ent.weapon) setPartnerWeapon(m.weapon, ent);
   var wasState = ent.state;
@@ -5666,6 +6029,26 @@ function handleNetGameEvent(m){
       sfx.remoteShoot(pg.dist, pg.pan, m.weapon, m.sup, m.comp);
       break;
     }
+    case 'arrow': {
+      var archer=remotes[m.from];
+      if (archer && m.weapon!==archer.weapon) setPartnerWeapon('bow', archer);
+      if (archer) archer.arrowType=m.arrowType;
+      spawnArrow(new THREE.Vector3(m.fromPos[0],m.fromPos[1],m.fromPos[2]),
+        new THREE.Vector3(m.vel[0],m.vel[1],m.vel[2]),
+        m.arrowType||'normal', m.charge||0.5, m.from);
+      var apg=remotePanGain(archer?archer.group.position:player.pos);
+      if (apg.dist<30) sfx.bowShoot();
+      break;
+    }
+    case 'arrowEffect': {
+      for (var ae=0;ae<enemies.length;ae++){
+        if (enemies[ae].netId===m.id){
+          applyArrowStatus(enemies[ae],m.arrowType,m.charge||0.5);
+          break;
+        }
+      }
+      break;
+    }
     case 'melee': {
       var swinger=remotes[m.from];
       if (!swinger) break;
@@ -5737,8 +6120,10 @@ function handleNetGameEvent(m){
         scorePop('醫療 +38',false);
         burst(player.pos.x,1.4,player.pos.z,16,0x3fe070,2.4,0.6,2,1.6);
       } else {
-        player.boostT=9; player.ammo=curMag(); player.reloading=0;
-        scorePop('火力強化！',true);
+        player.boostT=9; if (!curCfg().bow) player.ammo=curMag(); player.reloading=0;
+        player.arrows.normal+=12; player.arrows.explosive+=3;
+        player.arrows.fire+=4; player.arrows.ice+=4; player.arrows.lightning+=3;
+        scorePop('火力強化！箭矢補充',true);
         burst(player.pos.x,1.4,player.pos.z,16,0xffa028,2.4,0.6,2,1.6);
       }
       sfx.pickup(); updateHUD();
@@ -5854,6 +6239,25 @@ var WEAPONS = {
         spreadAdd:0.030, hipSpread:0.020, kick:1.6, flashY:0.032, flashZ:-0.88, flashMul:1.8,
         adsZoom:14, adsY:-0.140, adsZ:-0.52,
         hipX:0.17, hipY:-0.19, hipZ:-0.62, moveMult:0.92, adsMove:0.42 },
+  /* 烏茲 Uzi 衝鋒槍（第 7 把，按 7）：全自動約 900 發/分全槍最快，
+     單發傷害低、近距離靠射速，距離衰減明顯（falloff）；彈匣 32 發、
+     換彈快；腰射散布大、瞄準後收緊；移動接近手槍；後座每發小但
+     連射累積上跳明顯，停火後照壓槍規則慢慢回水平。機瞄是護圈式
+     前準星＋覘孔後照門畫面（adsUziSight）。 */
+  uzi: { name:'烏茲 Uzi', dmg:11, interval:0.0667, mag:32, reload:1.4, auto:true,
+        pitchKick:0.0075, yawKick:0.0028, recoilCap:0.34, recoverDelay:0.50, recoverTime:1.30,
+        spreadAdd:0.0075, hipSpread:0.012, kick:0.34, flashY:0.039, flashZ:-0.50,
+        falloff:{ start:14, end:42, min:0.35 },
+        adsZoom:11, adsY:-0.112, adsZ:-0.40,
+        hipX:0.15, hipY:-0.16, hipZ:-0.50, moveMult:1.12, adsMove:0.66 },
+  /* 弓（第 8 把，按 8）：按住拉弓蓄力、放開射箭，箭有重力下墜；
+     V／手機箭矢鈕換五種箭。拉弓移動變慢，瞄準放大一點、弓偏左下
+     不擋準心（updateCamera 特別處理，不走槍身下沉隱藏）。 */
+  bow: { name:'弓', bow:true, dmg:60, interval:0.5, mag:0, reload:1, auto:false,
+        pitchKick:0, yawKick:0, recoilCap:0.1, recoverDelay:0.5, recoverTime:1,
+        spreadAdd:0, kick:0, flashY:0, flashZ:-0.6,
+        adsZoom:8, adsY:-0.06, adsZ:-0.66,
+        hipX:0.22, hipY:-0.16, hipZ:-0.58, moveMult:1.08, adsMove:0.62 },
   /* Survival tools: melee swing instead of bullets (see meleeSwing) */
   axe: { name:'斧頭', melee:true, dmg:52, interval:0.78, mag:0, reload:1, auto:true, reach:2.9,
         pitchKick:0, yawKick:0, recoilCap:0.1, recoverDelay:0.5, recoverTime:1,
@@ -5878,8 +6282,8 @@ var WEAPONS = {
         adsZoom:0, adsY:-0.16, adsZ:-0.42,
         hipX:0.15, hipY:-0.15, hipZ:-0.40, moveMult:1.12, adsMove:0.9 }
 };
-var WEAPON_ORDER = ['ak','m4','glock','awm','axe','knife'];
-var GUN_ORDER = ['ak','m4','glock','awm']; /* 配件介面只有槍，近戰不加分頁 */
+var WEAPON_ORDER = ['ak','m4','glock','awm','uzi','axe','knife','bow']; /* 共 8 把：烏茲按 7、弓按 8，Q/換槍鍵循環全部 */
+var GUN_ORDER = ['ak','m4','glock','awm','uzi']; /* 配件介面只有槍，近戰不加分頁 */
 function curCfg(){ return WEAPONS[player.weapon]; }
 
 /* ================= 武器配件系統 =================
@@ -5897,7 +6301,7 @@ var ATTACH_CATS = [
   { id:'optic', name:'瞄具', options:[
     { id:'none', name:'機瞄（無）', noAwm:true, desc:'原廠鐵瞄，ADS 機瞄畫面' },
     { id:'reddot', name:'紅點瞄具', noAwm:true, desc:'開鏡速度 +25% · ADS 散布 -30% · 放大 +3 · ADS 紅點鏡框' },
-    { id:'scope4', name:'4倍鏡', noGlock:true, desc:function(w){ return w==='awm'
+    { id:'scope4', name:'4倍鏡', noGlock:true, noUzi:true, desc:function(w){ return w==='awm'
         ? '自帶四倍狙擊鏡（預設）：4 倍放大 · ADS 散布 -55% · 狙擊鏡圓框+十字線+距離刻度'
         : '4 倍放大（ADS 放大 +30）· ADS 散布 -45% · 開鏡速度 -20% · 倍鏡圓框+十字線'; } },
     { id:'scope8', name:'8倍鏡', awmOnly:true, desc:'升級 8 倍放大（比自帶 4 倍大得多）· ADS 散布 -65% · 開鏡速度 -28% · 晃動略增' },
@@ -5908,13 +6312,13 @@ var ATTACH_CATS = [
     { id:'suppressor', name:'消音器', desc:function(w){ return w==='awm'
         ? '大口徑槍聲明顯變小變悶（音量 -70%）· 後座上跳 -12% · 火光變小'
         : '槍聲音量 -70% 且變悶 · 後座上跳 -8% · 槍口火光變小'; } },
-    { id:'compensator', name:'補償器', rifles:true, desc:'壓槍回復速度 +35% · 後座上跳 -10% · 槍聲更響更脆' },
+    { id:'compensator', name:'補償器', rifles:true, uziOk:true, desc:'壓槍回復速度 +35% · 後座上跳 -10% · 槍聲更響更脆' },
     { id:'brake', name:'制退器', awmOnly:true, desc:'加大型制退器：後座上跳 -38% · 壓槍回復 +25% · 槍聲更響更震' }
   ]},
   { id:'grip', name:'握把', options:[
     { id:'none', name:'無', desc:function(w){ return w==='awm' ? '兩腳架收起' : '原廠握把'; } },
     { id:'vertical', name:'垂直握把', rifles:true, desc:'後座上跳 -22%' },
-    { id:'stipple', name:'防滑握把貼', glockOnly:true, desc:'後座上跳 -18%' },
+    { id:'stipple', name:'防滑握把貼', glockOnly:true, uziOk:true, desc:'後座上跳 -18%' },
     { id:'bipod', name:'兩腳架展開', awmOnly:true, desc:'瞄準晃動 -75% · 後座上跳 -20% · ADS 散布 -30%' },
     { id:'tacgrip', name:'戰術握把', awmOnly:true, desc:'開鏡速度 +30% · 後座上跳 -6%' }
   ]},
@@ -5935,7 +6339,7 @@ var ATTACH_CATS = [
     { id:'cheek', name:'托腮板槍托', awmOnly:true, desc:'瞄準晃動 -45% · 後座上跳 -8% · ADS 散布 -15%' }
   ]}
 ];
-var EXT_MAG = { ak:40, m4:40, glock:24, awm:8 };
+var EXT_MAG = { ak:40, m4:40, glock:24, awm:8, uzi:50 };
 function defaultLoadout(){
   var out = {};
   GUN_ORDER.forEach(function(w){
@@ -5950,8 +6354,9 @@ function attachOptionValid(w, cat, optId){
   for (var i=0;i<cat.options.length;i++){
     var o = cat.options[i];
     if (o.id !== optId) continue;
-    if (o.rifles && w!=='ak' && w!=='m4') return false;
-    if (o.glockOnly && w!=='glock') return false;
+    if (o.rifles && w!=='ak' && w!=='m4' && !(o.uziOk && w==='uzi')) return false;
+    if (o.glockOnly && w!=='glock' && !(o.uziOk && w==='uzi')) return false;
+    if (o.noUzi && w==='uzi') return false;
     if (o.awmOnly && w!=='awm') return false;
     if (o.noAwm && w==='awm') return false;
     if (o.noGlock && w==='glock') return false;
@@ -6030,7 +6435,7 @@ function attachMods(w){
 function effMag(w){ return attachMods(w).magSize; }
 function curMag(){ return effMag(player.weapon); }
 function fullAmmoBy(){
-  return { ak:effMag('ak'), m4:effMag('m4'), glock:effMag('glock'), awm:effMag('awm'), axe:0, knife:0, pick:0, hands:0 };
+  return { ak:effMag('ak'), m4:effMag('m4'), glock:effMag('glock'), awm:effMag('awm'), uzi:effMag('uzi'), axe:0, knife:0, pick:0, bow:0, hands:0 };
 }
 var attachTabWeapon = 'ak';
 function attachCombinedText(w){
@@ -6134,10 +6539,12 @@ var game = {
 };
 var player = {
   pos:new THREE.Vector3(0,0,16), velY:0, yaw:0, pitch:0,
-  hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30,glock:15,awm:5,axe:0,knife:0,pick:0,hands:0},
-  reserve:{glock:0,m4:0,ak:0,awm:0}, switchT:0, reloadDur:1.9, semiLatch:false, boltT:0, boltPhase:0, swingT:0,
+  hp:100, ammo:30, weapon:'ak', ammoBy:{ak:30,m4:30,glock:15,awm:5,uzi:32,axe:0,knife:0,pick:0,hands:0},
+  reserve:{glock:0,m4:0,ak:0,awm:0,uzi:0}, switchT:0, reloadDur:1.9, semiLatch:false, boltT:0, boltPhase:0, swingT:0,
   reloading:0, fireCd:0, hurtT:9, bobT:0, boostT:0, deadT:0, ads:false, adsT:0,
-  prone:false, proneT:0
+  prone:false, proneT:0,
+  bowDraw:-1, bowFullPing:false, bowNockT:0, arrowType:'normal',
+  arrows:{ normal:60, explosive:12, fire:16, ice:16, lightning:12 }
 };
 var enemies = [], pickups = [];
 var partner = null; /* second player: remote human online, or AI in local fallback */
@@ -6799,7 +7206,10 @@ function updateHUD(){
   hpBar.className = hp<=30 ? 'low' : '';
   hpBar.id='hpBar';
   $('lowHp').style.opacity = (game.mode==='playing' && hp<=30) ? (0.55+0.35*Math.sin(game.time*6)) : 0;
-  if (player.weapon==='hands') ammoEl.innerHTML = '—<small> 空手</small>';
+  if (player.weapon==='bow')
+    ammoEl.innerHTML = arrowTypeName(player.arrowType) +
+      '<small> × ' + (player.arrows[player.arrowType]||0) + '</small>';
+  else if (player.weapon==='hands') ammoEl.innerHTML = '—<small> 空手</small>';
   else if (curCfg().melee) ammoEl.innerHTML = '∞<small> 近戰</small>';
   else if (game.playMode==='survival' || (game.playMode==='story' && story && story.phase==='street'))
     ammoEl.innerHTML = player.ammo + '<small> / ' + curMag() +
@@ -6807,11 +7217,21 @@ function updateHUD(){
   else ammoEl.innerHTML = player.ammo + '<small> / ' + curMag() + '</small>';
   $('weaponName').textContent = curCfg().name + (player.ads ? ' · 瞄準中' : '') +
     (document.body.classList.contains('touch') ? ''
-      : (game.playMode==='survival' ? '  [1-0 選格 · E 背包（合成書）]' : '  [1-6/Q 換武器]'));
+      : (game.playMode==='survival' ? '  [1-0 選格 · E 背包（合成書）]' : (player.weapon==='bow' ? '  [V 換箭矢 · 按住拉弓]' : '  [1-8/Q 換武器]')));
   /* 子彈顯示區只留槍名與彈藥數字，不顯示配件列表（配件效果與
      配件介面照舊，使用者要求畫面乾淨） */
-  ammoEl.className = 'num' + (!curCfg().melee && player.ammo===0 ? ' empty' : '');
-  $('reloadHint').textContent = player.reloading>0 ? '換彈中…' :
+  ammoEl.className = 'num' + ((!curCfg().melee && !curCfg().bow && player.ammo===0) ||
+    (curCfg().bow && (player.arrows[player.arrowType]||0)===0) ? ' empty' : '');
+  var arrowBtnEl=$('arrowBtn');
+  if (arrowBtnEl){
+    arrowBtnEl.classList.toggle('show', player.weapon==='bow' && game.mode==='playing');
+    arrowBtnEl.textContent='箭矢：'+arrowTypeName(player.arrowType)+
+      ' ×'+(player.arrows[player.arrowType]||0);
+  }
+  $('reloadHint').textContent = player.weapon==='bow'
+      ? ((player.arrows[player.arrowType]||0)<=0 ? '這種箭沒了，按 V 換箭矢！'
+        : (player.bowDraw>=1 ? '拉滿了！放開射箭' : '按住拉弓 · V 換箭矢'))
+    : player.reloading>0 ? '換彈中…' :
     (!curCfg().melee && player.ammo===0
       ? ((game.playMode==='survival' || (game.playMode==='story' && story && story.phase==='street'))
           && (player.reserve[player.weapon]||0)<=0
@@ -6857,13 +7277,27 @@ function drawCrosshair(){
   var optic = curCfg().melee ? 'none' : attachMods(player.weapon).optic;
   var adsK = clamp((player.adsT-0.45)/0.4, 0, 1);
   $('adsRedDot').style.opacity = optic==='reddot' ? adsK : 0;
+  var uziIron = player.weapon==='uzi' && optic==='none';
+  $('adsUziSight').style.opacity = uziIron ? adsK : 0;
   var scopeEl=$('adsScope');
   var isScope = optic==='scope4'||optic==='scope8'||optic==='scope12';
   scopeEl.style.opacity = isScope ? adsK : 0;
   var scopeCls = (player.weapon==='awm' && isScope ? 'sniper ' : '') +
     (optic==='scope8' ? 'mag8' : optic==='scope12' ? 'mag12' : '');
   if (scopeEl._cls!==scopeCls){ scopeEl.className=scopeCls; scopeEl.id='adsScope'; scopeEl._cls=scopeCls; }
-  ch.style.visibility = (optic!=='none' && adsK>0.55) ? 'hidden' : 'visible';
+  ch.style.visibility = ((optic!=='none' || uziIron) && adsK>0.55) ? 'hidden' : 'visible';
+  var bowBar=$('bowCharge');
+  if (bowBar){
+    var drawing=player.weapon==='bow' && player.bowDraw>=0;
+    bowBar.style.opacity=drawing?1:0;
+    if (drawing){
+      $('bowChargeFill').style.width=Math.round(clamp(player.bowDraw,0,1)*100)+'%';
+      $('bowChargeFill').style.background='#'+
+        (ARROW_TYPES[player.arrowType].head).toString(16).padStart(6,'0');
+      bowBar.className=player.bowDraw>=1?'full':'';
+      bowBar.id='bowCharge';
+    }
+  }
   var gap = Math.max(2.5,(7 + game.spread*260*(1-player.adsT*0.6))*(1-player.adsT*0.58)) + (player.reloading>0?5:0);
   var len=10, th=2.2, html='<div class="c dot"></div>';
   html+='<div class="c" style="width:'+th+'px;height:'+len+'px;left:'+(-th/2)+'px;top:'+(-gap-len)+'px"></div>';
@@ -6918,7 +7352,8 @@ function spawnEnemy(type, atPos, idle){
     speed:cfg.speed*rand(0.9,1.1)*(idle?1:1+Math.min(0.35,(game.wave-1)*0.03)),
     state: idle?'idle':'alive', walkT:rand(0,6), strafeDir:Math.random()<0.5?-1:1,
     strafeT:rand(1.5,3.5), shootT:rand(1.2,2.6), meleeT:0, flashT:0, dieT:0,
-    hoverSeed:rand(0,9),
+    hoverSeed:rand(0,9), burnT:0, burnDps:0, burnTickT:0, slowT:0, slowMul:1,
+    freezeT:0, stunT:0, kbX:0, kbZ:0,
     targetId: pickEnemyTargetId()
   };
   drawHpBar(bar,1);
@@ -7124,6 +7559,7 @@ function shoot(){
       story.phase==='street') return; /* no firing inside the camp */
   if (surv && surv.bagOpen) return;
   if (curCfg().melee){ meleeSwing(); return; }
+  if (curCfg().bow){ startBowDraw(); return; }
   player.semiLatch = true;   /* semi-auto: must release the trigger to fire again */
   if (player.ammo<=0){ sfx.empty(); startReload(); player.fireCd=0.3; return; }
   player.ammo--;
@@ -7234,6 +7670,11 @@ function shoot(){
   var muzzleWorld=new THREE.Vector3();
   flash.getWorldPosition(muzzleWorld);
   tracer(muzzleWorld,end,boosted?0xffd23e:0xffb060);
+  if (player.weapon==='uzi'){ /* 拋殼：金色彈殼從機匣右側跳出 */
+    var shellP=muzzleWorld.clone();
+    shellP.x+=Math.cos(aimYaw)*0.16; shellP.z-=Math.sin(aimYaw)*0.16; shellP.y+=0.05;
+    burst(shellP.x,shellP.y,shellP.z,1,0xd8a832,1.1,0.55,7,1.6);
+  }
 
   if (didHit){
     if (pierce && coverT<bestT){
@@ -7242,6 +7683,10 @@ function shoot(){
       burst(wallSpark.x,wallSpark.y,wallSpark.z,7,0xffcf90,2.2,0.35,5,0.6);
     }
     var dmg=cfg.dmg*(boosted?1.45:1)*(hitHead?2.15:1);
+    if (cfg.falloff){ /* 烏茲距離衰減：近距離滿傷，遠距離明顯變弱 */
+      var fd=clamp((bestT-cfg.falloff.start)/(cfg.falloff.end-cfg.falloff.start),0,1);
+      dmg*=1-(1-cfg.falloff.min)*fd;
+    }
     if (hitPartner && game.netOnline){
       /* shooter judges the hit; the victim's client applies the damage */
       GameNet.sendGameEvent({ t:'hit', to:hitRemote?hitRemote.id:null, dmg:dmg, head:hitHead });
@@ -7272,6 +7717,414 @@ function shoot(){
   }
   updateHUD();
 }
+/* ================= 弓箭系統：拉弓、放箭、飛行、五種效果 ================= */
+var flyingArrows = [];   /* { mesh, vel, type, charge, owner, life, pierce, trailT } */
+var groundFires = [];    /* { pos, t, light, tickT } */
+var shockwaves = [];     /* { mesh, t } */
+function arrowCount(t){ return player.arrows[t]||0; }
+function cycleArrowType(){
+  if (game.mode!=='playing' || player.weapon!=='bow') return;
+  if (surv && surv.bagOpen) return;
+  var idx=ARROW_ORDER.indexOf(player.arrowType);
+  for (var i=1;i<=ARROW_ORDER.length;i++){
+    var t=ARROW_ORDER[(idx+i)%ARROW_ORDER.length];
+    if (arrowCount(t)>0){
+      player.arrowType=t;
+      player.bowDraw=-1; player.bowNockT=0.35; /* 搭箭動畫 */
+      refreshBowArrow();
+      scorePop('箭矢：'+arrowTypeName(t)+' ×'+arrowCount(t),false);
+      sfx.reload1();
+      updateHUD();
+      return;
+    }
+  }
+  scorePop('五種箭都沒了！撿補給或去合成',false);
+  sfx.empty();
+}
+function startBowDraw(){
+  if (game.mode!=='playing' || player.weapon!=='bow') return;
+  if (player.bowDraw>=0 || player.bowNockT>0 || player.switchT>0) return;
+  if (surv && surv.bagOpen) return;
+  if (game.playMode==='story' && story && story.campEntered && story.phase==='street') return;
+  if (arrowCount(player.arrowType)<=0){
+    scorePop(arrowTypeName(player.arrowType)+'沒了，按 V 換箭矢',false);
+    sfx.empty();
+    cycleArrowType();
+    return;
+  }
+  player.bowDraw=0; player.bowFullPing=false;
+  sfx.bowDraw();
+  updateHUD();
+}
+function updateBow(dt){
+  if (player.bowNockT>0) player.bowNockT-=dt;
+  if (player.weapon!=='bow'){ player.bowDraw=-1; return; }
+  if (player.bowDraw>=0){
+    var was=player.bowDraw;
+    player.bowDraw=Math.min(1,player.bowDraw+dt/0.85);
+    if (was<1 && player.bowDraw>=1 && !player.bowFullPing){
+      player.bowFullPing=true;
+      sfx.bowFull();
+      if (navigator.vibrate) navigator.vibrate(18);
+      updateHUD();
+    }
+    /* 上帝功能：自動開槍拉滿自動放；自動瞄頭鎖定中拉滿也自動放 */
+    if (player.bowDraw>=1 && game.playMode!=='pvp' &&
+        ((godOpt('autofire') && godCrosshairOnEnemy()) ||
+         (godOpt('aim') && godTarget && godTarget.state==='alive' && firing)))
+      releaseBow();
+  }
+}
+function releaseBow(){
+  if (player.weapon!=='bow' || player.bowDraw<0 || game.mode!=='playing'){
+    if (typeof player!=='undefined') player.bowDraw=-1;
+    return;
+  }
+  var charge=Math.max(0.08,player.bowDraw);
+  player.bowDraw=-1; player.bowFullPing=false;
+  var type=player.arrowType;
+  if (arrowCount(type)<=0){ updateHUD(); return; }
+  player.arrows[type]--;
+  if (game.playMode==='survival' && surv){
+    removeStackable(arrowItemId(type),1);
+    refreshInventory();
+  }
+  player.bowNockT=0.45; /* 自動搭下一支箭 */
+  player.fireCd=0.45;
+  var aimPitch=effectivePitch(), aimYaw=effectiveYaw();
+  var dir=new THREE.Vector3(
+    -Math.sin(aimYaw)*Math.cos(aimPitch),
+    Math.sin(aimPitch),
+    -Math.cos(aimYaw)*Math.cos(aimPitch));
+  var spread=(1-charge)*0.014*(1-player.adsT*0.7);
+  dir.x+=rand(-1,1)*spread; dir.y+=rand(-1,1)*spread; dir.z+=rand(-1,1)*spread;
+  dir.normalize();
+  var speed=16+30*charge;
+  var origin=camera.position.clone().addScaledVector(dir,0.55);
+  origin.y-=0.06;
+  spawnArrow(origin,dir.clone().multiplyScalar(speed),type,charge,'player');
+  sfx.bowShoot();
+  if (game.netOnline){
+    GameNet.sendGameEvent({ t:'arrow', arrowType:type, charge:+charge.toFixed(2),
+      fromPos:[origin.x,origin.y,origin.z],
+      vel:[dir.x*speed,dir.y*speed,dir.z*speed] });
+  }
+  /* 這種箭射完了自動換下一種有的 */
+  if (arrowCount(type)<=0){
+    var idx=ARROW_ORDER.indexOf(type);
+    for (var i=1;i<=ARROW_ORDER.length;i++){
+      var t2=ARROW_ORDER[(idx+i)%ARROW_ORDER.length];
+      if (arrowCount(t2)>0){ player.arrowType=t2; break; }
+    }
+    refreshBowArrow();
+  }
+  updateHUD();
+}
+function arrowItemId(t){
+  return { normal:'arrowNormal', explosive:'arrowExplosive', fire:'arrowFire',
+           ice:'arrowIce', lightning:'arrowLightning' }[t]||'arrowNormal';
+}
+function spawnArrow(origin,vel,type,charge,owner){
+  var mesh=buildArrowMesh(type);
+  mesh.position.copy(origin);
+  scene.add(mesh);
+  var a={ mesh:mesh, vel:vel.clone(), type:type, charge:charge,
+          owner:owner, life:6, pierce:(owner==='player' && godOpt('pierce')),
+          trailT:0 };
+  flyingArrows.push(a);
+  return a;
+}
+function applyArrowStatus(e,type,charge){
+  if (!e || e.state!=='alive') return;
+  if (type==='fire'){ e.burnT=4; e.burnDps=8+7*charge; e.burnTickT=0.5; }
+  else if (type==='ice'){
+    e.slowT=3.5; e.slowMul=0.45;
+    if (charge>=0.95) e.freezeT=Math.max(e.freezeT||0,1.6);
+  }
+  else if (type==='lightning'){ e.stunT=Math.max(e.stunT||0,0.7); }
+}
+function arrowDamageEnemy(e,dmg,head,point,type,charge,owner){
+  if (owner!=='player') return; /* 遠端箭只做視覺，傷害由射手端判定送來 */
+  if (game.netOnline && !game.netHost && game.playMode==='coop'){
+    GameNet.sendGameEvent({ t:'monsterHit', id:e.netId, dmg:dmg, head:head,
+      point:[point.x,point.y,point.z] });
+    GameNet.sendGameEvent({ t:'arrowEffect', id:e.netId, arrowType:type,
+      charge:+charge.toFixed(2) });
+    applyArrowStatus(e,type,charge);
+    burst(point.x,point.y,point.z,head?14:9,0xffd23e,3,0.4,6,1);
+    showHitmark(false);
+    if (head)sfx.headshot(); else sfx.hit();
+    return;
+  }
+  damageEnemy(e,dmg,head,point,'player');
+  applyArrowStatus(e,type,charge);
+  if (game.netOnline)
+    GameNet.sendGameEvent({ t:'arrowEffect', id:e.netId, arrowType:type,
+      charge:+charge.toFixed(2) });
+}
+function explodeArrow(pos,charge,owner){
+  var radius=4.2, base=30+45*charge;
+  burst(pos.x,pos.y,pos.z,42,0xff7a1a,6.5,0.7,3,2.5);
+  burst(pos.x,pos.y,pos.z,26,0xffd23e,4.5,0.5,2,2);
+  burst(pos.x,pos.y,pos.z,20,0x555c66,2.6,1.1,-1,2.2); /* 煙 */
+  var ring=new THREE.Mesh(new THREE.RingGeometry(0.3,0.55,32),
+    new THREE.MeshBasicMaterial({ color:0xffb060, transparent:true, opacity:0.85,
+      side:THREE.DoubleSide, depthWrite:false }));
+  ring.rotation.x=-Math.PI/2;
+  ring.position.set(pos.x,Math.max(0.06,pos.y-0.4),pos.z);
+  scene.add(ring);
+  shockwaves.push({ mesh:ring, t:0 });
+  var dCam=camera.position.distanceTo(pos);
+  sfx.explosion(dCam);
+  if (!reducedMotion) game.shake=Math.min(0.8,game.shake+clamp(1.6-dCam*0.08,0,0.55));
+  if (owner!=='player') return; /* 遠端爆炸只做視覺，傷害由射手送 */
+  enemies.forEach(function(e){
+    if (e.state!=='alive') return;
+    var ep=e.group.position;
+    var d=Math.sqrt((ep.x-pos.x)*(ep.x-pos.x)+(ep.z-pos.z)*(ep.z-pos.z));
+    if (d<radius){
+      var dmg=base*(1-d/radius*0.65);
+      var kb=clamp(7*(1-d/radius),1.5,7);
+      var nx=d>0.01?(ep.x-pos.x)/d:1, nz=d>0.01?(ep.z-pos.z)/d:0;
+      e.kbX=(e.kbX||0)+nx*kb; e.kbZ=(e.kbZ||0)+nz*kb;
+      scorePop('爆炸 -'+Math.round(dmg),false);
+      arrowDamageEnemy(e,dmg,false,
+        new THREE.Vector3(ep.x,ep.y+1.2*e.cfg.scale,ep.z),'explosive',charge,owner);
+    }
+  });
+  if (game.playMode==='pvp'){
+    var targets=game.netOnline
+      ? remoteList.filter(function(r){ return r.team!==game.myTeam; })
+      : (partner && !partner.remote ? [partner] : []);
+    targets.forEach(function(ent){
+      if (ent.state!=='alive') return;
+      var pp=ent.group.position;
+      var d=Math.sqrt((pp.x-pos.x)*(pp.x-pos.x)+(pp.z-pos.z)*(pp.z-pos.z));
+      if (d<radius){
+        var dmg=base*(1-d/radius*0.65);
+        if (game.netOnline){
+          GameNet.sendGameEvent({ t:'hit', to:ent.id, dmg:dmg, head:false });
+          showHitmark(false); sfx.hit();
+        } else damagePartner(dmg,false,pp.clone(),'player');
+      }
+    });
+  }
+  /* 自己靠太近也會被炸傷 */
+  var dSelf=Math.sqrt((player.pos.x-pos.x)*(player.pos.x-pos.x)+
+                      (player.pos.z-pos.z)*(player.pos.z-pos.z));
+  if (dSelf<3.2 && game.mode==='playing'){
+    hurtPlayer(Math.round(34*(1-dSelf/3.2)+4),pos);
+    scorePop('被自己的爆炸箭炸傷！保持距離',false);
+  }
+}
+function chainLightning(fromEnemy,point,charge,owner){
+  var dmg0=(ARROW_TYPES.lightning.dmg+
+    (ARROW_TYPES.lightning.dmgFull-ARROW_TYPES.lightning.dmg)*charge)*0.55;
+  var visited=[fromEnemy], cur=fromEnemy, dmg=dmg0;
+  for (var hop=0;hop<3;hop++){
+    var best=null,bestD=7.5;
+    enemies.forEach(function(e){
+      if (e.state!=='alive' || visited.indexOf(e)>=0) return;
+      var d=e.group.position.distanceTo(cur.group.position);
+      if (d<bestD){ bestD=d; best=e; }
+    });
+    if (!best) break;
+    var a=cur.group.position.clone(); a.y+=1.3*cur.cfg.scale;
+    var b=best.group.position.clone(); b.y+=1.3*best.cfg.scale;
+    tracer(a,b,0xffd23e);
+    var mid=a.clone().lerp(b,0.5); mid.y+=rand(0.2,0.7);
+    tracer(a,mid,0xfff2a8); tracer(mid,b,0xfff2a8);
+    burst(b.x,b.y,b.z,12,0xffd23e,3,0.4,4,1);
+    if (owner==='player') scorePop('雷電連鎖 -'+Math.round(dmg),false);
+    arrowDamageEnemy(best,dmg,false,b,'lightning',charge,owner);
+    visited.push(best); cur=best; dmg*=0.7;
+  }
+}
+function arrowImpact(a,pos,hitEnemy,hitHead,hitRemoteEnt){
+  var type=a.type, charge=a.charge;
+  var cfg=ARROW_TYPES[type];
+  var dmg=cfg.dmg+(cfg.dmgFull-cfg.dmg)*charge;
+  if (type==='explosive'){ explodeArrow(pos,charge,a.owner); return; }
+  if (hitEnemy){
+    if (hitHead) dmg*=2.15;
+    if (a.owner==='player'){
+      if (type==='fire') sfx.fireHit();
+      else if (type==='ice') sfx.iceHit();
+      else if (type==='lightning') sfx.zapHit();
+      else sfx.arrowFlesh();
+    }
+    burst(pos.x,pos.y,pos.z,14,
+      type==='ice'?0x9fdcff:type==='fire'?0xff7a1a:type==='lightning'?0xffd23e:0xffa040,
+      3.2,0.45,5,1);
+    arrowDamageEnemy(hitEnemy,dmg,hitHead,pos,type,charge,a.owner);
+    if (type==='lightning') chainLightning(hitEnemy,pos,charge,a.owner);
+    if (type==='fire') spawnGroundFire(pos);
+    return;
+  }
+  if (hitRemoteEnt){
+    if (a.owner==='player'){
+      var pd=dmg*(hitHead?2.15:1);
+      if (game.netOnline){
+        GameNet.sendGameEvent({ t:'hit', to:hitRemoteEnt.id, dmg:pd, head:hitHead });
+        showHitmark(false);
+        if (hitHead)sfx.headshot(); else sfx.arrowFlesh();
+      } else damagePartner(pd,hitHead,pos,'player');
+      if (type==='fire') spawnGroundFire(pos);
+    }
+    burst(pos.x,pos.y,pos.z,12,0xffd23e,3,0.4,5,1);
+    return;
+  }
+  /* 命中地面/掩體 */
+  if (a.owner==='player') sfx.arrowWood();
+  burst(pos.x,pos.y,pos.z,8,
+    type==='ice'?0x9fdcff:type==='fire'?0xff7a1a:type==='lightning'?0xffd23e:0xc9b18a,
+    2,0.4,5,0.8);
+  if (type==='fire') spawnGroundFire(pos);
+  if (type==='ice') burst(pos.x,pos.y+0.2,pos.z,16,0xcfefff,1.6,0.7,-0.5,0.6);
+  if (type==='lightning'){
+    /* 落地放電：電到附近敵人 */
+    var near=null,nd=4.5;
+    enemies.forEach(function(e){
+      if (e.state!=='alive') return;
+      var d=e.group.position.distanceTo(pos);
+      if (d<nd){ nd=d; near=e; }
+    });
+    if (near){
+      var b=near.group.position.clone(); b.y+=1.2*near.cfg.scale;
+      tracer(pos,b,0xffd23e);
+      arrowDamageEnemy(near,dmg*0.7,false,b,'lightning',charge,a.owner);
+      chainLightning(near,b,charge,a.owner);
+    }
+  }
+}
+function spawnGroundFire(pos){
+  var light=new THREE.PointLight(0xff7a1a,14,7,1.8);
+  light.position.set(pos.x,Math.max(0.5,pos.y),pos.z);
+  scene.add(light);
+  groundFires.push({ pos:pos.clone(), t:4, light:light, tickT:0.4 });
+  if (groundFires.length>6){
+    var old=groundFires.shift();
+    scene.remove(old.light);
+  }
+}
+function updateArrows(dt){
+  for (var i=flyingArrows.length-1;i>=0;i--){
+    var a=flyingArrows[i];
+    a.life-=dt;
+    a.vel.y-=7.5*dt; /* 重力下墜 */
+    var step=a.vel.clone().multiplyScalar(dt);
+    var steps=Math.max(1,Math.ceil(step.length()/0.22));
+    var hit=false;
+    for (var k=0;k<steps && !hit;k++){
+      a.mesh.position.addScaledVector(step,1/steps);
+      var pos=a.mesh.position;
+      /* 敵人 */
+      for (var ei=0;ei<enemies.length;ei++){
+        var e=enemies[ei];
+        if (e.state!=='alive') continue;
+        var ep=e.group.position, sc=e.cfg.scale;
+        var headC=new THREE.Vector3(ep.x,ep.y+1.98*sc,ep.z);
+        var bodyC=new THREE.Vector3(ep.x,ep.y+(e.type==='drone'?0:1.32*sc),ep.z);
+        if (e.type==='drone') bodyC.y=ep.y;
+        if (pos.distanceTo(headC)<0.36*sc){
+          arrowImpact(a,pos.clone(),e,true,null); hit=true; break;
+        }
+        if (pos.distanceTo(bodyC)<(e.type==='heavy'?0.8:0.58)*sc){
+          arrowImpact(a,pos.clone(),e,false,null); hit=true; break;
+        }
+      }
+      if (hit) break;
+      /* 對打真人/AI 對手（只有自己的箭判定） */
+      if (a.owner==='player' && game.playMode==='pvp'){
+        var targets=game.netOnline
+          ? remoteList.filter(function(r){ return r.team!==game.myTeam; })
+          : (partner && !partner.remote ? [partner] : []);
+        for (var ti=0;ti<targets.length;ti++){
+          var ent=targets[ti];
+          if (ent.state!=='alive') continue;
+          var pp=ent.group.position;
+          var epk=smooth01(ent.proneT||0);
+          var fwdX=Math.sin(ent.group.rotation.y), fwdZ=Math.cos(ent.group.rotation.y);
+          var headP=new THREE.Vector3(pp.x+fwdX*0.88*epk,
+            pp.y+1.92+(0.44-1.92)*epk, pp.z+fwdZ*0.88*epk);
+          var bodyP=new THREE.Vector3(pp.x+fwdX*0.28*epk,
+            pp.y+1.32+(0.36-1.32)*epk, pp.z+fwdZ*0.28*epk);
+          if (pos.distanceTo(headP)<0.36){ arrowImpact(a,pos.clone(),null,true,ent); hit=true; break; }
+          if (pos.distanceTo(bodyP)<0.6){ arrowImpact(a,pos.clone(),null,false,ent); hit=true; break; }
+        }
+        if (hit) break;
+      }
+      /* 遠端箭打中我：只做命中視覺，傷害由射手端 hit 事件送來 */
+      if (a.owner!=='player' && game.playMode==='pvp' && game.mode==='playing'){
+        var myBody=new THREE.Vector3(player.pos.x,player.pos.y+1.1,player.pos.z);
+        if (pos.distanceTo(myBody)<0.62){
+          arrowImpact(a,pos.clone(),null,false,null); hit=true; break;
+        }
+      }
+      /* 掩體（穿透開啟時穿過） */
+      if (!a.pierce){
+        for (var ci=0;ci<colliders.length;ci++){
+          var c=colliders[ci];
+          if (pos.x>c.x1&&pos.x<c.x2&&pos.z>c.z1&&pos.z<c.z2&&pos.y>0&&pos.y<c.h){
+            arrowImpact(a,pos.clone(),null,false,null); hit=true; break;
+          }
+        }
+        if (hit) break;
+      }
+      if (pos.y<=0.03){
+        pos.y=0.03;
+        arrowImpact(a,pos.clone(),null,false,null); hit=true; break;
+      }
+    }
+    /* 尾跡 */
+    a.trailT-=dt;
+    if (!hit && a.trailT<=0){
+      a.trailT=0.03;
+      if (a.type==='fire')
+        burst(a.mesh.position.x,a.mesh.position.y,a.mesh.position.z,2,0xff7a1a,0.5,0.4,-1,0.8);
+      else if (a.type==='lightning')
+        burst(a.mesh.position.x,a.mesh.position.y,a.mesh.position.z,2,0xffd23e,0.8,0.25,0,0);
+      else if (a.type==='ice')
+        burst(a.mesh.position.x,a.mesh.position.y,a.mesh.position.z,1,0x9fdcff,0.4,0.4,-0.5,0.2);
+    }
+    if (hit || a.life<=0){
+      scene.remove(a.mesh);
+      flyingArrows.splice(i,1);
+      continue;
+    }
+    var look=a.mesh.position.clone().add(a.vel);
+    a.mesh.lookAt(look);
+  }
+  /* 地面火堆 */
+  for (var fi=groundFires.length-1;fi>=0;fi--){
+    var f=groundFires[fi];
+    f.t-=dt; f.tickT-=dt;
+    f.light.intensity=11+Math.sin(game.time*13+fi)*4;
+    if (Math.random()<0.7)
+      burst(f.pos.x+rand(-0.5,0.5),Math.max(0.15,f.pos.y),f.pos.z+rand(-0.5,0.5),
+        3,0xff7a1a,1.2,0.55,-2,2.2);
+    if (f.tickT<=0){
+      f.tickT=0.5;
+      enemies.forEach(function(e){
+        if (e.state!=='alive') return;
+        if (e.group.position.distanceTo(f.pos)<1.7){
+          e.burnT=Math.max(e.burnT||0,2.5); e.burnDps=Math.max(e.burnDps||0,9);
+        }
+      });
+    }
+    if (f.t<=0){ scene.remove(f.light); groundFires.splice(fi,1); }
+  }
+  /* 爆炸衝擊波 */
+  for (var si=shockwaves.length-1;si>=0;si--){
+    var sw=shockwaves[si];
+    sw.t+=dt;
+    var sk=sw.t/0.45;
+    sw.mesh.scale.set(1+sk*7,1+sk*7,1);
+    sw.mesh.material.opacity=Math.max(0,0.85*(1-sk));
+    if (sk>=1){ scene.remove(sw.mesh); shockwaves.splice(si,1); }
+  }
+}
+
 function damageEnemy(e,dmg,head,point,source){
   source=source||'player';
   e.hp-=dmg; e.flashT=0.09;
@@ -7318,6 +8171,9 @@ function applyWeaponVisual(){
   m4Model.visible = player.weapon==='m4';
   glockModel.visible = player.weapon==='glock';
   awmModel.visible = player.weapon==='awm';
+  uziModel.visible = player.weapon==='uzi';
+  bowModel.visible = player.weapon==='bow';
+  if (player.weapon==='bow') refreshBowArrow();
   axeModel.visible = player.weapon==='axe';
   knifeModel.visible = player.weapon==='knife';
   pickModel.visible = player.weapon==='pick';
@@ -7340,6 +8196,7 @@ function switchWeapon(id){
   if (game.playMode!=='survival' && order.indexOf(next)<0) return;
   if (next===player.weapon||player.switchT>0)return;
   player.ammoBy[player.weapon]=player.ammo;
+  player.bowDraw=-1; player.bowFullPing=false;
   player.weapon=next;
   player.ammo=player.ammoBy[next];
   player.reloading=0; player.boltT=0;   /* switching cancels reload/bolt: no refill, parts reset */
@@ -7352,7 +8209,7 @@ function switchWeapon(id){
   updateHUD();
 }
 function startReload(){
-  if (curCfg().melee) return;
+  if (curCfg().melee || curCfg().bow) return;
   if (player.reloading>0||player.switchT>0||player.ammo>=curMag()||game.mode!=='playing')return;
   if ((game.playMode==='survival' || (game.playMode==='story' && story && story.phase==='street'))
       && (player.reserve[player.weapon]||0)<=0){
@@ -7527,6 +8384,7 @@ window.addEventListener('keydown',function(e){
       if (/^Digit[0-9]$/.test(e.code))
         selectSlot(e.code==='Digit0' ? 9 : Number(e.code.slice(-1))-1);
       if (e.code==='KeyQ')switchWeapon();
+      if (e.code==='KeyV')cycleArrowType();
       if (e.code==='KeyH')useBandage();
       if (e.code==='KeyZ'||e.code==='ControlLeft'||e.code==='ControlRight'){
         e.preventDefault(); if (!e.repeat)toggleProne();
@@ -7542,6 +8400,9 @@ window.addEventListener('keydown',function(e){
     if (e.code==='Digit4')switchWeapon('awm');
     if (e.code==='Digit5')switchWeapon('axe');
     if (e.code==='Digit6')switchWeapon('knife');
+    if (e.code==='Digit7')switchWeapon('uzi');
+    if (e.code==='Digit8')switchWeapon('bow');
+    if (e.code==='KeyV')cycleArrowType();
     if (e.code==='KeyQ')switchWeapon();
     if (e.code==='KeyZ'||e.code==='ControlLeft'||e.code==='ControlRight'){
       e.preventDefault(); if (!e.repeat)toggleProne();
@@ -7580,6 +8441,7 @@ function setAds(on){ touchAds=!!on; syncAds(); }   /* touch aim toggle */
 function clearAds(){ rightDown=false; touchAds=false; syncAds(); }
 function clearInputs(){
   mouseDown=false; touchFiring=false; syncFiring(); clearAds();
+  if (typeof player!=='undefined') player.bowDraw=-1;
 }
 function pressMouseButton(button){
   if (button===0){               /* left button: fire (held = full auto) */
@@ -7595,6 +8457,7 @@ function releaseMouseButton(button){
   if (button===0){               /* stop firing, keep ADS if right held */
     if (!mouseDown)return;
     mouseDown=false; syncFiring();
+    releaseBow();
   } else if (button===2){        /* exit ADS, keep firing if left held */
     if (!rightDown)return;
     rightDown=false; syncAds();
@@ -7722,12 +8585,13 @@ bindHold('fireBtn',function(){
   if(game.mode!=='playing')return;
   touchFiring=true; syncFiring();
   if(player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
-},function(){ touchFiring=false; syncFiring(); });
+},function(){ touchFiring=false; syncFiring(); releaseBow(); });
 bindHold('jumpBtn',function(){ if(game.mode==='playing')tryJump(); });
 bindHold('reloadBtn',function(){ startReload(); });
 bindHold('swapBtn',function(){ switchWeapon(); });
 bindHold('aimBtn',function(){ if(game.mode==='playing')setAds(!player.ads); });
 bindHold('proneBtn',function(){ toggleProne(); });
+bindHold('arrowBtn',function(){ cycleArrowType(); });
 
 /* ================= Update ================= */
 function updatePlayer(dt){
@@ -7748,7 +8612,7 @@ function updatePlayer(dt){
   if (mag>1){ ix/=mag; iz/=mag; mag=1; }
   var sprint=(keys['ShiftLeft']||keys['ShiftRight'])&&iz>0.1&&player.adsT<0.3&&pkMove<0.25;   /* 趴下不能衝刺 */
   var wcfg=curCfg();
-  var speed=(sprint?8.2:5.6)*wcfg.moveMult*(1-(1-Math.min(0.92,wcfg.adsMove*attachMods(player.weapon).adsMoveMul))*player.adsT)*(1-0.62*pkMove);   /* 趴下匍匐變慢 */
+  var speed=(sprint?8.2:5.6)*wcfg.moveMult*(player.bowDraw>=0?0.45:1)*(1-(1-Math.min(0.92,wcfg.adsMove*attachMods(player.weapon).adsMoveMul))*player.adsT)*(1-0.62*pkMove);   /* 趴下匍匐變慢 */
   var sin=Math.sin(player.yaw), cos=Math.cos(player.yaw);
   var wx=(ix*cos-iz*sin)*speed;
   var wz=(-ix*sin-iz*cos)*speed;
@@ -7785,6 +8649,7 @@ function updatePlayer(dt){
   if (player.switchT>0)player.switchT-=dt;
   updateRecoil(dt);   /* after the post-shot delay, ease the view back to level */
   updateGodAim(dt);   /* 上帝功能：開火前先把準心對準最近敵人頭部（或回水平） */
+  updateBow(dt);
   syncFiring();   /* held left button / touch fire, ADS or not */
   if (!firing)player.semiLatch=false;
   if (firing&&(curCfg().auto||!player.semiLatch)&&player.fireCd<=0&&player.reloading<=0&&player.switchT<=0)shoot();
@@ -7796,7 +8661,9 @@ function updatePlayer(dt){
       !(surv && surv.bagOpen) &&
       player.fireCd<=0 && player.reloading<=0 && player.switchT<=0 &&
       godCrosshairOnEnemy()){
-    if (player.ammo>0){
+    if (curCfg().bow){
+      if (player.bowDraw<0) startBowDraw(); /* updateBow 拉滿自動放箭 */
+    } else if (player.ammo>0){
       player.semiLatch=false;
       shoot();
     } else {
@@ -7849,6 +8716,44 @@ function updateEnemies(dt){
     if (e.flashT>0){
       e.flashT-=dt;
       if (e.flashT<=0)e.parts.mats.body.emissiveIntensity=0;
+    }
+    /* 箭矢狀態：燃燒持續扣血、冰凍減速/凍結、雷電抽搐停頓、爆炸擊退 */
+    var statusMul=1;
+    if ((e.freezeT||0)>0){ e.freezeT-=dt; statusMul=0; }
+    else if ((e.stunT||0)>0){ e.stunT-=dt; statusMul=0; }
+    else if ((e.slowT||0)>0){ e.slowT-=dt; statusMul=e.slowMul||0.45; }
+    e._statusMul=statusMul;
+    if ((e.burnT||0)>0){
+      e.burnT-=dt; e.burnTickT-=dt;
+      if (Math.random()<0.55)
+        burst(p.x+rand(-0.3,0.3),p.y+rand(0.5,1.7)*e.cfg.scale,p.z+rand(-0.3,0.3),
+          3,0xff7a1a,1.1,0.5,-2,2.4);
+      if (e.burnTickT<=0){
+        e.burnTickT=0.5;
+        if (!(game.netOnline && !game.netHost && game.playMode==='coop') && e.state==='alive')
+          damageEnemy(e,(e.burnDps||9)*0.5,false,
+            new THREE.Vector3(p.x,p.y+1.2*e.cfg.scale,p.z),'player');
+        if (e.state!=='alive') continue;
+      }
+    }
+    if (e.flashT<=0){
+      if ((e.burnT||0)>0){
+        e.parts.mats.body.emissive.setHex(0xcc4400);
+        e.parts.mats.body.emissiveIntensity=0.55+Math.random()*0.4;
+      } else if ((e.freezeT||0)>0 || (e.slowT||0)>0){
+        e.parts.mats.body.emissive.setHex(0x6fc4e8);
+        e.parts.mats.body.emissiveIntensity=(e.freezeT>0)?0.85:0.45;
+      } else if ((e.stunT||0)>0){
+        e.parts.mats.body.emissive.setHex(0xccaa00);
+        e.parts.mats.body.emissiveIntensity=0.6;
+        e.group.rotation.z=rand(-0.06,0.06); /* 抽搐 */
+      } else e.parts.mats.body.emissiveIntensity=0;
+    }
+    if (e.kbX||e.kbZ){
+      p.x+=e.kbX*dt; p.z+=e.kbZ*dt;
+      e.kbX*=Math.max(0,1-dt*6); e.kbZ*=Math.max(0,1-dt*6);
+      if (Math.abs(e.kbX)<0.05)e.kbX=0;
+      if (Math.abs(e.kbZ)<0.05)e.kbZ=0;
     }
     if (game.netOnline && !game.netHost && game.playMode==='coop'){
       /* puppet: position/HP come from the host snapshot, interpolate smoothly */
@@ -7912,7 +8817,7 @@ function updateEnemies(dt){
     var mm=Math.sqrt(mx*mx+mz*mz);
     if (mm>0.01){
       mx/=Math.max(1,mm); mz/=Math.max(1,mm);
-      var sp=e.speed*(dist>55?1.85:(dist>range+14?1.35:1));
+      var sp=e.speed*(dist>55?1.85:(dist>range+14?1.35:1))*(e._statusMul==null?1:e._statusMul);
       if (e.type==='zombie'){
         /* 近身搖晃速度上限隨波次略升（生存後期殭屍更快）；
            遠距離生存殭屍加速趕路、劇情殭屍慢速遊蕩 */
@@ -7951,9 +8856,11 @@ function updateEnemies(dt){
         e.parts.armR.rotation.x=-1.35+Math.cos(e.walkT*0.7)*0.16;
       }
     }
-    /* attacks */
-    if (e.type==='rusher'||e.type==='zombie'){
-      e.meleeT-=dt;
+    /* attacks（凍結/抽搐時不能攻擊，減速時攻擊變慢） */
+    if ((e._statusMul==null?1:e._statusMul)<=0){
+      /* frozen / stunned: no attacks */
+    } else if (e.type==='rusher'||e.type==='zombie'){
+      e.meleeT-=dt*(e._statusMul==null?1:e._statusMul);
       if (dist<1.9&&e.meleeT<=0){
         e.meleeT=e.type==='zombie'?1.1:0.95;
         e.parts.armL.rotation.x=-2.2;
@@ -7965,7 +8872,7 @@ function updateEnemies(dt){
         burst(tgt.pos.x,meleeY,tgt.pos.z,8,0xff6a4d,2.4,0.35,5,1);
       }
     } else {
-      e.shootT-=dt;
+      e.shootT-=dt*(e._statusMul==null?1:e._statusMul);
       var eye=e.parts.mats.eye;
       if (dist<34&&e.shootT<0.38&&e.shootT>0)eye.emissiveIntensity=5.5;
       else eye.emissiveIntensity=2.6;
@@ -8011,8 +8918,10 @@ function updatePickups(dt){
         scorePop('醫療 +38',false);
         burst(player.pos.x,1.4,player.pos.z,16,0x3fe070,2.4,0.6,2,1.6);
       } else {
-        player.boostT=9; player.ammo=curMag(); player.reloading=0;
-        scorePop('火力強化！',true);
+        player.boostT=9; if (!curCfg().bow) player.ammo=curMag(); player.reloading=0;
+        player.arrows.normal+=12; player.arrows.explosive+=3;
+        player.arrows.fire+=4; player.arrows.ice+=4; player.arrows.lightning+=3;
+        scorePop('火力強化！箭矢補充',true);
         burst(player.pos.x,1.4,player.pos.z,16,0xffa028,2.4,0.6,2,1.6);
       }
       sfx.pickup(); updateHUD();
@@ -8139,6 +9048,20 @@ var RELOAD_ANIM = {
     charge:[[0,0],[0.82,0],[0.90,0.11],[0.925,0.11],[0.95,0.02],[0.97,0],[1,0]],
     cues:[[0.08,'magRelease'],[0.18,'magOut'],[0.71,'magIn'],[0.78,'magSeat'],
           [0.82,'boltUp'],[0.86,'boltBack'],[0.93,'boltForward'],[0.97,'boltDown']]
+  },
+  uzi: { /* 彈匣插在握把裡：左手握住握把下方伸出的彈匣直直往下抽出，
+            在畫面下方清楚停留分離，新彈匣由下插入握把，再拉機匣上方
+            的大型拉機柄上膛。槍抬高推遠，抽匣在桌面/手機橫屏都看得到 */
+    pose:{ dip:-0.16, roll:-0.30, pitch:0.16, yaw:0.18, x:-0.05, z:-0.18,
+           seat:0.86, charge:0.99, ret:0.93, grip:[0,-0.13,-0.03] },
+    mag:[[0,0,0,0,0],[0.07,0,0,0,0],[0.15,0,-0.05,0.005,0.02],
+         [0.34,-0.02,-0.16,0.02,0.05],[0.44,-0.09,-0.20,0.04,0.08],
+         [0.54,-0.14,-0.56,0.05,0.10],[0.59,-0.05,-0.60,0.03,0.03],
+         [0.71,-0.01,-0.17,0.01,0.02],[0.81,0,-0.025,0,0],
+         [0.86,0,0.009,0,0],[0.90,0,0,0,0],[1,0,0,0,0]],
+    charge:[[0,0],[0.87,0],[0.945,0.085],[0.96,0.085],[0.978,0.014],[0.99,0],[1,0]],
+    cues:[[0.10,'magRelease'],[0.22,'magOut'],[0.79,'magIn'],[0.86,'magSeat'],
+          [0.87,'chargeBack'],[0.99,'chargeRelease']]
   }
 };
 function reloadCues(weapon, empty){
@@ -8306,7 +9229,7 @@ function updateCamera(dt, move){
      多人裡對手看到的你的角色仍會真的舉槍（updateSoldierAim）。
      單人/生存/劇情同樣適用；斧頭/石鎬不隱藏。 */
   var hideTarget=(game.mode==='playing'&&player.ads&&player.reloading<=0&&
-    player.switchT<=0&&!cfg.melee)?1:0;
+    player.switchT<=0&&!cfg.melee&&!cfg.bow)?1:0;
   gunHide+=(hideTarget-gunHide)*Math.min(1,dt*10*attachMods(player.weapon).adsSpeedMul);
   if (Math.abs(hideTarget-gunHide)<0.002)gunHide=hideTarget;
   var hideK=gunHide*gunHide*(3-2*gunHide);
@@ -8323,6 +9246,9 @@ function updateCamera(dt, move){
   );
   /* slide cycles rearward per shot; reload rack / lock-back adds on top */
   if (glockSlide)glockSlide.position.z=recoil*0.045+reloadSlideZ;
+  /* 烏茲拉機柄隨每發射擊前後往復（換彈時由換彈姿勢驅動同一零件） */
+  if (uziCharge && player.weapon==='uzi' && player.reloading<=0)
+    uziCharge.grp.position.z=uziCharge.home.z+recoil*0.055;
   /* AWM bolt cycle between shots: lift (rotate), pull back, push home,
      lock down — driven by player.boltT, skipped while reloading (the
      reload pose drives the same part then) */
@@ -8333,9 +9259,20 @@ function updateCamera(dt, move){
     awmBolt.grp.position.z=awmBolt.home.z+travel*0.085;
     awmBolt.grp.rotation.z=lift*0.85;
   }
-  gun.rotation.y=0.10*(1-hideK)+(rPose?rPose.yaw:0);
+  if (cfg.bow){
+    /* 弓瞄準：弓移到中央偏左下、箭尖對準心，不擋視線；拉滿微抖 */
+    var bk=player.adsT;
+    var shake=(player.bowDraw>=1 && !reducedMotion)?0.004:0;
+    gun.position.set(0.22+(0.03-0.22)*bk+(Math.random()-0.5)*shake,
+      -0.16+(-0.055+0.16)*bk+(Math.random()-0.5)*shake,
+      -0.58-0.08*bk);
+    gun.rotation.y=0.06-0.05*bk;
+    gun.rotation.z=0.14*(1-0.65*bk);
+    poseBow();
+  }
+  gun.rotation.y=cfg.bow?gun.rotation.y:0.10*(1-hideK)+(rPose?rPose.yaw:0);
   gun.rotation.x=recoil*0.09*(1-adsT*0.45)+(rPose?rPose.pitch:0)+switchDip*2.2+0.32*hideK;
-  gun.rotation.z=rPose?rPose.roll:0;
+  gun.rotation.z=cfg.bow?0.14*(1-0.65*player.adsT):(rPose?rPose.roll:0);
   if (player.swingT>0){
     /* 近戰揮砍三段式：舉起蓄勢（0-32%）→ 劈下/橫掃（32-62%）→
        回復待機（62-100%）。舊版用 sin 把武器往鏡頭方向抬，斧頭
@@ -8389,15 +9326,22 @@ var RECIPES = [
   { id:'gunpowder', cat:'consumable', name:'火藥', desc:'木炭 2 + 石頭 1', cost:{charcoal:2,stone:1}, give:{gunpowder:1} },
   { id:'bandage', cat:'consumable', name:'繃帶', desc:'纖維 3 · 按 H 或在背包使用，回血 35', cost:{fiber:3}, give:{bandage:1} },
   { id:'glock', cat:'weapon', name:'Glock 19', desc:'工作台：鐵錠 4 + 木材 2', cost:{iron:4,wood:2}, near:'workbench', weapon:'glock' },
-  { id:'pistolAmmo', cat:'weapon', name:'手槍子彈 ×15', desc:'工作台：鐵錠 1 + 火藥 1', cost:{iron:1,gunpowder:1}, near:'workbench', ammo:['glock',15] },
+  { id:'pistolAmmo', cat:'weapon', name:'手槍子彈 ×15', desc:'工作台：鐵錠 1 + 火藥 1（Glock 19 / 烏茲 Uzi 共用）', cost:{iron:1,gunpowder:1}, near:'workbench', ammo:['glock',15] },
+  { id:'uzi', cat:'weapon', name:'烏茲 Uzi', desc:'工作台：鐵錠 6 + 木材 3（全自動衝鋒槍，32 發，用手槍子彈）', cost:{iron:6,wood:3}, near:'workbench', weapon:'uzi' },
   { id:'m4', cat:'weapon', name:'M4A1', desc:'工作台：鐵錠 8 + 木材 4', cost:{iron:8,wood:4}, near:'workbench', weapon:'m4' },
   { id:'ak', cat:'weapon', name:'AK-47', desc:'工作台：鐵錠 10 + 木材 5', cost:{iron:10,wood:5}, near:'workbench', weapon:'ak' },
   { id:'rifleAmmo', cat:'weapon', name:'步槍子彈 ×30', desc:'工作台：鐵錠 1 + 火藥 2（M4A1 / AK-47 共用）', cost:{iron:1,gunpowder:2}, near:'workbench', ammo:['rifle',30] },
   { id:'awm', cat:'weapon', name:'AWM 狙擊槍', desc:'工作台：鐵錠 16 + 木材 6（自帶 4 倍狙擊鏡，栓動一發一拉栓）', cost:{iron:16,wood:6}, near:'workbench', weapon:'awm' },
   { id:'sniperAmmo', cat:'weapon', name:'狙擊子彈 ×5', desc:'工作台：鐵錠 1 + 火藥 3（AWM 專用大口徑彈）', cost:{iron:1,gunpowder:3}, near:'workbench', ammo:['awm',5] },
+  { id:'bow', cat:'weapon', name:'弓', desc:'木材 6 + 纖維 4（按住拉弓蓄力，V 換箭矢）', cost:{wood:6,fiber:4}, weapon:'bow' },
+  { id:'arrowNormal', cat:'weapon', name:'普通箭 ×8', desc:'木材 2 + 石頭 1', cost:{wood:2,stone:1}, give:{arrowNormal:8} },
+  { id:'arrowExplosive', cat:'weapon', name:'爆炸箭 ×4', desc:'木材 2 + 石頭 1 + 火藥 2（範圍爆炸+擊退）', cost:{wood:2,stone:1,gunpowder:2}, give:{arrowExplosive:4} },
+  { id:'arrowFire', cat:'weapon', name:'火焰箭 ×6', desc:'木材 2 + 石頭 1 + 木炭 2（點燃持續扣血）', cost:{wood:2,stone:1,charcoal:2}, give:{arrowFire:6} },
+  { id:'arrowIce', cat:'weapon', name:'冰凍箭 ×6', desc:'木材 2 + 石頭 1 + 鐵錠 1（減速，滿蓄力凍結）', cost:{wood:2,stone:1,iron:1}, give:{arrowIce:6} },
+  { id:'arrowLightning', cat:'weapon', name:'雷電箭 ×4', desc:'木材 2 + 石頭 1 + 火藥 1 + 鐵錠 1（連鎖放電）', cost:{wood:2,stone:1,gunpowder:1,iron:1}, give:{arrowLightning:4} },
   { id:'knifeBelt', cat:'gear', name:'刀具帶', desc:'纖維 3 + 木材 1 · 裝上放斧頭/小刀/石鎬快速取用，每條 +2 格（可做兩條）', cost:{fiber:3,wood:1}, gear:'knifeBelt' },
   { id:'holster', cat:'gear', name:'槍套', desc:'纖維 5 + 木材 1 · 目前只能放 Glock 19，+2 格', cost:{fiber:5,wood:1}, gear:'holster' },
-  { id:'sling', cat:'gear', name:'背帶', desc:'纖維 6 + 木材 2 · 放 AK-47 / M4A1 / AWM 長槍，+2 格', cost:{fiber:6,wood:2}, gear:'sling' },
+  { id:'sling', cat:'gear', name:'背帶', desc:'纖維 6 + 木材 2 · 放 AK-47 / M4A1 / AWM / 烏茲 Uzi，+2 格', cost:{fiber:6,wood:2}, gear:'sling' },
   { id:'bag', cat:'gear', name:'袋子', desc:'纖維 8 + 木材 2 · 每個袋子 +6 格，多做多擴充', cost:{fiber:8,wood:2}, gear:'bag' }
 ];
 /* ================= 生存背包系統 =================
@@ -8425,6 +9369,7 @@ var ITEM_DEFS = {
   m4:{ kind:'weapon', name:'M4A1', short:'M4', color:'#94a3b8', desc:'步槍，背帶攜帶' },
   ak:{ kind:'weapon', name:'AK-47', short:'AK', color:'#fbbf24', desc:'步槍，背帶攜帶' },
   awm:{ kind:'weapon', name:'AWM', short:'AWM', color:'#a3e635', desc:'狙擊槍，背帶攜帶' },
+  uzi:{ kind:'weapon', name:'烏茲 Uzi', short:'Uzi', color:'#facc15', desc:'衝鋒槍，背帶攜帶 · 用手槍子彈' },
   wood:{ kind:'res', name:'木材', short:'木', color:'#d29a5b', desc:'砍樹取得' },
   stone:{ kind:'res', name:'石頭', short:'石', color:'#c3cad4', desc:'砸石頭取得' },
   ore:{ kind:'res', name:'鐵礦石', short:'礦', color:'#ff9a3c', desc:'挖橘色紋路岩石取得' },
@@ -8433,15 +9378,21 @@ var ITEM_DEFS = {
   iron:{ kind:'res', name:'鐵錠', short:'錠', color:'#e5edf5', desc:'熔爐燒鐵礦石取得' },
   gunpowder:{ kind:'res', name:'火藥', short:'藥', color:'#d8b36a', desc:'做子彈用' },
   bandage:{ kind:'res', name:'繃帶', short:'繃', color:'#ffffff', desc:'使用回血 35（H）' },
-  ammoPistol:{ kind:'ammo', name:'手槍子彈', short:'彈', color:'#fcd34d', desc:'Glock 19 備用子彈' },
+  ammoPistol:{ kind:'ammo', name:'手槍子彈', short:'彈', color:'#fcd34d', desc:'Glock 19 / 烏茲 Uzi 備用子彈' },
   ammoRifle:{ kind:'ammo', name:'步槍子彈', short:'彈', color:'#fbbf24', desc:'M4A1 / AK-47 備用子彈' },
   ammoSniper:{ kind:'ammo', name:'狙擊子彈', short:'彈', color:'#f87171', desc:'AWM 備用子彈' },
+  bow:{ kind:'weapon', name:'弓', short:'弓', color:'#d29a5b', desc:'拉弓射箭，背帶攜帶 · V 換箭矢' },
+  arrowNormal:{ kind:'ammo', name:'普通箭', short:'箭', color:'#e8e2d4', desc:'單體高傷害' },
+  arrowExplosive:{ kind:'ammo', name:'爆炸箭', short:'爆箭', color:'#ff6a4d', desc:'範圍爆炸+擊退' },
+  arrowFire:{ kind:'ammo', name:'火焰箭', short:'火箭', color:'#ffa028', desc:'點燃持續扣血' },
+  arrowIce:{ kind:'ammo', name:'冰凍箭', short:'冰箭', color:'#9fdcff', desc:'減速/凍結' },
+  arrowLightning:{ kind:'ammo', name:'雷電箭', short:'電箭', color:'#ffd23e', desc:'連鎖放電' },
   knifeBelt:{ kind:'gear', name:'刀具帶', short:'刀帶', color:'#eab308', bonus:2,
     desc:'裝上後放斧頭/小刀/石鎬快速取用；每條 +2 格' },
   holster:{ kind:'gear', name:'槍套', short:'槍套', color:'#fb923c', bonus:2,
     desc:'目前只能放 Glock 19；每個 +2 格' },
   sling:{ kind:'gear', name:'背帶', short:'背帶', color:'#a3e635', bonus:2,
-    desc:'放 AK-47 / M4A1 / AWM 長槍；每條 +2 格' },
+    desc:'放 AK-47 / M4A1 / AWM / 烏茲 Uzi / 弓；每條 +2 格' },
   bag:{ kind:'gear', name:'袋子', short:'袋', color:'#bef264', bonus:6,
     desc:'每個袋子 +6 格' }
 };
@@ -8449,7 +9400,7 @@ var EQUIP_DEFS = [
   { key:'knifeBelt0', gear:'knifeBelt', label:'刀帶 1', accepts:['axe','knife','pick'] },
   { key:'knifeBelt1', gear:'knifeBelt', label:'刀帶 2', accepts:['axe','knife','pick'] },
   { key:'holster', gear:'holster', label:'槍套', accepts:['glock'] },
-  { key:'sling', gear:'sling', label:'背帶', accepts:['ak','m4','awm'] },
+  { key:'sling', gear:'sling', label:'背帶', accepts:['ak','m4','awm','uzi','bow'] },
   { key:'bag', gear:'bag', label:'袋子', accepts:[] }
 ];
 function equipDef(key){
@@ -8578,9 +9529,11 @@ function syncReserve(){
   player.reserve.m4=ammoCount('ammoRifle');
   player.reserve.ak=ammoCount('ammoRifle');
   player.reserve.awm=ammoCount('ammoSniper');
+  player.reserve.uzi=ammoCount('ammoPistol'); /* 烏茲與 Glock 共用手槍子彈 */
+  ARROW_ORDER.forEach(function(t){ player.arrows[t]=ammoCount(arrowItemId(t)); });
 }
 function deductAmmo(weapon,n){
-  var id = weapon==='glock' ? 'ammoPistol'
+  var id = (weapon==='glock' || weapon==='uzi') ? 'ammoPistol'
     : weapon==='awm' ? 'ammoSniper' : 'ammoRifle';
   removeStackable(id,n); /* 換彈跨格扣除備用子彈 */
   syncReserve();
@@ -9478,7 +10431,7 @@ function survQuest(){
     return '任務：開背包點合成書，在工作台旁做 Glock 19（鐵錠 '+inv.iron+'/4、木材 '+inv.wood+'/2）';
   if (surv.totals.pistolAmmo<15)
     return '任務：開背包點合成書做手槍子彈（鐵錠 1 + 火藥 1；火藥 = 木炭 2 + 石頭 1）';
-  return '活下去！開背包點合成書做 M4A1 / AK-47 / AWM 狙擊槍強化火力，撐得越久分數越高';
+  return '活下去！開背包點合成書做烏茲 Uzi / M4A1 / AK-47 / AWM 狙擊槍強化火力，撐得越久分數越高';
 }
 function updateSurvHud(){
   if (!surv) return;
@@ -10631,7 +11584,7 @@ var STORY_DIALOGUE=[
     [-1.7,1.85,-64.2],[0,1.7,-67]],
   ['主角','……我等這句話，等很久了。槍給我，我上。',
     [-1.9,1.8,-66.9],[0,1.62,-64.55]],
-  ['將軍','好！武器架上有 AK-47、M4A1，還有那把 AWM 狙擊槍——自帶四倍鏡，彈藥管夠。先去訓練場熱身——那裡有三波失控的戰鬥機器人，證明你的身手還在。',
+  ['將軍','好！武器架上有 AK-47、M4A1、烏茲 Uzi 衝鋒槍，還有那把 AWM 狙擊槍——自帶四倍鏡，彈藥管夠。烏茲按 7 切換，近距離連發最猛；另外這把弓和五種箭也給你，按 8 拿弓、V 換箭。先去訓練場熱身——那裡有三波失控的戰鬥機器人，證明你的身手還在。',
     [4.6,1.95,-63.2],[1.1,1.3,-66.6]],
   ['主角','是，將軍！保證完成任務。',
     [-1.9,1.8,-66.9],[0,1.62,-64.55]],
@@ -10659,8 +11612,8 @@ function startStory(){
   clearField(); resetPlayer();
   player.pos.set(0,0,56); player.yaw=0; player.pitch=0;
   player.weapon='glock'; player.ammo=effMag('glock');
-  player.ammoBy={ak:0,m4:0,glock:effMag('glock'),awm:0,axe:0,knife:0,pick:0};
-  player.reserve={glock:15,m4:0,ak:0,awm:0};
+  player.ammoBy={ak:0,m4:0,glock:effMag('glock'),awm:0,uzi:0,axe:0,knife:0,pick:0};
+  player.reserve={glock:15,m4:0,ak:0,awm:0,uzi:0};
   game.wave=1;
   story={ phase:'cinematic', t:0, subIdx:-1, spawnT:18, done:false,
           screamed:false, objT:0, groanT:3, campEntered:false,
@@ -10780,6 +11733,7 @@ function enterCampArena(){
   player.pos.set(0,0,16); player.yaw=0; player.pitch=0; player.hp=100;
   player.weapon='ak'; player.ammo=effMag('ak');
   player.ammoBy=fullAmmoBy();
+  player.arrows={ normal:40, explosive:8, fire:10, ice:10, lightning:8 };
   applyWeaponVisual();
   game.wave=0; game.spawnQueue=[]; game.betweenT=0; game.spawnT=0;
   game.mode='playing';
@@ -10788,8 +11742,8 @@ function enterCampArena(){
   $('touchUI').classList.add('playing');
   showStoryUI(true);
   $('storyObjective').textContent='目標：守住訓練場，撐過 3 波怪物';
-  showBanner('將軍的命令','拿起 AK-47（按 4 換 AWM 狙擊槍）——訓練場第一場戰鬥開始',2.8);
-  showStorySubtitle('將軍（無線電）','阿哲，訓練場交給你了。AK-47、M4A1、AWM 都在你手上——撐過三波，活著回來！',5);
+  showBanner('將軍的命令','拿起 AK-47（按 4 AWM、按 7 烏茲、按 8 弓，V 換箭）——訓練場第一場戰鬥開始',2.8);
+  showStorySubtitle('將軍（無線電）','阿哲，訓練場交給你了。AK-47、M4A1、烏茲 Uzi、AWM 和弓都在你手上——撐過三波，活著回來！',5);
   sfx.wave();
   startWave(1);
   updateHUD();
@@ -11054,7 +12008,9 @@ function clearField(){
 function resetPlayer(){
   player.pos.set(0,0,currentMapId==='forest'?68:16); player.velY=0; player.yaw=0; player.pitch=0;
   player.hp=100; player.weapon='ak'; player.ammoBy=fullAmmoBy(); player.ammo=effMag('ak'); player.semiLatch=false;
-  player.reserve={glock:0,m4:0,ak:0,awm:0};
+  player.reserve={glock:0,m4:0,ak:0,awm:0,uzi:0};
+  player.arrows={ normal:60, explosive:12, fire:16, ice:16, lightning:12 };
+  player.arrowType='normal'; player.bowDraw=-1;
   player.reloading=0; player.fireCd=0; player.switchT=0; player.deadT=0; player.respawnDelay=1.5;
   clearRecoil(); recoil=0;
   resetReloadParts(); applyWeaponVisual();
@@ -11856,6 +12812,7 @@ function frame(nowMs){
         updateNetSync(STEP);
         updateDuo(STEP);
         updateEnemies(STEP);
+        updateArrows(STEP);
         if (game.playMode==='survival' && game.mode==='playing')updateSurvival(STEP);
         if (game.playMode==='story' && (game.mode==='playing'||game.mode==='cinematic'))updateStory(STEP);
         updatePickups(STEP);

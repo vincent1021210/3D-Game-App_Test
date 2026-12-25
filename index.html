@@ -1424,7 +1424,7 @@
       </div>
       <div id="onmyoToggleRow" class="hiddenPanel">
         <button type="button" class="secondaryBtn codeToggleBtn" id="onmyoToggleBtn" aria-pressed="false">最強陰陽師：關</button>
-        <p class="codeNote">開啟後白狐與紙人兩隻式神跟隨作戰；<b>F</b>（手機「符」鈕）擲十字紙人符咒，黏住後爆發火焰雷電範圍傷害（冷卻 3 秒）；<b>G</b>（手機「結界」鈕）在腳下展開五芒星結界，陣內敵人被束縛減速並持續受傷（冷卻 12 秒）。與上帝功能各自獨立、可同時開；單人、AI組隊、生存、劇情與真人合作皆可用，對打模式自動停用。</p>
+        <p class="codeNote">開啟後白狐與紙人兩隻式神跟隨作戰；<b>F</b>（手機「符」鈕）擲十字紙人符咒，黏住後爆發火焰雷電範圍傷害（冷卻 3 秒）；<b>G</b>（手機「結界」鈕）在腳下展開五芒星結界，五個角各有一張符紙鎮守，陣內敵人被束縛減速並持續受傷（冷卻 12 秒）。與上帝功能各自獨立、可同時開；單人、AI組隊、生存、劇情與真人合作皆可用，對打模式自動停用。</p>
       </div>
     </div>
     <div class="buttonStack">
@@ -9621,7 +9621,11 @@ function enemyShoot(e){
       傷害（半徑 4、中心 80 邊緣遞減）。
    3) 五芒星結界（G／手機「結界」鈕，冷卻 12 秒，持續 6 秒）：
       腳下展開紅色五芒星法陣（發光圓圈＋五芒星＋雲篆符文環，
-      旋轉脈動＋光柱），陣內敵人束縛減速 80% 並每秒受 15 傷害。
+      旋轉脈動＋光柱），五芒星的五個角（腳）每一角都有一張
+      十字紙人符紙鎮守：展開時五張符紙依序從施術者身前飛射到
+      五個頂點，直立懸浮在腰高、上下浮動微微旋轉、硃砂紅／金
+      色光暈，符紙之間以發光線條連成五芒星；陣內敵人束縛減速
+      80% 並每秒受 15 傷害；結束時五張符紙同時燃燒碎裂成光點。
    紙人外觀用 canvas texture 手繪：米白紙面、中央一列雲篆天書式
    符文（連綿雲氣筆畫、無可讀現代中文）、紅五芒星、星斗點線、
    紅印紋；正反兩面各一張紙面，背面不鏡像。
@@ -10394,8 +10398,127 @@ function castBarrier(){
   if (game.netOnline)
     GameNet.sendGameEvent({ t:'onmyoBarrier',
       pos:[pos.x,pos.y,pos.z], onehit:godOpt('onehit') });
-  scorePop('五芒星結界 · 束縛',false);
+  scorePop('五芒星結界 · 五符鎮角',false);
   updateOnmyoButtons(); updateOnmyoHudText();
+}
+/* 五芒星頂點半徑：法陣平面 11.4，貼圖五芒星半徑 196/512，
+   換算世界座標 = 11.4*196/512 ≈ 4.36；頂點角度與貼圖一致
+   （-90° 起、每角 72°），再扣掉法陣 group 的旋轉角，
+   符紙就永遠鎮在法陣的五個角上，跟著法陣一起轉。 */
+var BARRIER_VERTEX_R=11.4*196/512;
+function barrierVertex(b,i,grow){
+  var a=-Math.PI/2+i*Math.PI*2/5-b.group.rotation.y;
+  return { x:b.pos.x+Math.cos(a)*BARRIER_VERTEX_R*grow,
+           z:b.pos.z+Math.sin(a)*BARRIER_VERTEX_R*grow, angle:a };
+}
+/* 結界五角符紙：每角一張十字紙人符紙（與投擲符咒同款）＋
+   硃砂紅／金色光暈＋垂直到地面的光柱，符紙之間發光線連五芒星 */
+function makeBarrierTalismans(pos){
+  var talismans=[], beams=[], lines=[];
+  for (var i=0;i<5;i++){
+    var doll=makePaperDoll(1.3);
+    var glow=makeGlow(i%2 ? 0xffb03a : 0xff4633, 1.55, 0.5);
+    glow.position.z=-0.06;
+    doll.add(glow);
+    doll.position.set(pos.x,pos.y+1.55,pos.z);
+    doll.visible=false;
+    scene.add(doll);
+    talismans.push({ group:doll, glow:glow, mat:doll.children[0].material,
+      delay:i*0.09, launched:false, landed:false });
+    var beam=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.07,1,8,1,true),
+      new THREE.MeshBasicMaterial({ color:0xffb03a, transparent:true,
+        opacity:0, depthWrite:false, side:THREE.DoubleSide,
+        blending:THREE.AdditiveBlending }));
+    scene.add(beam);
+    beams.push(beam);
+  }
+  var order=[0,2,4,1,3,0];   /* 五芒星連線順序 */
+  for (var j=0;j<5;j++){
+    var seg=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,1,6,1,true),
+      new THREE.MeshBasicMaterial({ color:0xff7a3d, transparent:true,
+        opacity:0, depthWrite:false, blending:THREE.AdditiveBlending }));
+    scene.add(seg);
+    lines.push({ mesh:seg, a:order[j], b:order[j+1] });
+  }
+  return { talismans:talismans, beams:beams, lines:lines };
+}
+function removeBarrierTalismans(b){
+  if (!b.corner) return;
+  b.corner.talismans.forEach(function(t){ scene.remove(t.group); });
+  b.corner.beams.forEach(function(m){ scene.remove(m); });
+  b.corner.lines.forEach(function(l){ scene.remove(l.mesh); });
+  b.corner=null;
+}
+var _btUp=new THREE.Vector3(0,1,0), _btDir=new THREE.Vector3();
+function updateBarrierTalismans(b,dt,grow,pulse,fadeOut){
+  if (!b.corner) return;
+  var targets=[];
+  b.corner.talismans.forEach(function(t,i){
+    var v=barrierVertex(b,i,grow);
+    var bobY=b.pos.y+1.05+Math.sin(b.t*2.2+i*Math.PI*2/5)*0.12;
+    targets.push({ x:v.x, y:bobY, z:v.z });
+    if (b.t<t.delay){ t.group.visible=false; return; }
+    if (!t.launched){
+      t.launched=true; t.group.visible=true;
+      onmyoBurst(b.pos.x,b.pos.y+1.55,b.pos.z,8,0xffe9a8,1.6,0.4,-1,0.8);
+      onmyoBell(0.35);
+    }
+    var k=clamp((b.t-t.delay)/0.5,0,1);
+    var ease=1-Math.pow(1-k,3);
+    var sx=b.pos.x, sy=b.pos.y+1.55, sz=b.pos.z;
+    t.group.position.set(
+      sx+(v.x-sx)*ease,
+      sy+(bobY-sy)*ease+Math.sin(k*Math.PI)*1.1,
+      sz+(v.z-sz)*ease);
+    if (k<1){
+      /* 飛射中：快速旋轉＋光尾跡 */
+      t.group.rotation.y+=dt*14*(1.3-k);
+      t.group.rotation.z=Math.sin(b.t*18+i)*0.35;
+      if (Math.random()<0.85)
+        onmyoBurst(t.group.position.x,t.group.position.y,t.group.position.z,
+          1,0xffb03a,0.25,0.45,0.5,0.1);
+    } else {
+      if (!t.landed){
+        t.landed=true;
+        onmyoBurst(v.x,b.pos.y+0.25,v.z,14,0xff5c48,2.2,0.55,-2,2.2);
+        onmyoBurst(v.x,b.pos.y+0.25,v.z,8,0xffe9a8,1.6,0.5,-2,1.8);
+        onmyoBell(0.5);
+      }
+      /* 鎮角懸浮：面朝陣外、緩緩浮動＋微微旋轉傾斜 */
+      var wantYaw=Math.atan2(v.x-b.pos.x,v.z-b.pos.z)+
+        Math.sin(b.t*1.7+i*1.26)*0.14;
+      var dy=wantYaw-t.group.rotation.y;
+      while(dy>Math.PI)dy-=Math.PI*2;
+      while(dy<-Math.PI)dy+=Math.PI*2;
+      t.group.rotation.y+=dy*Math.min(1,dt*7);
+      t.group.rotation.z=Math.sin(b.t*1.9+i*1.26)*0.08;
+      t.group.rotation.x=Math.sin(b.t*2.3+i)*0.06;
+    }
+    var sc=1.3*(0.55+0.45*ease)*(1+Math.sin(b.t*6+i)*0.03)*
+      (fadeOut<1 ? 0.5+0.5*fadeOut : 1);
+    t.group.scale.setScalar(sc);
+    t.mat.opacity=fadeOut;
+    t.glow.material.opacity=0.5*pulse*fadeOut*ease;
+    /* 角下光柱：從地面頂點垂直到符紙 */
+    var beam=b.corner.beams[i];
+    var bh=Math.max(0.05,t.group.position.y-b.pos.y);
+    beam.position.set(t.group.position.x,b.pos.y+bh/2,t.group.position.z);
+    beam.scale.set(1,bh,1);
+    beam.material.opacity=0.30*pulse*fadeOut*ease;
+  });
+  /* 符紙之間發光線條連成五芒星，與法陣同步脈動 */
+  b.corner.lines.forEach(function(l){
+    var ta=b.corner.talismans[l.a], tb=b.corner.talismans[l.b];
+    if (!ta.launched || !tb.launched){ l.mesh.material.opacity=0; return; }
+    var pa=ta.group.position, pb=tb.group.position;
+    _btDir.set(pb.x-pa.x,pb.y-pa.y,pb.z-pa.z);
+    var len=Math.max(0.01,_btDir.length());
+    l.mesh.position.set((pa.x+pb.x)/2,(pa.y+pb.y)/2,(pa.z+pb.z)/2);
+    l.mesh.scale.set(1,len,1);
+    l.mesh.quaternion.setFromUnitVectors(_btUp,_btDir.normalize());
+    l.mesh.material.opacity=0.85*pulse*fadeOut*
+      (ta.landed&&tb.landed ? 1 : 0.45);
+  });
 }
 function spawnBarrier(pos,owner,onehit){
   if (game.playMode==='pvp') return;
@@ -10415,6 +10538,7 @@ function spawnBarrier(pos,owner,onehit){
   grp.add(pillar);
   scene.add(grp);
   onmyo.barriers.push({ group:grp, plane:plane, pillar:pillar,
+    corner:makeBarrierTalismans(pos),
     pos:pos.clone(), t:0, tickT:0, owner:owner, onehit:!!onehit, chains:[] });
   onmyoChant();
   onmyoVignettePulse();
@@ -10480,6 +10604,8 @@ function updateBarriers(dt){
     b.group.scale.setScalar(grow);
     b.group.position.y=b.pos.y+0.06+(1-fadeIn)*2.4;
     b.group.rotation.y+=dt*(0.45+(1-fadeIn)*7);
+    /* 五角符紙：飛射定位後鎮在五個頂點，連線成五芒星 */
+    updateBarrierTalismans(b,dt,grow,pulse,fadeOut);
     /* 陣內敵人纏繞發光鎖鏈/符文光帶表示束縛 */
     syncBarrierChains(b,dt);
     if (Math.random()<0.5){
@@ -10509,7 +10635,14 @@ function updateBarriers(dt){
       }
     }
     if (b.t>=6){
-      /* 結束：法陣碎裂成光點消散 */
+      /* 結束：五張符紙同時燃燒碎裂成光點，法陣碎裂消散 */
+      if (b.corner) b.corner.talismans.forEach(function(t){
+        var tp=t.group.position;
+        onmyoBurst(tp.x,tp.y,tp.z,16,0xff7a3d,2.4,0.8,1.5,1.6);
+        onmyoBurst(tp.x,tp.y,tp.z,10,0xff4633,1.8,0.7,1,1.2);
+        onmyoBurst(tp.x,tp.y,tp.z,8,0xf4ead0,1.4,0.9,2,0.8);
+      });
+      removeBarrierTalismans(b);
       onmyoBurst(b.pos.x,b.pos.y+0.5,b.pos.z,34,0xff5c48,4.2,0.9,1,2.2);
       onmyoBurst(b.pos.x,b.pos.y+0.5,b.pos.z,24,0xffe9a8,3.2,1.0,0.5,2.6);
       onmyoBurst(b.pos.x,b.pos.y+0.5,b.pos.z,20,0xf4ead0,2.4,0.8,2,1.8);
@@ -10695,6 +10828,7 @@ function clearOnmyoEntities(){
   onmyo.talismans.length=0;
   onmyo.barriers.forEach(function(b){
     b.chains.forEach(function(ch){ scene.remove(ch.group); });
+    removeBarrierTalismans(b);
     scene.remove(b.group);
   });
   onmyo.barriers.length=0;

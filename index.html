@@ -723,6 +723,27 @@
     color:#ffe9a8; font-size:12.5px; font-weight:700; letter-spacing:.06em;
     padding:6px 11px; backdrop-filter:blur(4px); }
   #godHud.on { display:block; }
+  /* HUD：最強陰陽師啟用標示＋符咒/結界冷卻（在上帝標示下方） */
+  #onmyoHud { position:absolute; top:calc(120px + env(safe-area-inset-top,0px)); right:16px;
+    display:none; background:rgba(58,10,10,.66); border:1px solid rgba(255,92,72,.8);
+    color:#ffe3d6; font-size:12.5px; font-weight:700; letter-spacing:.06em;
+    padding:6px 11px; backdrop-filter:blur(4px); }
+  #onmyoHud.on { display:block; }
+  .codeToggleBtn.onmyoOn { background:rgba(198,40,32,.28); border-color:#ff5c48; color:#ffe3d6; }
+  /* 手機符咒/結界鈕：開火簇左上方空位（箭矢鈕上方），只在陰陽師開啟時顯示 */
+  #talismanBtn { right:236px; bottom:calc(164px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:62px; height:62px; font-size:15px; display:none;
+    border-color:rgba(255,92,72,.9); background:rgba(120,18,12,.5); }
+  #barrierBtn { right:310px; bottom:calc(164px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:62px; height:62px; font-size:14px; display:none;
+    border-color:rgba(255,210,62,.85); background:rgba(90,16,12,.5); }
+  body.touch #talismanBtn.show, body.touch #barrierBtn.show { display:flex; }
+  #talismanBtn.cd, #barrierBtn.cd { opacity:.45; }
+  /* 電影特效：符咒爆發閃光＋召喚/結界畫面邊緣光暈（短暫、不擋準心） */
+  #onmyoFlash { position:fixed; inset:0; z-index:6; pointer-events:none; opacity:0;
+    background:radial-gradient(circle at 50% 50%, rgba(255,244,214,.95), rgba(255,150,80,.55) 55%, transparent 78%); }
+  #onmyoVignette { position:fixed; inset:0; z-index:6; pointer-events:none; opacity:0;
+    background:radial-gradient(ellipse at center, transparent 52%, rgba(198,40,32,.38) 82%, rgba(255,180,60,.55)); }
   /* HUD：生存模式重新設計——常駐畫面只留兩組：
      ① 頂部中央一行任務目標；② 底部中央 dock（背包按鈕＋快捷欄）。
      合成沒有獨立按鈕：開背包點裡面的合成書才展開配方。兩組都避開左搖桿與
@@ -1068,6 +1089,7 @@
     <div id="partnerHpWrap"><div id="partnerHpBar"></div></div>
   </div>
   <div id="godHud" aria-live="polite">上帝功能啟用中</div>
+  <div id="onmyoHud" aria-live="polite">陰陽師啟用中</div>
   <div id="survHud">
     <div id="survQuest" aria-live="polite">任務</div>
     <div id="hotbarWrap">
@@ -1116,6 +1138,8 @@
 <div id="storyObjective" aria-live="polite">目標：前往軍營大門</div>
 <div id="storySub" aria-live="polite"></div>
 <button type="button" id="skipCineBtn">跳過過場 ▸</button>
+<div id="onmyoFlash"></div>
+<div id="onmyoVignette"></div>
 <div id="dmgVin"></div>
 <div id="lowHp"></div>
 
@@ -1128,6 +1152,8 @@
   <button type="button" class="tbtn" id="aimBtn" aria-label="瞄準切換">瞄準</button>
   <button type="button" class="tbtn" id="proneBtn" aria-label="趴下" aria-pressed="false">趴下</button>
   <button type="button" class="tbtn" id="arrowBtn" aria-label="切換箭矢">箭矢：普通箭</button>
+  <button type="button" class="tbtn" id="talismanBtn" aria-label="擲出符咒">符</button>
+  <button type="button" class="tbtn" id="barrierBtn" aria-label="展開五芒星結界">結界</button>
 </div>
 
 <!-- 生存背包（E 開關）：左上人物、人物右邊裝備帶、右上數值、右下合成、最下物品欄 -->
@@ -1187,7 +1213,7 @@
       <div><b>弓</b>按住左鍵拉弓蓄力、放開射箭（箭會下墜，遠處要抬高）</div><div><b>V</b>拿弓／弓弩時切換箭矢（普通／爆炸／火焰／冰凍／雷電，兩把共用）</div>
       <div><b>弓弩（9）</b>點左鍵就射、免蓄力、箭更快更平、幾乎無聲；每射一支要上弦裝箭約 1.8 秒</div><div><b>弓弩配件</b>大廳「武器配件」弓弩分頁：紅點／4倍鏡、弩臂、連發箭匣、雷射、前握把、消音弦</div>
       <div><b>霰彈槍（0）</b>一發 8 顆彈丸散布、近距離全中一發倒、遠距離衰減大；每射一發拉泵上膛，R 一發一發裝彈（可中斷開火）</div><div><b>霰彈槍配件</b>大廳「武器配件」霰彈槍分頁：紅點、收束器／鴨嘴擴散器／消音器、加長彈倉 6→8、雷射、戰術握把槍托</div>
-      <div><b>M</b>音效開關</div>
+      <div><b>M</b>音效開關</div><div><b>F / G</b>擲符咒／五芒星結界（最強陰陽師功能，暫停畫面輸入官方代碼解鎖）</div>
     </div>
     <div class="controls" id="ctrlTouch" style="display:none">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
@@ -1197,7 +1223,7 @@
       <div><b>弓</b>按住開火拉弓蓄力、放開射箭</div><div><b>箭矢鈕</b>拿弓／弓弩時點一下換箭種</div>
       <div><b>弓弩</b>換槍切到弓弩，點開火就射，上弦裝箭時等一下</div><div><b>潛行</b>弓弩幾乎無聲，敵人較晚發現你</div>
       <div><b>霰彈槍</b>換槍切到霰彈槍，近距離一發 8 顆彈丸，射完拉泵；換彈一發一發裝，可中斷開火</div>
-      <div><b>右上 ❚❚</b>暫停</div>
+      <div><b>右上 ❚❚</b>暫停</div><div><b>符／結界鈕</b>最強陰陽師功能開啟時出現：擲符咒／展開五芒星結界</div>
     </div>
     <div class="buttonStack" style="margin-bottom:12px">
       <button type="button" class="bigBtn" id="startBtn" disabled>開始遊戲</button>
@@ -1363,6 +1389,7 @@
       <div><b>左鍵</b>開火／揮砍（步槍連發／手槍半自動／AWM 拉栓／烏茲高速連發／霰彈槍拉泵／斧頭小刀近戰）</div><div><b>右鍵</b>按住瞄準（放大、槍不擋視線）</div>
       <div><b>R</b>換彈匣</div><div><b>1–0 / Q</b>切換 AK-47／M4A1／Glock 19／AWM／斧頭／小刀／烏茲 Uzi（7）／弓（8）／弓弩（9）／霰彈槍（0）</div>
       <div><b>Z / Ctrl</b>趴下／起身</div><div><b>Shift / 空白鍵</b>衝刺／跳躍（趴下時不能用）</div>
+      <div><b>F</b>擲符咒（陰陽師）</div><div><b>G</b>五芒星結界（陰陽師）</div>
     </div>
     <div class="controls onlyTouch">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
@@ -1394,6 +1421,10 @@
           <button type="button" class="godOptBtn" data-god-opt="onehit" aria-pressed="false"><strong>一擊必殺<em class="godOptState">關</em></strong><span>任何一次命中直接擊殺：子彈、霰彈彈丸、箭矢（含爆炸範圍/燃燒/雷電連鎖）、近戰、穿牆命中都算，重裝與無人機也一擊倒</span></button>
         </div>
         <p class="codeNote" id="godNote">上面七個細選項可各自開/關，設定會保存；上帝功能總開關關閉時全部停用。單人、AI組隊、生存、劇情與真人合作皆可用；對打模式（真人與電腦陪玩皆同）全部停用。</p>
+      </div>
+      <div id="onmyoToggleRow" class="hiddenPanel">
+        <button type="button" class="secondaryBtn codeToggleBtn" id="onmyoToggleBtn" aria-pressed="false">最強陰陽師：關</button>
+        <p class="codeNote">開啟後白狐與紙人兩隻式神跟隨作戰；<b>F</b>（手機「符」鈕）擲十字紙人符咒，黏住後爆發火焰雷電範圍傷害（冷卻 3 秒）；<b>G</b>（手機「結界」鈕）在腳下展開五芒星結界，陣內敵人被束縛減速並持續受傷（冷卻 12 秒）。與上帝功能各自獨立、可同時開；單人、AI組隊、生存、劇情與真人合作皆可用，對打模式自動停用。</p>
       </div>
     </div>
     <div class="buttonStack">
@@ -6795,6 +6826,22 @@ function handleNetGameEvent(m){
       /* 房主判定全滅：全員同一時間開始 2 秒提示後一起傳送 */
       startWipeReset(m.team==='B'?'B':m.team==='both'?'both':'A');
       break;
+    case 'onmyoTalisman':
+      /* 隊友擲符：只做視覺（飛行＋黏住後爆炸），傷害由擲符者結算送 monsterHit */
+      spawnRemoteTalisman(m);
+      break;
+    case 'onmyoTalismanBoom':
+      onmyoBoomVisual(new THREE.Vector3(m.pos[0],m.pos[1],m.pos[2]));
+      break;
+    case 'onmyoBarrier':
+      /* 隊友結界：全員看得到法陣；房主負責束縛減速＋持續傷害，
+         擊殺記在展開者身上（m.from），一擊必殺旗標由展開者帶來 */
+      spawnBarrier(new THREE.Vector3(m.pos[0],m.pos[1]||0,m.pos[2]),
+        game.netHost ? m.from : null, !!m.onehit);
+      break;
+    case 'onmyoShikigami':
+      applyRemoteShikigami(m);
+      break;
     case 'matchEnd':
       applyScoreSync(m.ts, m.pk);
       if ((game.mode==='playing' || game.mode==='dying') && !game.matchOver){
@@ -7385,11 +7432,14 @@ function toggleProne(){
    公平性：對打模式（真人與電腦陪玩皆同）一律全部停用，只在單人
    與合作打怪物時生效。 */
 var OFFICIAL_CODES = {
-  'STEELGOD': { feature:'god', name:'上帝功能' }
+  'STEELGOD': { feature:'god', name:'上帝功能' },
+  /* 《最強陰陽師的異世界轉生記》久我晴嘉的陰陽術：式神召喚、符咒、結界 */
+  'ONMYOJI': { feature:'onmyo', name:'最強陰陽師' }
 };
 var GOD_OPT_KEYS = ['aim','dash','regen','xray','pierce','autofire','onehit'];
 var codeFeatures = { god:{ unlocked:false, enabled:false,
-  opts:{ aim:true, dash:true, regen:false, regenRate:10, xray:false, pierce:false, autofire:false, onehit:false } } };
+    opts:{ aim:true, dash:true, regen:false, regenRate:10, xray:false, pierce:false, autofire:false, onehit:false } },
+  onmyo:{ unlocked:false, enabled:false } };
 var godTarget = null;      /* enemy currently locked onto, or null */
 var godBlockedT = 0;       /* how long the locked target's head has been behind cover */
 var godManualPitch = false; /* 沒目標時玩家手動上下看過：停止自動回水平，
@@ -7463,6 +7513,7 @@ function refreshGodUI(){
   if (!showHud){
     var ch=$('crosshair'); if (ch) ch.classList.remove('god');
   }
+  refreshOnmyoUI();
 }
 function redeemOfficialCode(){
   var input=$('officialCodeInput'), status=$('codeStatus');
@@ -7481,8 +7532,10 @@ function redeemOfficialCode(){
   input.value='';
   status.className='codeStatus ok';
   status.textContent=(already?'此代碼已兌換過：':'兌換成功！已解鎖')+entry.name+
-    (godApplicable() ? '，已開啟。細選項在下面自己選要開什麼。'
-                     : '；對打模式不適用，回到單人／合作模式會自動生效。');
+    (!godApplicable() ? '；對打模式不適用，回到單人／合作模式會自動生效。'
+      : entry.feature==='onmyo'
+        ? '，已開啟。白狐與紙人式神即刻召喚，F 擲符咒、G 展開五芒星結界（手機點「符」「結界」鈕）。'
+        : '，已開啟。細選項在下面自己選要開什麼。');
   refreshGodUI();
 }
 function enemyHeadPoint(e){
@@ -9554,6 +9607,1140 @@ function enemyShoot(e){
   }
 }
 
+/* ================= 最強陰陽師（官方代碼 ONMYOJI） =================
+   參考《最強陰陽師的異世界轉生記》久我晴嘉的陰陽術：式神召喚、
+   符咒、五芒星結界。與上帝功能各自獨立、可同時開；對打模式
+   （真人＋電腦陪玩）自動停用，公平原則與上帝功能一致。
+   1) 式神召喚：開啟即召喚白狐式神（撲咬＋吐藍白狐火）與紙人式神
+      （十字紙人漂浮、射小符咒彈）跟隨玩家，自動攻擊最近敵人，
+      擊殺算玩家擊殺；無敵人時跟在身邊。式神不擋子彈、不被敵人
+      攻擊（敵人只打玩家/隊友），關閉功能/進對打/回大廳/死亡時
+      化作紙片煙霧消失。
+   2) 符咒投擲（F／手機「符」鈕，冷卻 3 秒）：十字紙人符咒旋轉
+      飛向準心，黏在敵人/掩體/地面，0.6 秒後爆發火焰＋雷電範圍
+      傷害（半徑 4、中心 80 邊緣遞減）。
+   3) 五芒星結界（G／手機「結界」鈕，冷卻 12 秒，持續 6 秒）：
+      腳下展開紅色五芒星法陣（發光圓圈＋五芒星＋雲篆符文環，
+      旋轉脈動＋光柱），陣內敵人束縛減速 80% 並每秒受 15 傷害。
+   紙人外觀用 canvas texture 手繪：米白紙面、中央一列雲篆天書式
+   符文（連綿雲氣筆畫、無可讀現代中文）、紅五芒星、星斗點線、
+   紅印紋；正反兩面各一張紙面，背面不鏡像。
+   合作同步（不改 server 協定，全走 gameEvent）：符咒飛行/爆炸、
+   結界法陣、式神位置（5Hz）都同步給隊友看；傷害走既有流程——
+   客人擲符/式神命中以 monsterHit 回報房主結算、擊殺歸擲符者，
+   結界由房主套用減速與持續傷害並把擊殺記在展開者身上。
+   與上帝「一擊必殺」相容：符咒/結界/式神命中也一擊必殺。
+   生存模式可用，不消耗背包材料，純冷卻制。 */
+var onmyo = {
+  talismanCd:0, barrierCd:0, summoned:false, syncT:0, hudSig:'',
+  fox:null, paper:null,          /* {group, parts, atkT, walkT, ...} */
+  projectiles:[],                /* 狐火/小符咒彈 {mesh,vel,target,dmg,kind,life,trailT} */
+  talismans:[],                  /* {mesh,vel,state:'fly'|'stuck',stickT,enemy,off,remote} */
+  barriers:[],                   /* {group,plane,pillar,pos,t,tickT,owner,onehit} owner: 'player'|玩家id|null(純視覺) */
+  remote:{},                     /* id -> {fox,paper,foxPos,paperPos,foxYaw,paperYaw,seenT} */
+  fx:[], afterimages:[], fadeT:0, flashT:0, vigT:0   /* 電影特效 */
+};
+function onmyoActive(){
+  return codeFeatures.onmyo.unlocked && codeFeatures.onmyo.enabled && godApplicable();
+}
+function refreshOnmyoUI(){
+  if (typeof onmyo==='undefined' || !onmyo) return;   /* 區塊尚未執行到 */
+  var row=$('onmyoToggleRow'), btn=$('onmyoToggleBtn'), hud=$('onmyoHud');
+  if (!row || !btn || !hud) return;
+  row.classList.toggle('hiddenPanel', !codeFeatures.onmyo.unlocked);
+  var applicable=godApplicable();
+  btn.disabled=!applicable;
+  btn.setAttribute('aria-pressed', codeFeatures.onmyo.enabled ? 'true' : 'false');
+  btn.classList.toggle('onmyoOn', codeFeatures.onmyo.enabled && applicable);
+  btn.textContent=!applicable
+    ? '最強陰陽師：對打模式停用中'
+    : ('最強陰陽師：'+(codeFeatures.onmyo.enabled ? '開' : '關'));
+  hud.classList.toggle('on', onmyoActive() &&
+    (game.mode==='playing' || game.mode==='paused'));
+  onmyo.hudSig='';   /* 強制重寫 HUD 冷卻文字 */
+  updateOnmyoHudText();
+  updateOnmyoButtons();
+}
+function onmyoCdText(cd){ return cd>0 ? Math.ceil(cd)+'s' : '就緒'; }
+function updateOnmyoHudText(){
+  var hud=$('onmyoHud'); if (!hud) return;
+  var sig=onmyoCdText(onmyo.talismanCd)+'|'+onmyoCdText(onmyo.barrierCd);
+  if (sig===onmyo.hudSig) return;
+  onmyo.hudSig=sig;
+  hud.textContent='陰陽師啟用中 · F 符咒（'+onmyoCdText(onmyo.talismanCd)+
+    '）· G 結界（'+onmyoCdText(onmyo.barrierCd)+'）';
+}
+function updateOnmyoButtons(){
+  var show=onmyoActive() && game.mode==='playing';
+  var tb=$('talismanBtn'), bb=$('barrierBtn');
+  if (tb){
+    tb.classList.toggle('show', show);
+    tb.classList.toggle('cd', onmyo.talismanCd>0);
+    tb.textContent=onmyo.talismanCd>0 ? '符 '+Math.ceil(onmyo.talismanCd) : '符';
+  }
+  if (bb){
+    bb.classList.toggle('show', show);
+    bb.classList.toggle('cd', onmyo.barrierCd>0);
+    bb.textContent=onmyo.barrierCd>0 ? '結界 '+Math.ceil(onmyo.barrierCd) : '結界';
+  }
+}
+/* ---- 音效：神樂鈴＋爆裂（用既有 tone/noiseBurst 合成） ---- */
+function onmyoBell(vol){
+  var v=vol||1;
+  tone(2093,0.55,0.10*v,'sine'); tone(2637,0.45,0.07*v,'sine');
+  tone(3136,0.35,0.05*v,'sine'); noiseBurst(0.08,5200,0.05*v,'bandpass');
+}
+function onmyoSfxThrow(){ noiseBurst(0.22,1600,0.16,'bandpass'); tone(880,0.18,0.05,'sine',1760); }
+function onmyoSfxBoom(dist){
+  var v=1/(1+(dist||0)*0.12);
+  noiseBurst(0.5,700,0.55*v); noiseBurst(0.25,2600,0.30*v,'bandpass');
+  tone(150,0.45,0.40*v,'triangle',42); onmyoBell(0.8*v);
+}
+function onmyoSfxBarrier(){
+  onmyoBell(1);
+  setTimeout(function(){ onmyoBell(0.8); },160);
+  setTimeout(function(){ onmyoBell(0.65); },330);
+  tone(196,1.1,0.12,'sine',392);
+}
+function onmyoSfxFoxFire(){ tone(1240,0.22,0.06,'sine',620); noiseBurst(0.14,2400,0.06,'bandpass'); }
+function onmyoSfxPaperShot(){ noiseBurst(0.10,3200,0.10,'bandpass'); tone(1560,0.10,0.04,'sine',1040); }
+function onmyoSfxSummon(){ onmyoBell(1); tone(523,0.5,0.07,'sine',1046); }
+/* 低沉吟唱：三個低頻正弦緩起緩落，像誦咒低鳴 */
+function onmyoChant(){
+  if (typeof AC==='undefined' || !AC || !masterGain) return;
+  [98,147,196].forEach(function(f,i){
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type='sine'; o.frequency.value=f;
+    var t0=AC.currentTime+i*0.12;
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(0.055,t0+0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+1.6);
+    o.connect(g); g.connect(masterGain);
+    o.start(t0); o.stop(t0+1.7);
+  });
+}
+/* ---- 電影特效基礎：粒子上限/低效能自動減量、光暈 sprite ---- */
+var ONMYO_FX_MUL=(function(){
+  var cores=(typeof navigator!=='undefined' && navigator.hardwareConcurrency)||8;
+  var touch=typeof document!=='undefined' && document.body &&
+    document.body.classList.contains('touch');
+  return (cores<=4 || touch) ? 0.55 : 1;
+})();
+function onmyoBurst(x,y,z,count,color,speed,life,grav,up){
+  burst(x,y,z,Math.max(2,Math.round(count*ONMYO_FX_MUL)),color,speed,life,grav,up);
+}
+var _glowTex=null;
+function glowTexture(){
+  if (_glowTex) return _glowTex;
+  var c=document.createElement('canvas'); c.width=128; c.height=128;
+  var g=c.getContext('2d');
+  var grad=g.createRadialGradient(64,64,2,64,64,64);
+  grad.addColorStop(0,'rgba(255,255,255,1)');
+  grad.addColorStop(0.35,'rgba(255,255,255,.45)');
+  grad.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=grad; g.fillRect(0,0,128,128);
+  _glowTex=new THREE.CanvasTexture(c);
+  return _glowTex;
+}
+function makeGlow(color,size,opacity){
+  var mat=new THREE.SpriteMaterial({ map:glowTexture(), color:color,
+    transparent:true, opacity:opacity, depthWrite:false,
+    blending:THREE.AdditiveBlending });
+  mat.userData={ baseOp:opacity };
+  var sp=new THREE.Sprite(mat);
+  sp.scale.set(size,size,1);
+  return sp;
+}
+function onmyoSetGroupOpacity(grp,op,restore){
+  (function walk(o){
+    if (o.material && !o.isSprite){
+      if (o.material.userData && o.material.userData._origT===undefined)
+        o.material.userData._origT=!!o.material.transparent;
+      o.material.transparent=restore
+        ? !!(o.material.userData && o.material.userData._origT) : true;
+      o.material.opacity=op;
+    }
+    (o.children||[]).forEach(walk);
+  })(grp);
+}
+function onmyoVignettePulse(){ onmyo.vigT=1; }
+function updateOnmyoFx(dt){
+  /* 畫面閃光/邊緣光暈衰減 */
+  if (onmyo.flashT>0){
+    onmyo.flashT=Math.max(0,onmyo.flashT-dt*2.4);
+    var fl=$('onmyoFlash'); if (fl) fl.style.opacity=onmyo.flashT;
+  }
+  if (onmyo.vigT>0){
+    onmyo.vigT=Math.max(0,onmyo.vigT-dt*0.75);
+    var vg=$('onmyoVignette'); if (vg) vg.style.opacity=onmyo.vigT*0.9;
+  }
+  /* 式神凝聚成形：半透明 -> 實體 */
+  if (onmyo.fadeT>0){
+    onmyo.fadeT=Math.max(0,onmyo.fadeT-dt);
+    var op=1-onmyo.fadeT/0.95;
+    if (onmyo.fox) onmyoSetGroupOpacity(onmyo.fox.group,op,onmyo.fadeT<=0);
+    if (onmyo.paper) onmyoSetGroupOpacity(onmyo.paper.group,op,onmyo.fadeT<=0);
+  }
+  /* 符咒殘影 */
+  for (var i=onmyo.afterimages.length-1;i>=0;i--){
+    var ai=onmyo.afterimages[i];
+    ai.t-=dt;
+    ai.mesh.children.forEach(function(m){
+      if (m.material) m.material.opacity=Math.max(0,0.45*ai.t/0.28);
+    });
+    if (ai.t<=0){ scene.remove(ai.mesh); onmyo.afterimages.splice(i,1); }
+  }
+  /* 召喚法陣/光柱/花瓣、爆炸光暈擴散 */
+  for (var j=onmyo.fx.length-1;j>=0;j--){
+    var f=onmyo.fx[j];
+    f.t+=dt;
+    if (f.kind==='summon'){
+      var k=clamp(f.t/f.dur,0,1);
+      var ease=1-Math.pow(1-k,3);
+      f.plane.scale.setScalar(0.25+ease*0.95);
+      f.plane.material.opacity=0.95*Math.sin(Math.min(1,k*1.15)*Math.PI*0.5)*(1-k*k*0.85);
+      f.group.rotation.y+=dt*(2.6*(1-k)+0.5);
+      f.pillar.material.opacity=0.30*Math.sin(k*Math.PI);
+      f.pillar.scale.set(1,0.4+ease*0.6,1);
+      f.petals.forEach(function(pt){
+        pt.angle+=dt*pt.spin;
+        pt.y+=dt*pt.rise;
+        pt.mesh.position.set(
+          f.pos.x+Math.cos(pt.angle)*pt.radius,
+          f.pos.y+pt.y,
+          f.pos.z+Math.sin(pt.angle)*pt.radius);
+        pt.mesh.rotation.x+=dt*3.1; pt.mesh.rotation.y+=dt*4.3;
+        pt.mesh.material.opacity=0.9*(1-k);
+      });
+      if (Math.random()<0.7)
+        onmyoBurst(f.pos.x+rand(-2.4,2.4),f.pos.y+0.2,f.pos.z+rand(-2.4,2.4),
+          3,0xffb03a,0.7,0.8,-3.2,1.8);
+    } else if (f.kind==='boomGlow'){
+      var k2=clamp(f.t/f.dur,0,1);
+      var sc=2.5+k2*9;
+      f.sprite.scale.set(sc,sc,1);
+      f.sprite.material.opacity=0.75*(1-k2);
+    }
+    if (f.t>=f.dur){
+      if (f.cleanup) f.cleanup();
+      scene.remove(f.group||f.sprite);
+      onmyo.fx.splice(j,1);
+    }
+  }
+}
+/* ---- 紙人符咒 canvas texture：雲篆天書（無可讀中文） ---- */
+function onmyoSeedRand(seed){
+  var s=seed>>>0;
+  return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; };
+}
+/* 一個雲篆字：連綿雲氣筆畫＋星斗點，像古代符籙的天書 */
+function drawCloudGlyph(g,cx,cy,w,h,rnd,color){
+  g.strokeStyle=color; g.lineCap='round';
+  var strokes=3+Math.floor(rnd()*3);
+  for (var i=0;i<strokes;i++){
+    g.lineWidth=2.2+rnd()*2.4;
+    var x=cx-w/2+rnd()*w*0.3, y=cy-h/2+(i+0.5)*(h/strokes)+rand(-2,2);
+    g.beginPath(); g.moveTo(x,y);
+    var segs=2+Math.floor(rnd()*3);
+    for (var j=0;j<segs;j++){
+      var nx=x+(w*0.55)/segs+rand(-3,5), ny=y+rand(-h*0.16,h*0.16);
+      g.quadraticCurveTo(x+rand(2,10), y+rand(-9,9), nx, ny);
+      x=nx; y=ny;
+    }
+    g.stroke();
+    if (rnd()<0.55){ /* 雲頭捲 */
+      g.beginPath();
+      g.arc(x+4,y-3,3.5+rnd()*3,Math.PI*0.2,Math.PI*1.9);
+      g.stroke();
+    }
+  }
+  if (rnd()<0.7){ /* 星斗點 */
+    g.fillStyle=color;
+    g.beginPath(); g.arc(cx+rand(-w/3,w/3),cy-h/2-3,2.4,0,Math.PI*2); g.fill();
+  }
+}
+function drawPentagram(g,cx,cy,r,color,lw){
+  var pts=[];
+  for (var i=0;i<5;i++){
+    var a=-Math.PI/2+i*Math.PI*2/5;
+    pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
+  }
+  g.strokeStyle=color; g.lineWidth=lw; g.lineJoin='round';
+  g.beginPath();
+  var order=[0,2,4,1,3,0];
+  for (var j=0;j<order.length;j++){
+    var p=pts[order[j]];
+    if (j===0) g.moveTo(p[0],p[1]); else g.lineTo(p[0],p[1]);
+  }
+  g.stroke();
+  g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.stroke();
+}
+var _paperTex=null, _barrierTex=null;
+function paperDollTexture(){
+  if (_paperTex) return _paperTex;
+  var c=document.createElement('canvas'); c.width=256; c.height=320;
+  var g=c.getContext('2d'), rnd=onmyoSeedRand(20261225);
+  /* 十字紙人輪廓：圓頭＋橫臂＋尖尾 */
+  g.beginPath();
+  g.arc(128,52,40,Math.PI*0.95,Math.PI*2.05);          /* 圓頭 */
+  g.lineTo(238,108); g.lineTo(244,150); g.lineTo(168,158);  /* 右臂 */
+  g.lineTo(150,300); g.lineTo(128,316); g.lineTo(106,300);  /* 尖尾 */
+  g.lineTo(88,158); g.lineTo(12,150); g.lineTo(18,108);     /* 左臂 */
+  g.closePath();
+  g.fillStyle='#f4ead0'; g.fill();
+  g.strokeStyle='#8a6d3b'; g.lineWidth=3; g.stroke();
+  g.save(); g.clip();
+  /* 紙紋舊痕 */
+  for (var i=0;i<26;i++){
+    g.fillStyle='rgba(160,125,70,'+(0.04+rnd()*0.07)+')';
+    g.beginPath();
+    g.ellipse(rnd()*256,rnd()*320,6+rnd()*26,4+rnd()*14,rnd()*3,0,Math.PI*2);
+    g.fill();
+  }
+  /* 頭部：紅五芒星 */
+  drawPentagram(g,128,52,26,'#c0271c',3.2);
+  /* 橫臂星斗點線 */
+  g.strokeStyle='rgba(60,50,90,.75)'; g.lineWidth=1.6;
+  var stars=[[34,128],[62,116],[88,132],[168,132],[194,116],[222,128]];
+  g.beginPath();
+  stars.forEach(function(p,i){ if(i===0)g.moveTo(p[0],p[1]); else g.lineTo(p[0],p[1]); });
+  g.stroke();
+  g.fillStyle='#3c325a';
+  stars.forEach(function(p){ g.beginPath(); g.arc(p[0],p[1],3,0,Math.PI*2); g.fill(); });
+  /* 中央一列雲篆天書 */
+  for (var k=0;k<4;k++)
+    drawCloudGlyph(g,128,178+k*34,54,30,rnd,k%2?'#33302a':'#5a1f16');
+  /* 紅印紋（古篆刻紋，不可讀） */
+  g.fillStyle='rgba(192,39,28,.88)';
+  g.fillRect(150,262,34,34);
+  g.strokeStyle='#f4ead0'; g.lineWidth=2.4;
+  for (var m=0;m<3;m++){
+    g.beginPath();
+    g.moveTo(155,270+m*9);
+    g.quadraticCurveTo(167,264+m*9,179,270+m*9);
+    g.stroke();
+  }
+  g.restore();
+  _paperTex=new THREE.CanvasTexture(c);
+  _paperTex.anisotropy=4;
+  return _paperTex;
+}
+function barrierTexture(){
+  if (_barrierTex) return _barrierTex;
+  var c=document.createElement('canvas'); c.width=512; c.height=512;
+  var g=c.getContext('2d'), rnd=onmyoSeedRand(777);
+  var cx=256, cy=256;
+  g.strokeStyle='#ff3b2a'; g.shadowColor='#ff2a18'; g.shadowBlur=14;
+  g.lineWidth=7; g.beginPath(); g.arc(cx,cy,238,0,Math.PI*2); g.stroke();
+  g.lineWidth=3; g.beginPath(); g.arc(cx,cy,196,0,Math.PI*2); g.stroke();
+  g.lineWidth=3; g.beginPath(); g.arc(cx,cy,150,0,Math.PI*2); g.stroke();
+  drawPentagram(g,cx,cy,196,'#ff4633',6);
+  drawPentagram(g,cx,cy,74,'#ffb03a',4);
+  /* 符文環：兩圈之間一圈雲篆 */
+  g.shadowBlur=8;
+  for (var i=0;i<16;i++){
+    var a=i/16*Math.PI*2;
+    g.save();
+    g.translate(cx+Math.cos(a)*172, cy+Math.sin(a)*172);
+    g.rotate(a+Math.PI/2);
+    drawCloudGlyph(g,0,0,34,30,rnd,'#ffd9c9');
+    g.restore();
+  }
+  /* 五角星斗點 */
+  g.fillStyle='#ffe9a8';
+  for (var j=0;j<5;j++){
+    var a2=-Math.PI/2+j*Math.PI*2/5;
+    g.beginPath();
+    g.arc(cx+Math.cos(a2)*196,cy+Math.sin(a2)*196,8,0,Math.PI*2);
+    g.fill();
+  }
+  _barrierTex=new THREE.CanvasTexture(c);
+  _barrierTex.anisotropy=4;
+  return _barrierTex;
+}
+/* 十字紙人模型：正反兩面各一張紙，背面不鏡像 */
+function makePaperDoll(scale){
+  var grp=new THREE.Group();
+  var mat=new THREE.MeshBasicMaterial({ map:paperDollTexture(),
+    transparent:true, alphaTest:0.08, side:THREE.FrontSide });
+  var geo=new THREE.PlaneGeometry(0.62,0.78);
+  var front=new THREE.Mesh(geo,mat); front.position.z=0.004;
+  var back=new THREE.Mesh(geo,mat);
+  back.rotation.y=Math.PI; back.position.z=-0.004;
+  grp.add(front); grp.add(back);
+  grp.scale.setScalar(scale||1);
+  return grp;
+}
+/* 白狐式神：白身/頭/尖耳/蓬鬆大尾巴，紅繩鈴鐺 */
+function makeFox(){
+  var grp=new THREE.Group();
+  var white=new THREE.MeshStandardMaterial({ color:0xf6f2e8, roughness:0.85,
+    emissive:0x2a3448, emissiveIntensity:0.35 });
+  var cream=new THREE.MeshStandardMaterial({ color:0xe8dcc4, roughness:0.9 });
+  var dark=new THREE.MeshStandardMaterial({ color:0x2b2b33, roughness:0.6 });
+  var body=new THREE.Mesh(new THREE.SphereGeometry(0.34,18,14),white);
+  body.scale.set(0.82,0.78,1.35); body.position.y=0.52; body.castShadow=true;
+  grp.add(body);
+  var chest=new THREE.Mesh(new THREE.SphereGeometry(0.27,16,12),cream);
+  chest.scale.set(0.9,0.95,0.9); chest.position.set(0,0.56,0.34); grp.add(chest);
+  var head=new THREE.Group(); head.position.set(0,0.82,0.52); grp.add(head);
+  var skull=new THREE.Mesh(new THREE.SphereGeometry(0.24,18,14),white);
+  skull.scale.set(0.92,0.88,1.0); skull.castShadow=true; head.add(skull);
+  var snout=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.34,12),cream);
+  snout.rotation.x=Math.PI/2; snout.position.set(0,-0.05,0.30); head.add(snout);
+  var nose=new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8),dark);
+  nose.position.set(0,-0.03,0.47); head.add(nose);
+  [-1,1].forEach(function(sgn){
+    var ear=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.34,10),white);
+    ear.position.set(sgn*0.14,0.28,-0.03); ear.rotation.z=-sgn*0.18;
+    ear.castShadow=true; head.add(ear);
+    var inner=new THREE.Mesh(new THREE.ConeGeometry(0.055,0.20,8),
+      new THREE.MeshStandardMaterial({ color:0xe8a0a8, roughness:0.8 }));
+    inner.position.set(sgn*0.14,0.26,0.03); inner.rotation.z=-sgn*0.18;
+    head.add(inner);
+    var eye=new THREE.Mesh(new THREE.SphereGeometry(0.038,10,8),
+      new THREE.MeshBasicMaterial({ color:0x35c8e8 }));
+    eye.position.set(sgn*0.11,0.05,0.20); head.add(eye);
+  });
+  /* 紅繩＋鈴鐺 */
+  var collar=new THREE.Mesh(new THREE.TorusGeometry(0.20,0.035,8,20),
+    new THREE.MeshStandardMaterial({ color:0xc0271c, roughness:0.6 }));
+  collar.position.set(0,0.68,0.44); collar.rotation.x=Math.PI/2.4; grp.add(collar);
+  var bell=new THREE.Mesh(new THREE.SphereGeometry(0.06,12,10),
+    new THREE.MeshStandardMaterial({ color:0xffd23e, roughness:0.3, metalness:0.7,
+      emissive:0x6a4a00, emissiveIntensity:0.6 }));
+  bell.position.set(0,0.50,0.58); grp.add(bell);
+  /* 蓬鬆大尾巴：三段球往上捲，尾尖一點紅 */
+  var tail=new THREE.Group(); tail.position.set(0,0.58,-0.42); grp.add(tail);
+  var tailSegs=[[0,0.02,-0.16,0.20],[0,0.20,-0.30,0.26],[0,0.44,-0.34,0.30],[0,0.68,-0.26,0.24]];
+  tailSegs.forEach(function(t,i){
+    var seg=new THREE.Mesh(new THREE.SphereGeometry(t[3],14,12),
+      i===tailSegs.length-1
+        ? new THREE.MeshStandardMaterial({ color:0xf3d9d2, roughness:0.9,
+            emissive:0x571a12, emissiveIntensity:0.4 })
+        : white);
+    seg.position.set(t[0],t[1],t[2]); seg.scale.set(0.85,1.15,0.85);
+    seg.castShadow=true; tail.add(seg);
+  });
+  var legs=[];
+  [[-0.16,0.30],[0.16,0.30],[-0.16,-0.32],[0.16,-0.32]].forEach(function(p){
+    var leg=new THREE.Group(); leg.position.set(p[0],0.42,p[1]); grp.add(leg);
+    var limb=new THREE.Mesh(new THREE.CylinderGeometry(0.065,0.05,0.42,10),white);
+    limb.position.y=-0.21; limb.castShadow=true; leg.add(limb);
+    var paw=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,8),cream);
+    paw.scale.set(1,0.6,1.3); paw.position.set(0,-0.42,0.03); leg.add(paw);
+    legs.push(leg);
+  });
+  return { group:grp, parts:{ head:head, tail:tail, legs:legs, body:body } };
+}
+/* ---- 傷害結算：客人以 monsterHit 回報房主，擊殺歸玩家 ---- */
+function onmyoDamage(e,dmg,point){
+  if (!e || e.state!=='alive') return;
+  if (game.netOnline && !game.netHost && game.playMode==='coop'){
+    GameNet.sendGameEvent({ t:'monsterHit', id:e.netId,
+      dmg:godOneHitDmg(e,dmg), head:false,
+      point:[point.x,point.y,point.z] });
+  } else {
+    damageEnemy(e,dmg,false,point,'player');   /* 一擊必殺在裡面套用 */
+  }
+}
+function onmyoNearestEnemy(fromPos,maxDist){
+  var best=null, bestD2=maxDist*maxDist;
+  for (var i=0;i<enemies.length;i++){
+    var e=enemies[i];
+    if (e.state!=='alive') continue;
+    var p=e.group.position;
+    var dx=p.x-fromPos.x, dz=p.z-fromPos.z, d2=dx*dx+dz*dz;
+    if (d2<bestD2){ bestD2=d2; best=e; }
+  }
+  return best;
+}
+function onmyoSummonFx(pos){
+  onmyoBurst(pos.x,pos.y+0.8,pos.z,22,0xf4ead0,2.2,0.7,1.5,1.6);   /* 紙片 */
+  onmyoBurst(pos.x,pos.y+0.8,pos.z,14,0xff5c48,2.6,0.5,1,1.8);
+  onmyoBurst(pos.x,pos.y+0.5,pos.z,12,0x9fd8ff,1.8,0.8,-1,1.2);    /* 煙霧靈光 */
+}
+function summonShikigami(){
+  if (onmyo.summoned) return;
+  onmyo.summoned=true;
+  var fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+  var rx=Math.cos(player.yaw), rz=-Math.sin(player.yaw);
+  var fox=makeFox();
+  fox.group.position.set(player.pos.x-rx*1.6-fx*0.6, player.pos.y,
+    player.pos.z-rz*1.6-fz*0.6);
+  fox.atkT=0.6; fox.biteT=0; fox.walkT=0; fox.lungeT=0;
+  var foxGlow=makeGlow(0x6fc4ff,1.5,0.35);
+  foxGlow.position.set(0,0.75,0.1); fox.group.add(foxGlow);
+  scene.add(fox.group); onmyo.fox=fox;
+  var paperGrp=makePaperDoll(1.5);
+  paperGrp.position.set(player.pos.x+rx*1.5, player.pos.y+2.1,
+    player.pos.z+rz*1.5);
+  var paperGlow=makeGlow(0xff8a5c,1.7,0.4);
+  paperGrp.add(paperGlow);
+  scene.add(paperGrp);
+  onmyo.paper={ group:paperGrp, atkT:0.9, bobT:rand(0,6) };
+  /* 電影召喚：地面五芒星法陣旋轉浮現、光柱沖天、紙片櫻花瓣飛舞，
+     式神在光柱中由半透明凝聚成形 */
+  var sPos=new THREE.Vector3(player.pos.x,player.pos.y,player.pos.z);
+  var sGrp=new THREE.Group();
+  sGrp.position.set(sPos.x,sPos.y+0.07,sPos.z);
+  var sPlane=new THREE.Mesh(new THREE.PlaneGeometry(7.6,7.6),
+    new THREE.MeshBasicMaterial({ map:barrierTexture(), transparent:true,
+      opacity:0, depthWrite:false, side:THREE.DoubleSide }));
+  sPlane.rotation.x=-Math.PI/2;
+  sGrp.add(sPlane);
+  var sPillar=new THREE.Mesh(
+    new THREE.CylinderGeometry(2.6,3.4,9,28,1,true),
+    new THREE.MeshBasicMaterial({ color:0xffd9a0, transparent:true,
+      opacity:0, depthWrite:false, side:THREE.DoubleSide,
+      blending:THREE.AdditiveBlending }));
+  sPillar.position.y=4.5;
+  sGrp.add(sPillar);
+  scene.add(sGrp);
+  var petals=[];
+  var petalCount=Math.round(26*ONMYO_FX_MUL);
+  for (var pi=0;pi<petalCount;pi++){
+    var petal=new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.22),
+      new THREE.MeshBasicMaterial({
+        color:pi%3===0?0xf4ead0:(pi%3===1?0xffb7c9:0xffe3ec),
+        transparent:true, opacity:0.9, side:THREE.DoubleSide,
+        depthWrite:false }));
+    scene.add(petal);
+    petals.push({ mesh:petal, angle:rand(0,Math.PI*2),
+      radius:rand(0.8,3.1), y:rand(0,2.6), spin:rand(1.6,3.4),
+      rise:rand(0.9,1.9) });
+  }
+  /* 花瓣掛在 fx 群組外以世界座標飛舞，結束時一併移除 */
+  onmyo.fx.push({ kind:'summon', group:sGrp, plane:sPlane, pillar:sPillar,
+    petals:petals, pos:sPos, t:0, dur:1.5,
+    cleanup:function(){ petals.forEach(function(pt){ scene.remove(pt.mesh); }); } });
+  onmyo.fadeT=0.95;
+  onmyoSetGroupOpacity(fox.group,0.05,false);
+  onmyoSetGroupOpacity(paperGrp,0.05,false);
+  onmyoSummonFx(fox.group.position);
+  onmyoSummonFx(paperGrp.position);
+  onmyoSfxSummon();
+  onmyoChant();
+  onmyoVignettePulse();
+  if (!reducedMotion) game.shake=Math.min(0.5,game.shake+0.16);
+  scorePop('式神召喚 · 白狐與紙人',false);
+}
+function despawnShikigami(fx){
+  if (!onmyo.summoned) return;
+  onmyo.summoned=false;
+  [onmyo.fox,onmyo.paper].forEach(function(s){
+    if (!s) return;
+    if (fx) onmyoSummonFx(s.group.position);
+    scene.remove(s.group);
+  });
+  onmyo.fox=null; onmyo.paper=null;
+  if (game.netOnline)
+    GameNet.sendGameEvent({ t:'onmyoShikigami', gone:true });
+}
+/* 狐火/小符咒彈：微追蹤投射物 */
+function spawnOnmyoProjectile(kind,from,target,dmg){
+  var mesh;
+  if (kind==='foxfire'){
+    mesh=new THREE.Group();
+    var core=new THREE.Mesh(new THREE.SphereGeometry(0.13,12,10),
+      new THREE.MeshBasicMaterial({ color:0xd8f4ff }));
+    var halo=new THREE.Mesh(new THREE.SphereGeometry(0.24,12,10),
+      new THREE.MeshBasicMaterial({ color:0x3fa8ff, transparent:true,
+        opacity:0.45, depthWrite:false }));
+    mesh.add(core); mesh.add(halo);
+  } else {
+    mesh=makePaperDoll(0.55);
+  }
+  mesh.add(makeGlow(kind==='foxfire'?0x6fc4ff:0xffb03a,
+    kind==='foxfire'?1.15:0.85, kind==='foxfire'?0.75:0.6));
+  mesh.position.copy(from);
+  scene.add(mesh);
+  var tp=target.group.position;
+  var vel=new THREE.Vector3(tp.x-from.x,(tp.y+1.1*target.cfg.scale)-from.y,tp.z-from.z)
+    .normalize().multiplyScalar(kind==='foxfire'?17:20);
+  onmyo.projectiles.push({ mesh:mesh, vel:vel, target:target, dmg:dmg,
+    kind:kind, life:2.6, trailT:0 });
+}
+function updateOnmyoProjectiles(dt){
+  for (var i=onmyo.projectiles.length-1;i>=0;i--){
+    var pr=onmyo.projectiles[i], p=pr.mesh.position;
+    pr.life-=dt;
+    if (pr.target && pr.target.state==='alive'){
+      var tp=pr.target.group.position;
+      var want=new THREE.Vector3(tp.x-p.x,(tp.y+1.1*pr.target.cfg.scale)-p.y,tp.z-p.z);
+      var d=want.length();
+      if (d<0.85*pr.target.cfg.scale+0.35){
+        onmyoBurst(p.x,p.y,p.z,16,pr.kind==='foxfire'?0x6fc4ff:0xff8a5c,3,0.4,2,1);
+        onmyoBurst(p.x,p.y,p.z,8,0xf4ead0,2,0.5,3,1);
+        onmyoDamage(pr.target,pr.dmg,p.clone());
+        scene.remove(pr.mesh); onmyo.projectiles.splice(i,1);
+        continue;
+      }
+      want.normalize().multiplyScalar(pr.kind==='foxfire'?17:20);
+      pr.vel.lerp(want,1-Math.exp(-dt*5.5));
+    }
+    p.addScaledVector(pr.vel,dt);
+    if (pr.kind==='paper'){
+      pr.mesh.rotation.y+=dt*14; pr.mesh.rotation.x+=dt*9;
+      pr.trailT-=dt;
+      if (pr.trailT<=0){
+        pr.trailT=0.035;
+        onmyoBurst(p.x,p.y,p.z,2,0xffb03a,0.4,0.4,0.5,0.2);
+      }
+    } else {
+      pr.trailT-=dt;
+      if (pr.trailT<=0){
+        pr.trailT=0.03;
+        onmyoBurst(p.x,p.y,p.z,2,0x6fc4ff,0.5,0.4,-1.5,0.6);
+      }
+    }
+    if (pr.life<=0 || p.y<0.05){
+      onmyoBurst(p.x,Math.max(0.1,p.y),p.z,8,pr.kind==='foxfire'?0x6fc4ff:0xf4ead0,1.6,0.4,2,1);
+      scene.remove(pr.mesh); onmyo.projectiles.splice(i,1);
+    }
+  }
+}
+/* ---- 符咒投擲 ---- */
+function throwTalisman(){
+  if (!onmyoActive() || game.mode!=='playing' || player.hp<=0) return;
+  if (surv && surv.bagOpen) return;
+  if (onmyo.talismanCd>0){
+    scorePop('符咒冷卻中 '+Math.ceil(onmyo.talismanCd)+'s',false);
+    sfx.empty(); return;
+  }
+  onmyo.talismanCd=3;
+  var aimYaw=player.yaw+recoilYaw, aimPitch=player.pitch+recoilPitch;
+  var dir=new THREE.Vector3(
+    -Math.sin(aimYaw)*Math.cos(aimPitch), Math.sin(aimPitch),
+    -Math.cos(aimYaw)*Math.cos(aimPitch));
+  var from=new THREE.Vector3(player.pos.x,player.pos.y+eyeHeight(),player.pos.z)
+    .addScaledVector(dir,0.7);
+  var vel=dir.clone().multiplyScalar(26); vel.y+=2.2;
+  var mesh=makePaperDoll(0.9);
+  mesh.add(makeGlow(0xffc060,1.5,0.65));
+  mesh.position.copy(from); scene.add(mesh);
+  onmyo.talismans.push({ mesh:mesh, vel:vel, state:'fly', stickT:0,
+    enemy:null, off:new THREE.Vector3(), remote:false, life:4, trailT:0 });
+  onmyoSfxThrow();
+  if (game.netOnline)
+    GameNet.sendGameEvent({ t:'onmyoTalisman',
+      from:[from.x,from.y,from.z], vel:[vel.x,vel.y,vel.z] });
+  updateOnmyoButtons(); updateOnmyoHudText();
+}
+function spawnRemoteTalisman(m){
+  if (game.playMode==='pvp') return;
+  var mesh=makePaperDoll(0.9);
+  mesh.add(makeGlow(0xffc060,1.5,0.65));
+  mesh.position.set(m.from[0],m.from[1],m.from[2]);
+  scene.add(mesh);
+  onmyo.talismans.push({ mesh:mesh,
+    vel:new THREE.Vector3(m.vel[0],m.vel[1],m.vel[2]),
+    state:'fly', stickT:0, enemy:null, off:new THREE.Vector3(),
+    remote:true, life:4, trailT:0 });
+  onmyoSfxThrow();
+}
+function onmyoBoomVisual(pos){
+  onmyoBurst(pos.x,pos.y,pos.z,40,0xff7a1a,6.2,0.65,3,2.4);      /* 火焰 */
+  onmyoBurst(pos.x,pos.y,pos.z,24,0xffd23e,4.4,0.5,2,2);
+  onmyoBurst(pos.x,pos.y,pos.z,20,0x9fd8ff,5.2,0.4,0,1.2);        /* 雷電 */
+  onmyoBurst(pos.x,pos.y,pos.z,18,0xf4ead0,3.4,0.9,5,2.2);        /* 紙片 */
+  onmyoBurst(pos.x,pos.y,pos.z,14,0x555c66,2.4,1.0,-1,2.0);       /* 煙 */
+  var ring=new THREE.Mesh(new THREE.RingGeometry(0.3,0.6,40),
+    new THREE.MeshBasicMaterial({ color:0xff5c48, transparent:true,
+      opacity:0.9, side:THREE.DoubleSide, depthWrite:false }));
+  ring.rotation.x=-Math.PI/2;
+  ring.position.set(pos.x,Math.max(0.07,pos.y-0.5),pos.z);
+  scene.add(ring);
+  shockwaves.push({ mesh:ring, t:0 });
+  var ring2=new THREE.Mesh(new THREE.RingGeometry(0.2,0.42,40),
+    new THREE.MeshBasicMaterial({ color:0xffd23e, transparent:true,
+      opacity:0.95, side:THREE.DoubleSide, depthWrite:false }));
+  ring2.rotation.x=-Math.PI/2;
+  ring2.position.set(pos.x,Math.max(0.09,pos.y-0.3),pos.z);
+  scene.add(ring2);
+  shockwaves.push({ mesh:ring2, t:-0.08 });
+  var boomGlow=makeGlow(0xffa050,2.5,0.75);
+  boomGlow.position.copy(pos);
+  scene.add(boomGlow);
+  onmyo.fx.push({ kind:'boomGlow', sprite:boomGlow, t:0, dur:0.42 });
+  var dCam=camera.position.distanceTo(pos);
+  if (dCam<26 && !reducedMotion)
+    onmyo.flashT=Math.max(onmyo.flashT,clamp(0.5-dCam*0.018,0.08,0.5));
+  onmyoSfxBoom(dCam);
+  if (!reducedMotion)
+    game.shake=Math.min(0.8,game.shake+clamp(1.5-dCam*0.08,0,0.5));
+}
+function explodeTalisman(t){
+  var pos=t.mesh.position.clone();
+  scene.remove(t.mesh);
+  if (t.remote) return;   /* 遠端爆炸視覺由擲符者的 onmyoTalismanBoom 事件呈現，避免重複 */
+  onmyoBoomVisual(pos);
+  if (game.netOnline)
+    GameNet.sendGameEvent({ t:'onmyoTalismanBoom', pos:[pos.x,pos.y,pos.z] });
+  alertNoise(40);
+  var radius=4;
+  enemies.forEach(function(e){
+    if (e.state!=='alive') return;
+    var ep=e.group.position;
+    var dx=ep.x-pos.x, dy=(ep.y+1.0*e.cfg.scale)-pos.y, dz=ep.z-pos.z;
+    var d=Math.sqrt(dx*dx+dy*dy+dz*dz);
+    if (d<radius+e.cfg.scale*0.4){
+      var k=clamp(1-d/radius,0,1);
+      var dmg=25+55*k;                       /* 中心 80、邊緣 25 */
+      var kb=clamp(6*k,1.2,6);
+      var hd=Math.sqrt(dx*dx+dz*dz)||0.01;
+      e.kbX=(e.kbX||0)+dx/hd*kb; e.kbZ=(e.kbZ||0)+dz/hd*kb;
+      scorePop('符咒爆發 -'+Math.round(dmg),false);
+      onmyoDamage(e,dmg,new THREE.Vector3(ep.x,ep.y+1.1*e.cfg.scale,ep.z));
+    }
+  });
+}
+function updateTalismans(dt){
+  for (var i=onmyo.talismans.length-1;i>=0;i--){
+    var t=onmyo.talismans[i], p=t.mesh.position;
+    t.life-=dt;
+    if (t.state==='stuck'){
+      if (t.enemy && t.enemy.state==='alive')
+        p.copy(t.enemy.group.position).add(t.off);
+      t.mesh.rotation.z+=dt*3;
+      /* 黏住瞬間符文亮起脈動，越接近爆發閃越快 */
+      var pulse=1+Math.sin(game.time*(14+(0.6-t.stickT)*26))*0.16;
+      t.mesh.scale.setScalar(0.9*pulse);
+      t.mesh.children.forEach(function(ch){
+        if (ch.isSprite){
+          var gs=1.5*(1.25+(0.6-t.stickT)*1.6)*pulse;
+          ch.scale.set(gs,gs,1);
+        }
+      });
+      if (Math.random()<0.6)
+        onmyoBurst(p.x,p.y,p.z,2,0xffb03a,0.8,0.35,-2,0.8);   /* 引信火花 */
+      t.stickT-=dt;
+      if (t.stickT<=0 || t.life<=0){
+        explodeTalisman(t);
+        onmyo.talismans.splice(i,1);
+      }
+      continue;
+    }
+    t.vel.y-=9.5*dt;
+    p.addScaledVector(t.vel,dt);
+    t.mesh.rotation.y+=dt*16; t.mesh.rotation.x+=dt*11;
+    /* 金色/硃砂光尾跡＋殘影（上限 26，同屏不卡） */
+    if (Math.random()<0.9)
+      onmyoBurst(p.x,p.y,p.z,2,Math.random()<0.5?0xffc060:0xff5c48,
+        0.5,0.45,0.5,0.2);
+    t.trailT-=dt;
+    if (t.trailT<=0 && onmyo.afterimages.length<26){
+      t.trailT=0.03;
+      var ghost=makePaperDoll(0.9);
+      ghost.position.copy(p);
+      ghost.rotation.x=t.mesh.rotation.x;
+      ghost.rotation.y=t.mesh.rotation.y;
+      ghost.rotation.z=t.mesh.rotation.z;
+      ghost.children.forEach(function(m){
+        if (m.material){
+          m.material=m.material.clone();
+          m.material.transparent=true; m.material.opacity=0.45;
+          m.material.color=new THREE.Color(0xffd9a0);
+          m.material.depthWrite=false;
+        }
+      });
+      scene.add(ghost);
+      onmyo.afterimages.push({ mesh:ghost, t:0.28 });
+    }
+    var stuck=false;
+    for (var j=0;j<enemies.length;j++){
+      var e=enemies[j];
+      if (e.state!=='alive') continue;
+      var ep=e.group.position;
+      var dx=p.x-ep.x, dy=p.y-(ep.y+1.05*e.cfg.scale), dz=p.z-ep.z;
+      if (dx*dx+dy*dy+dz*dz < Math.pow(0.95*e.cfg.scale+0.3,2)){
+        t.enemy=e;
+        t.off.set(p.x-ep.x,p.y-ep.y,p.z-ep.z);
+        stuck=true; break;
+      }
+    }
+    if (!stuck){
+      for (var k=0;k<colliders.length;k++){
+        var c=colliders[k];
+        if (p.x>c.x1&&p.x<c.x2&&p.z>c.z1&&p.z<c.z2&&p.y>0&&p.y<c.h){
+          stuck=true; break;
+        }
+      }
+    }
+    if (!stuck && p.y<=0.08){ p.y=0.08; stuck=true; }
+    if (stuck){
+      t.state='stuck'; t.stickT=0.6;
+      t.mesh.rotation.x=0; t.mesh.rotation.y=player.yaw;
+      onmyoBell(0.7);
+    } else if (t.life<=0){
+      explodeTalisman(t);
+      onmyo.talismans.splice(i,1);
+    }
+  }
+}
+/* ---- 五芒星結界 ---- */
+function castBarrier(){
+  if (!onmyoActive() || game.mode!=='playing' || player.hp<=0) return;
+  if (surv && surv.bagOpen) return;
+  if (onmyo.barrierCd>0){
+    scorePop('結界冷卻中 '+Math.ceil(onmyo.barrierCd)+'s',false);
+    sfx.empty(); return;
+  }
+  onmyo.barrierCd=12;
+  var pos=new THREE.Vector3(player.pos.x,player.pos.y,player.pos.z);
+  var guestCoop=game.netOnline && !game.netHost && game.playMode==='coop';
+  /* 客人展開：本地只視覺，房主收到事件後套用減速＋傷害（擊殺歸客人） */
+  spawnBarrier(pos, guestCoop ? null : 'player', godOpt('onehit'));
+  if (game.netOnline)
+    GameNet.sendGameEvent({ t:'onmyoBarrier',
+      pos:[pos.x,pos.y,pos.z], onehit:godOpt('onehit') });
+  scorePop('五芒星結界 · 束縛',false);
+  updateOnmyoButtons(); updateOnmyoHudText();
+}
+function spawnBarrier(pos,owner,onehit){
+  if (game.playMode==='pvp') return;
+  var grp=new THREE.Group();
+  grp.position.set(pos.x,pos.y+0.06,pos.z);
+  var plane=new THREE.Mesh(new THREE.PlaneGeometry(11.4,11.4),
+    new THREE.MeshBasicMaterial({ map:barrierTexture(), transparent:true,
+      opacity:0, depthWrite:false, side:THREE.DoubleSide }));
+  plane.rotation.x=-Math.PI/2;
+  grp.add(plane);
+  var pillar=new THREE.Mesh(
+    new THREE.CylinderGeometry(5.5,5.5,5.5,36,1,true),
+    new THREE.MeshBasicMaterial({ color:0xff4633, transparent:true,
+      opacity:0.16, depthWrite:false, side:THREE.DoubleSide,
+      blending:THREE.AdditiveBlending }));
+  pillar.position.y=2.75;
+  grp.add(pillar);
+  scene.add(grp);
+  onmyo.barriers.push({ group:grp, plane:plane, pillar:pillar,
+    pos:pos.clone(), t:0, tickT:0, owner:owner, onehit:!!onehit, chains:[] });
+  onmyoChant();
+  onmyoVignettePulse();
+  if (!reducedMotion) game.shake=Math.min(0.5,game.shake+0.12);
+  onmyoSfxBarrier();
+  onmyoBurst(pos.x,pos.y+0.4,pos.z,30,0xff5c48,4.5,0.7,-2,3);
+  onmyoBurst(pos.x,pos.y+0.4,pos.z,16,0xffe9a8,3,0.6,-2,2.4);
+}
+function syncBarrierChains(b,dt){
+  var inside=[];
+  enemies.forEach(function(e){
+    if (e.state!=='alive') return;
+    var ep=e.group.position;
+    var dx=ep.x-b.pos.x, dz=ep.z-b.pos.z;
+    if (dx*dx+dz*dz<5.5*5.5 && Math.abs(ep.y-b.pos.y)<3.2) inside.push(e);
+  });
+  for (var i=b.chains.length-1;i>=0;i--){
+    var ch=b.chains[i];
+    if (inside.indexOf(ch.e)<0){
+      scene.remove(ch.group);
+      b.chains.splice(i,1);
+    }
+  }
+  inside.forEach(function(e){
+    var found=null;
+    b.chains.forEach(function(ch){ if (ch.e===e) found=ch; });
+    if (!found){
+      var grp=new THREE.Group();
+      var chainMat=new THREE.MeshBasicMaterial({ color:0xff4633,
+        transparent:true, opacity:0.92, depthWrite:false });
+      var ringA=new THREE.Mesh(new THREE.TorusGeometry(0.58,0.045,8,26),chainMat);
+      ringA.rotation.x=1.15;
+      var ringB=new THREE.Mesh(new THREE.TorusGeometry(0.58,0.045,8,26),
+        new THREE.MeshBasicMaterial({ color:0xffb03a, transparent:true,
+          opacity:0.9, depthWrite:false }));
+      ringB.rotation.x=1.15; ringB.rotation.y=Math.PI/2;
+      grp.add(ringA); grp.add(ringB);
+      grp.add(makeGlow(0xff5c48,1.9,0.5));
+      grp.scale.setScalar(e.cfg.scale);
+      scene.add(grp);
+      found={ e:e, group:grp };
+      b.chains.push(found);
+      onmyoBell(0.45);
+    }
+    var ep=e.group.position;
+    found.group.position.set(ep.x,ep.y+1.05*e.cfg.scale,ep.z);
+    found.group.rotation.y+=dt*3.2;
+    var cs=e.cfg.scale*(1+Math.sin(game.time*7)*0.06);
+    found.group.scale.setScalar(cs);
+  });
+}
+function updateBarriers(dt){
+  for (var i=onmyo.barriers.length-1;i>=0;i--){
+    var b=onmyo.barriers[i];
+    b.t+=dt;
+    var fadeIn=clamp(b.t/0.45,0,1);
+    var fadeOut=b.t>5.4 ? clamp((6-b.t)/0.6,0,1) : 1;
+    var pulse=0.82+Math.sin(b.t*6)*0.18;
+    b.plane.material.opacity=0.95*fadeIn*fadeOut*pulse;
+    b.pillar.material.opacity=(b.t<1 ? 0.22*(1-b.t*0.5) : 0.08)*fadeOut;
+    /* 展開動畫：法陣由小放大、旋轉落下，光牆升起 */
+    var grow=0.2+0.8*(1-Math.pow(1-fadeIn,3));
+    b.group.scale.setScalar(grow);
+    b.group.position.y=b.pos.y+0.06+(1-fadeIn)*2.4;
+    b.group.rotation.y+=dt*(0.45+(1-fadeIn)*7);
+    /* 陣內敵人纏繞發光鎖鏈/符文光帶表示束縛 */
+    syncBarrierChains(b,dt);
+    if (Math.random()<0.5){
+      var a=rand(0,Math.PI*2), r=rand(1,5.3);
+      onmyoBurst(b.pos.x+Math.cos(a)*r,b.pos.y+0.15,b.pos.z+Math.sin(a)*r,
+        2,0xff7a5c,0.6,0.7,-3,1.6);
+    }
+    /* 束縛＋持續傷害：只有 owner 指定的那一端套用，避免重複結算 */
+    if (b.owner){
+      b.tickT-=dt;
+      if (b.tickT<=0){
+        b.tickT=0.5;
+        enemies.forEach(function(e){
+          if (e.state!=='alive') return;
+          var ep=e.group.position;
+          var dx=ep.x-b.pos.x, dz=ep.z-b.pos.z;
+          if (dx*dx+dz*dz<5.5*5.5 && Math.abs(ep.y-b.pos.y)<3.2){
+            e.slowT=Math.max(e.slowT||0,0.65);
+            e.slowMul=0.2;                    /* 束縛：減速 80% */
+            var dmg=b.onehit ? Math.max(7.5,e.hp) : 7.5;   /* 每秒 15 */
+            var pt=new THREE.Vector3(ep.x,ep.y+1.1*e.cfg.scale,ep.z);
+            if (b.owner==='player') onmyoDamage(e,dmg,pt);
+            else damageEnemy(e,dmg,false,pt,b.owner);  /* 擊殺記在展開者 */
+            onmyoBurst(ep.x,ep.y+0.6*e.cfg.scale,ep.z,5,0xff5c48,1.4,0.4,-1,1.2);
+          }
+        });
+      }
+    }
+    if (b.t>=6){
+      /* 結束：法陣碎裂成光點消散 */
+      onmyoBurst(b.pos.x,b.pos.y+0.5,b.pos.z,34,0xff5c48,4.2,0.9,1,2.2);
+      onmyoBurst(b.pos.x,b.pos.y+0.5,b.pos.z,24,0xffe9a8,3.2,1.0,0.5,2.6);
+      onmyoBurst(b.pos.x,b.pos.y+0.5,b.pos.z,20,0xf4ead0,2.4,0.8,2,1.8);
+      var endGlow=makeGlow(0xff7a5c,3,0.6);
+      endGlow.position.set(b.pos.x,b.pos.y+1,b.pos.z);
+      scene.add(endGlow);
+      onmyo.fx.push({ kind:'boomGlow', sprite:endGlow, t:0, dur:0.5 });
+      b.chains.forEach(function(ch){ scene.remove(ch.group); });
+      scene.remove(b.group);
+      onmyo.barriers.splice(i,1);
+    }
+  }
+}
+/* ---- 式神行為 ---- */
+function updateFox(dt){
+  var fox=onmyo.fox; if (!fox) return;
+  var p=fox.group.position;
+  var target=onmyoNearestEnemy(player.pos,42);
+  var dest, wantDist=0;
+  if (target){
+    dest=target.group.position; wantDist=5.2;
+  } else {
+    var rx=Math.cos(player.yaw), rz=-Math.sin(player.yaw);
+    var fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+    dest={ x:player.pos.x-rx*1.7-fx*0.5, z:player.pos.z-rz*1.7-fz*0.5 };
+    wantDist=0.25;
+  }
+  var dx=dest.x-p.x, dz=dest.z-p.z;
+  var dist=Math.sqrt(dx*dx+dz*dz);
+  var toPlayer=Math.sqrt(Math.pow(player.pos.x-p.x,2)+Math.pow(player.pos.z-p.z,2));
+  if (toPlayer>32){   /* 落太遠：化作紙片瞬移到玩家身邊 */
+    onmyoSummonFx(p);
+    p.set(player.pos.x+rand(-1.5,1.5),player.pos.y,player.pos.z+rand(-1.5,1.5));
+    onmyoSummonFx(p);
+    dist=0;
+  }
+  var moving=0;
+  if (dist>wantDist+0.15){
+    var sp=target?8.4:7.6;
+    var step=Math.min(dist-wantDist,sp*dt);
+    p.x+=dx/dist*step; p.z+=dz/dist*step;
+    moving=clamp(step/Math.max(dt,0.001)/8,0.25,1);
+  }
+  p.y+=(player.pos.y-p.y)*Math.min(1,dt*8);
+  var face=target?target.group.position:player.pos;
+  var wantYaw=Math.atan2(face.x-p.x,face.z-p.z);
+  var dy=wantYaw-fox.group.rotation.y;
+  while(dy>Math.PI)dy-=Math.PI*2;
+  while(dy<-Math.PI)dy+=Math.PI*2;
+  fox.group.rotation.y+=dy*Math.min(1,dt*9);
+  /* 跑動動畫：四肢擺動＋蓬鬆尾巴搖擺＋身體起伏 */
+  fox.walkT+=dt*(moving>0?13:3);
+  var swing=Math.sin(fox.walkT)*(moving>0?0.75:0.06);
+  fox.parts.legs[0].rotation.x=swing;  fox.parts.legs[3].rotation.x=swing;
+  fox.parts.legs[1].rotation.x=-swing; fox.parts.legs[2].rotation.x=-swing;
+  fox.parts.tail.rotation.y=Math.sin(fox.walkT*0.55)*0.4;
+  fox.parts.tail.rotation.x=Math.sin(fox.walkT*0.8)*0.10-0.08;
+  fox.parts.body.position.y=0.52+Math.abs(Math.sin(fox.walkT))*0.05*(moving>0?1:0.3);
+  fox.parts.head.rotation.x=moving>0?0.10:Math.sin(game.time*1.7)*0.06;
+  if (fox.lungeT>0){
+    fox.lungeT-=dt;
+    fox.group.position.y=player.pos.y+Math.sin(clamp(fox.lungeT/0.32,0,1)*Math.PI)*0.35;
+  }
+  /* 攻擊：中距離吐狐火，貼身撲咬 */
+  fox.atkT-=dt; fox.biteT-=dt;
+  if (target && game.mode==='playing'){
+    var tp=target.group.position;
+    var td=Math.sqrt(Math.pow(tp.x-p.x,2)+Math.pow(tp.z-p.z,2));
+    if (td<2.4 && fox.biteT<=0){
+      fox.biteT=1.15; fox.lungeT=0.32;
+      onmyoBurst(tp.x,tp.y+1.0*target.cfg.scale,tp.z,12,0xd8f4ff,2.6,0.4,3,1);
+      scorePop('白狐撲咬',false);
+      onmyoDamage(target,45,new THREE.Vector3(tp.x,tp.y+1.0*target.cfg.scale,tp.z));
+      onmyoSfxFoxFire();
+    } else if (td>=2.4 && td<30 && fox.atkT<=0){
+      fox.atkT=1.6;
+      var from=p.clone(); from.y+=0.95;
+      from.x+=Math.sin(fox.group.rotation.y)*0.6;
+      from.z+=Math.cos(fox.group.rotation.y)*0.6;
+      spawnOnmyoProjectile('foxfire',from,target,34);
+      onmyoSfxFoxFire();
+    }
+  }
+}
+function updatePaperShikigami(dt){
+  var paper=onmyo.paper; if (!paper) return;
+  var p=paper.group.position;
+  paper.bobT+=dt;
+  var rx=Math.cos(player.yaw), rz=-Math.sin(player.yaw);
+  var fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+  var target=onmyoNearestEnemy(player.pos,42);
+  var dest={
+    x:player.pos.x+rx*1.6+fx*0.4,
+    y:player.pos.y+2.15+Math.sin(paper.bobT*2.6)*0.18,
+    z:player.pos.z+rz*1.6+fz*0.4
+  };
+  var k=1-Math.exp(-dt*4.2);
+  p.x+=(dest.x-p.x)*k; p.y+=(dest.y-p.y)*k; p.z+=(dest.z-p.z)*k;
+  var face=target?target.group.position:null;
+  var wantYaw=face?Math.atan2(face.x-p.x,face.z-p.z):player.yaw+Math.PI;
+  var dy=wantYaw-paper.group.rotation.y;
+  while(dy>Math.PI)dy-=Math.PI*2;
+  while(dy<-Math.PI)dy+=Math.PI*2;
+  paper.group.rotation.y+=dy*Math.min(1,dt*7);
+  paper.group.rotation.z=Math.sin(paper.bobT*3.1)*0.16;   /* 漂浮擺動 */
+  paper.group.rotation.x=Math.sin(paper.bobT*2.2)*0.10;
+  paper.atkT-=dt;
+  if (target && game.mode==='playing' && paper.atkT<=0){
+    var tp=target.group.position;
+    var td=Math.sqrt(Math.pow(tp.x-p.x,2)+Math.pow(tp.z-p.z,2));
+    if (td<32){
+      paper.atkT=1.3;
+      spawnOnmyoProjectile('paper',p.clone(),target,22);
+      onmyoSfxPaperShot();
+    }
+  }
+}
+/* ---- 隊友式神同步（位置/種類，5Hz） ---- */
+function applyRemoteShikigami(m){
+  if (game.playMode==='pvp' || !m.from) return;
+  var r=onmyo.remote[m.from];
+  if (m.gone){
+    if (r){
+      onmyoSummonFx(r.fox.group.position);
+      onmyoSummonFx(r.paper.group.position);
+      scene.remove(r.fox.group); scene.remove(r.paper.group);
+      delete onmyo.remote[m.from];
+    }
+    return;
+  }
+  if (!r){
+    var fox=makeFox(); scene.add(fox.group);
+    var paperGrp=makePaperDoll(1.5); scene.add(paperGrp);
+    r={ fox:fox, paper:{ group:paperGrp }, walkT:0, bobT:rand(0,6),
+        foxPos:new THREE.Vector3(m.fox[0],m.fox[1],m.fox[2]),
+        paperPos:new THREE.Vector3(m.paper[0],m.paper[1],m.paper[2]),
+        foxYaw:m.fox[3]||0, paperYaw:m.paper[3]||0, seenT:0 };
+    fox.group.position.copy(r.foxPos);
+    paperGrp.position.copy(r.paperPos);
+    onmyoSummonFx(r.foxPos); onmyoSummonFx(r.paperPos);
+    onmyo.remote[m.from]=r;
+  }
+  r.foxPos.set(m.fox[0],m.fox[1],m.fox[2]); r.foxYaw=m.fox[3]||0;
+  r.paperPos.set(m.paper[0],m.paper[1],m.paper[2]); r.paperYaw=m.paper[3]||0;
+  r.seenT=0;
+}
+function updateRemoteShikigami(dt){
+  Object.keys(onmyo.remote).forEach(function(id){
+    var r=onmyo.remote[id];
+    r.seenT+=dt;
+    if (r.seenT>2.5 || game.playMode==='pvp' || game.mode==='menu'){
+      scene.remove(r.fox.group); scene.remove(r.paper.group);
+      delete onmyo.remote[id];
+      return;
+    }
+    var fp=r.fox.group.position;
+    var moved=fp.distanceTo(r.foxPos);
+    fp.lerp(r.foxPos,1-Math.exp(-dt*10));
+    r.fox.group.rotation.y=r.foxYaw;
+    r.walkT+=dt*(moved>0.08?13:3);
+    var swing=Math.sin(r.walkT)*(moved>0.08?0.75:0.06);
+    r.fox.parts.legs[0].rotation.x=swing;  r.fox.parts.legs[3].rotation.x=swing;
+    r.fox.parts.legs[1].rotation.x=-swing; r.fox.parts.legs[2].rotation.x=-swing;
+    r.fox.parts.tail.rotation.y=Math.sin(r.walkT*0.55)*0.4;
+    r.bobT+=dt;
+    r.paper.group.position.lerp(r.paperPos,1-Math.exp(-dt*8));
+    r.paper.group.rotation.y=r.paperYaw;
+    r.paper.group.rotation.z=Math.sin(r.bobT*3.1)*0.16;
+  });
+}
+function clearOnmyoEntities(){
+  despawnShikigami(false);
+  onmyo.fx.forEach(function(f){
+    if (f.cleanup) f.cleanup();
+    scene.remove(f.group||f.sprite);
+  });
+  onmyo.fx.length=0;
+  onmyo.afterimages.forEach(function(ai){ scene.remove(ai.mesh); });
+  onmyo.afterimages.length=0;
+  onmyo.projectiles.forEach(function(pr){ scene.remove(pr.mesh); });
+  onmyo.projectiles.length=0;
+  onmyo.talismans.forEach(function(t){ scene.remove(t.mesh); });
+  onmyo.talismans.length=0;
+  onmyo.barriers.forEach(function(b){
+    b.chains.forEach(function(ch){ scene.remove(ch.group); });
+    scene.remove(b.group);
+  });
+  onmyo.barriers.length=0;
+}
+function updateOnmyo(dt){
+  var inGame=game.mode==='playing' || game.mode==='dying' ||
+             game.mode==='cinematic';
+  /* 生命週期：開啟且在戰場中召喚；關閉/對打/回大廳/死亡時消失 */
+  if (onmyoActive() && game.mode==='playing' && player.hp>0){
+    if (!onmyo.summoned) summonShikigami();
+  } else if (onmyo.summoned){
+    despawnShikigami(inGame);
+  }
+  if (!inGame && (onmyo.talismans.length || onmyo.barriers.length ||
+                  onmyo.projectiles.length))
+    clearOnmyoEntities();
+  if (game.mode==='playing'){
+    if (onmyo.talismanCd>0) onmyo.talismanCd=Math.max(0,onmyo.talismanCd-dt);
+    if (onmyo.barrierCd>0) onmyo.barrierCd=Math.max(0,onmyo.barrierCd-dt);
+    updateOnmyoHudText();
+    updateOnmyoButtons();
+  }
+  if (onmyo.summoned){
+    updateFox(dt);
+    updatePaperShikigami(dt);
+    /* 同步式神位置給隊友（5Hz，不改 server 協定） */
+    if (game.netOnline){
+      onmyo.syncT-=dt;
+      if (onmyo.syncT<=0){
+        onmyo.syncT=0.2;
+        var fp=onmyo.fox.group.position, pp=onmyo.paper.group.position;
+        GameNet.sendGameEvent({ t:'onmyoShikigami',
+          fox:[+fp.x.toFixed(2),+fp.y.toFixed(2),+fp.z.toFixed(2),
+               +onmyo.fox.group.rotation.y.toFixed(2)],
+          paper:[+pp.x.toFixed(2),+pp.y.toFixed(2),+pp.z.toFixed(2),
+               +onmyo.paper.group.rotation.y.toFixed(2)] });
+      }
+    }
+  }
+  updateOnmyoProjectiles(dt);
+  updateTalismans(dt);
+  updateBarriers(dt);
+  updateRemoteShikigami(dt);
+  updateOnmyoFx(dt);
+}
+
 /* ================= Input ================= */
 function moveInputMag(){
   var x=(keys['KeyD']?1:0)-(keys['KeyA']?1:0)+joyVec.x;
@@ -9591,6 +10778,8 @@ window.addEventListener('keydown',function(e){
       if (e.code==='KeyQ')switchWeapon();
       if (e.code==='KeyV')cycleArrowType();
       if (e.code==='KeyH')useBandage();
+      if (e.code==='KeyF'&&!e.repeat)throwTalisman();
+      if (e.code==='KeyG'&&!e.repeat)castBarrier();
       if (e.code==='KeyZ'||e.code==='ControlLeft'||e.code==='ControlRight'){
         e.preventDefault(); if (!e.repeat)toggleProne();
       }
@@ -9611,6 +10800,8 @@ window.addEventListener('keydown',function(e){
     if (e.code==='Digit0')switchWeapon('shotgun');
     if (e.code==='KeyV')cycleArrowType();
     if (e.code==='KeyQ')switchWeapon();
+    if (e.code==='KeyF'&&!e.repeat)throwTalisman();
+    if (e.code==='KeyG'&&!e.repeat)castBarrier();
     if (e.code==='KeyZ'||e.code==='ControlLeft'||e.code==='ControlRight'){
       e.preventDefault(); if (!e.repeat)toggleProne();
     }
@@ -9803,6 +10994,8 @@ bindHold('swapBtn',function(){ switchWeapon(); });
 bindHold('aimBtn',function(){ if(game.mode==='playing')setAds(!player.ads); });
 bindHold('proneBtn',function(){ toggleProne(); });
 bindHold('arrowBtn',function(){ cycleArrowType(); });
+bindHold('talismanBtn',function(){ throwTalisman(); });
+bindHold('barrierBtn',function(){ castBarrier(); });
 
 /* ================= Update ================= */
 function updatePlayer(dt){
@@ -14068,6 +15261,17 @@ $('godToggleBtn').addEventListener('click',function(){
     : '上帝功能已關閉，細選項全部停用（設定保留）。';
   refreshGodUI();
 });
+$('onmyoToggleBtn').addEventListener('click',function(){
+  if (!codeFeatures.onmyo.unlocked || !godApplicable()) return;
+  codeFeatures.onmyo.enabled=!codeFeatures.onmyo.enabled;
+  saveCodeFeatures();
+  var status=$('codeStatus');
+  status.className='codeStatus ok';
+  status.textContent=codeFeatures.onmyo.enabled
+    ? '最強陰陽師已開啟：白狐與紙人式神召喚，F 擲符咒、G 展開五芒星結界。'
+    : '最強陰陽師已關閉，式神消失（設定保留）。';
+  refreshGodUI();
+});
 /* 上帝功能細選項：各自開/關，立即保存；總開關關閉時也能先設定 */
 var GOD_OPT_NAMES={ aim:'自動瞄準頭', dash:'斧頭和小刀衝擊攻擊',
   regen:'自動回復血量', xray:'透視', pierce:'穿透', autofire:'自動開槍',
@@ -14239,6 +15443,7 @@ function frame(nowMs){
         updateNetSync(STEP);
         updateDuo(STEP);
         updateEnemies(STEP);
+        updateOnmyo(STEP);   /* 陰陽師：式神/符咒/結界（暫停時整體凍結） */
         updateArrows(STEP);
         if (game.playMode==='survival' && game.mode==='playing')updateSurvival(STEP);
         if (game.playMode==='story' && (game.mode==='playing'||game.mode==='cinematic'))updateStory(STEP);

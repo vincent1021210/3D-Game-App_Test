@@ -435,6 +435,9 @@
   #aimBtn { right:150px; bottom:calc(246px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     width:62px; height:62px; font-size:13px; border-color:rgba(255,210,62,.75); }
   /* 趴下切換鈕：放在左搖桿右側、血量板下方，不與右側開火簇和生存快捷欄重疊 */
+  #flashBtn { left:158px; bottom:calc(216px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:62px; height:62px; font-size:13px; border-color:rgba(255,240,180,.8); display:none; }
+  body.touch.story2 #flashBtn { display:flex; }
   #proneBtn { left:158px; bottom:calc(140px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     width:62px; height:62px; font-size:13px; border-color:rgba(120,230,160,.75); }
   .tbtn.on { background:rgba(255,122,26,.65); border-color:#ffd23e; color:#fff; }
@@ -1159,6 +1162,7 @@
   <button type="button" class="tbtn" id="arrowBtn" aria-label="切換箭矢">箭矢：普通箭</button>
   <button type="button" class="tbtn" id="talismanBtn" aria-label="擲出符咒">符</button>
   <button type="button" class="tbtn" id="barrierBtn" aria-label="展開五芒星結界">結界</button>
+  <button type="button" class="tbtn" id="flashBtn" aria-label="手電筒開關">手電</button>
 </div>
 
 <!-- 生存背包（E 開關）：左上人物、人物右邊裝備帶、右上數值、右下合成、最下物品欄 -->
@@ -1206,7 +1210,7 @@
   <div class="card">
     <div class="kicker">STEEL FRONTLINE</div>
     <h1>鋼鐵前線</h1>
-    <p>按下開始遊戲進入獨立的 3D 作戰大廳，在大廳選好單人／AI組隊／多人／生存／劇情、地圖與模式後，才出發到戰場。想跟電腦隊友合作打怪物，進大廳直接點「AI組隊」；想從零發育選「生存模式」，想打故事選「劇情模式」第一章。</p>
+    <p>按下開始遊戲進入獨立的 3D 作戰大廳，在大廳選好單人／AI組隊／多人／生存／劇情、地圖與模式後，才出發到戰場。想跟電腦隊友合作打怪物，進大廳直接點「AI組隊」；想從零發育選「生存模式」，想打故事選「劇情模式」（第一章／第二章）。</p>
     <div class="gunNote">AK-47 紅棕木質＋黑金屬 · M4A1 全黑霧面 · Glock 19 黑色聚合物手槍 · AWM 橄欖綠栓動狙擊槍（自帶 4 倍狙擊鏡） · 烏茲 Uzi 黑色鋼製衝鋒槍（彈匣插在握把裡、高速連發） · 弓（按住拉弓蓄力、V 換五種箭矢） · 弓弩（按 9、點射免蓄力、上弦裝箭、可裝配件、與弓共用五種箭） · 霰彈槍（按 0、泵動拉泵、8 顆彈丸散布、近距離最強） · 斧頭／小刀近戰</div>
     <div class="gunNote">後座力會抬高視角，停火後慢慢回正；下壓滑鼠／拖曳可主動壓槍</div>
     <div class="controls" id="ctrlDesktop">
@@ -1264,7 +1268,7 @@
           <strong>生存模式</strong><span>森林地圖從零發育：只有斧頭和小刀，採集、製作、做出槍活下去</span>
         </button>
         <button type="button" class="hubBtn story" id="hubStoryBtn">
-          <strong>劇情模式 · 第一章</strong><span>退伍軍人遇上僵屍爆發：拿起 Glock 19 跑出家門，穿過街道抵達軍營，打第一場戰鬥</span>
+          <strong>劇情模式</strong><span>第一章「僵屍爆發」跑出家門抵達軍營；第二章「撤離任務」去醫院救倖存者與疫苗，直升機撤離</span>
         </button>
       </div>
       <div id="singlePanel" class="hiddenPanel">
@@ -1298,11 +1302,15 @@
       <div id="storyPanel" class="hiddenPanel">
         <div class="singlePanel">
           <div>
-            <span class="fieldLabel">劇情模式 · 第一章「僵屍爆發」</span>
-            <p style="text-align:left;margin:0">你是一名退伍軍人，傍晚在家看電視時，新聞播報全市僵屍爆發。拿起 Glock 19 跑出家門，穿過滿是僵屍的街道前往北邊軍營；進入軍營後先向將軍報到、接受徵召，再進訓練場迎戰第一場怪物波次（撐過 3 波完成第一章）。</p>
+            <span class="fieldLabel">劇情模式 · 選擇章節</span>
+            <div class="mapChoices" id="storyChapterChoices" style="margin-bottom:12px">
+              <button type="button" class="duoModeBtn mapBtn selected" data-chapter="1"><strong>第一章</strong><span>僵屍爆發 · 抵達軍營</span></button>
+              <button type="button" class="duoModeBtn mapBtn" data-chapter="2"><strong>第二章</strong><span>撤離任務 · 醫院救援</span></button>
+            </div>
+            <p style="text-align:left;margin:0" id="storyChapterDesc">你是一名退伍軍人，傍晚在家看電視時，新聞播報全市僵屍爆發。拿起 Glock 19 跑出家門，穿過滿是僵屍的街道前往北邊軍營；進入軍營後先向將軍報到、接受徵召，再進訓練場通過將軍的考驗（撐過 3 波完成第一章）。</p>
           </div>
           <div>
-            <p style="text-align:left;margin:0 0 12px">開頭與將軍對話都是 3D 過場，每個段落都有同步字幕（標明旁白／主播／說話者，可跳過，對話點按下一句）。街道上子彈有限，記得撿路上的彈藥箱；僵屍爆頭傷害雙倍。死亡會在該段重生（家門口／訓練場），不會重播將軍對話。</p>
+            <p style="text-align:left;margin:0 0 12px" id="storyChapterNote">開頭與將軍對話都是 3D 過場，每個段落都有同步字幕（標明旁白／主播／說話者，可跳過，對話點按下一句）。街道上子彈有限，記得撿路上的彈藥箱；僵屍爆頭傷害雙倍。死亡會在該段重生（家門口／訓練場），不會重播將軍對話。</p>
             <button type="button" class="bigBtn lobbyAction" id="storyStartBtn">開始第一章</button>
           </div>
         </div>
@@ -2338,7 +2346,7 @@ var wallTex = canvasTex(512, function(g,s){
    訓練場 training: 68x68 dusk industrial arena.
    森林 forest: 170x170 daytime forest (2.5x the side length). */
 var ARENA = 34; /* half-size of the active map */
-var mapColliders = { training:[], forest:[], street:[] }; /* {x1,x2,z1,z2,h} */
+var mapColliders = { training:[], forest:[], street:[], rescue:[] }; /* {x1,x2,z1,z2,h} */
 var colliders = mapColliders.training; /* active map's cover boxes */
 var buildColliders = mapColliders.training; /* sink while a map builds */
 function addCollider(cx,cz,w,d,h){ var c={x1:cx-w/2,x2:cx+w/2,z1:cz-d/2,z2:cz+d/2,h:h}; buildColliders.push(c); return c; }
@@ -2348,6 +2356,8 @@ var forestNodes = null; /* harvestable trees/rocks/bushes/ore (survival) */
 var forestDirty = false; /* survival harvested/placed things: rebuild next apply */
 var streetGroup = null; /* story-mode street + house + camp gate */
 var streetRefs = null;  /* TV material, objective marker, ammo boxes */
+var rescueGroup = null;  /* story ch.2 hospital rescue map */
+var rescueRefs = null;
 var currentMapId = 'training';
 
 /* ================= Arena （訓練場） ================= */
@@ -2857,11 +2867,16 @@ var MAP_ENV = {
     sun:0xff9a5c, sunI:2.2, sunOff:[-40,26,-18],
     hemiSky:0x7a86b8, hemiGround:0x3a322a, hemiI:0.8, rim:0x6f9dff, rimI:0.5,
     horizon:[0.95,0.48,0.26], mid:[0.32,0.34,0.52], top:[0.08,0.12,0.28],
-    sunCol:[1.0,0.5,0.22], exposure:1.1, shadowHalf:46 }
+    sunCol:[1.0,0.5,0.22], exposure:1.1, shadowHalf:46 },
+  rescue:{ half:84, bg:0x161c2c, fog:0x20283c, fogNear:26, fogFar:112,
+    sun:0x8fa8d8, sunI:1.15, sunOff:[-30,34,-20],
+    hemiSky:0x5a6c96, hemiGround:0x2c2c26, hemiI:0.52, rim:0x6f9dff, rimI:0.4,
+    horizon:[0.42,0.30,0.34], mid:[0.20,0.24,0.40], top:[0.05,0.08,0.18],
+    sunCol:[0.55,0.45,0.5], exposure:1.06, shadowHalf:46 }
 };
 var sunOffset = new THREE.Vector3(-34,30,-22);
 function applyMap(id){
-  id = (id==='forest' || id==='street') ? id : 'training';
+  id = (id==='forest' || id==='street' || id==='rescue') ? id : 'training';
   if (id==='forest' && forestGroup && forestDirty){
     /* survival felled trees / placed facilities: restore a pristine map */
     scene.remove(forestGroup);
@@ -2877,6 +2892,10 @@ function applyMap(id){
     streetGroup = buildStreetMap();
     scene.add(streetGroup);
   }
+  if (id==='rescue' && !rescueGroup){
+    rescueGroup = buildRescueMap();
+    scene.add(rescueGroup);
+  }
   currentMapId = id;
   var env = MAP_ENV[id];
   ARENA = env.half;
@@ -2884,6 +2903,7 @@ function applyMap(id){
   trainingGroup.visible = (id==='training');
   if (forestGroup) forestGroup.visible = (id==='forest');
   if (streetGroup) streetGroup.visible = (id==='street');
+  if (rescueGroup) rescueGroup.visible = (id==='rescue');
   scene.background.setHex(env.bg);
   scene.fog.color.setHex(env.fog);
   scene.fog.near = env.fogNear; scene.fog.far = env.fogFar;
@@ -4919,6 +4939,12 @@ var sfx = {
   scream: function(){ tone(880,0.5,0.16,'sawtooth',320); },
   zombieGroan: function(){ tone(90,0.4,0.14,'sawtooth',55); },
   wave: function(){ tone(196,0.35,0.28,'sawtooth'); setTimeout(function(){tone(294,0.4,0.28,'sawtooth');},180); },
+  alarm: function(){ tone(880,0.32,0.13,'square',660); setTimeout(function(){tone(660,0.32,0.13,'square',880);},340); },
+  crash: function(){ noiseBurst(0.7,300,0.9); tone(52,0.7,0.8,'triangle',28);
+    setTimeout(function(){ noiseBurst(0.4,900,0.4,'bandpass'); },120); },
+  heliBeat: function(){ for(var i=0;i<6;i++)(function(k){
+    setTimeout(function(){ noiseBurst(0.09,240,0.32,'lowpass'); },k*150); })(i); },
+  doorCreak: function(){ tone(180,0.5,0.12,'sawtooth',90); noiseBurst(0.3,600,0.1,'bandpass'); },
   jump: function(){ noiseBurst(0.08,700,0.1); }
 };
 
@@ -4929,7 +4955,9 @@ var TYPES = {
   heavy:  { hp:300, speed:1.85,scale:1.5,  range:13, dmg:12, fireEvery:2.4, score:400, body:0x39424f, trim:0xff7a1a, eye:0xff4020 },
   drone:  { hp:38,  speed:4.3, scale:0.85, range:12, dmg:5,  fireEvery:2.1, score:200, body:0x2e4a56, trim:0x35c8d8, eye:0x40e8ff },
   /* 劇情模式僵屍：人形、搖晃走近、近身抓咬、爆頭雙倍（爆頭倍率同其他敵人） */
-  zombie: { hp:70,  speed:2.35,scale:1.0,  range:1.7, dmg:12, fireEvery:0,   score:120, body:0x6a7a5e, trim:0x4a4238, eye:0xd8e6a0 }
+  zombie: { hp:70,  speed:2.35,scale:1.0,  range:1.7, dmg:12, fireEvery:0,   score:120, body:0x6a7a5e, trim:0x4a4238, eye:0xd8e6a0, zombie:true },
+  /* 第二章屋頂首次出現的快速型特殊僵屍：跑得快、咬得痛、血較薄、紅眼前傾 */
+  zombieFast: { hp:52, speed:5.4, scale:0.94, range:1.7, dmg:15, fireEvery:0, score:220, body:0x7a5a4e, trim:0x5e2a22, eye:0xff3a2a, zombie:true, fast:true }
 };
 function roundedBox(w,h,d,r,mat){
   var geo;
@@ -4946,7 +4974,7 @@ function buildZombie(cfg){
     trim:new THREE.MeshStandardMaterial({ color:cfg.trim, roughness:1 }),
     dark:new THREE.MeshStandardMaterial({ color:0x33302a, roughness:1 }),
     eye:new THREE.MeshStandardMaterial({ color:0x111111, emissive:cfg.eye, emissiveIntensity:1.6 }),
-    skin:new THREE.MeshStandardMaterial({ color:0x8a9a72, roughness:0.95 })
+    skin:new THREE.MeshStandardMaterial({ color:cfg.fast?0xa87a62:0x8a9a72, roughness:0.95 })
   };
   var parts={ mats:mats };
   ['legL','legR'].forEach(function(name,i){
@@ -4955,7 +4983,8 @@ function buildZombie(cfg){
     var foot=roundedBox(0.19,0.09,0.32,0.03,mats.trim); foot.position.set(0,-0.83,0.05); hip.add(foot);
     g.add(hip); parts[name]=hip;
   });
-  var torso=roundedBox(0.62,0.78,0.36,0.08,mats.trim); torso.position.y=1.3; torso.rotation.x=0.14; g.add(torso);
+  var torso=roundedBox(0.62,0.78,0.36,0.08,mats.trim); torso.position.y=1.3;
+  torso.rotation.x=cfg.fast?0.42:0.14; g.add(torso);
   var tear=roundedBox(0.3,0.34,0.05,0.02,mats.skin); tear.position.set(0.1,1.32,0.2); tear.rotation.z=0.4; g.add(tear);
   var headG=new THREE.Group(); headG.position.y=1.92; headG.rotation.z=0.28; headG.rotation.x=0.18;
   var skull=roundedBox(0.36,0.42,0.38,0.1,mats.skin); headG.add(skull);
@@ -4978,7 +5007,7 @@ function buildZombie(cfg){
 }
 function makeRobot(type){
   var cfg = TYPES[type];
-  if (type==='zombie') return buildZombie(cfg);
+  if (cfg.zombie) return buildZombie(cfg);
   var g = new THREE.Group();
   var mats = {
     body: new THREE.MeshStandardMaterial({ color:cfg.body, roughness:0.5, metalness:0.65 }),
@@ -7879,16 +7908,24 @@ function groundHeightAt(x,z,feetY){
   var g = 0;
   for (var i=0;i<colliders.length;i++){
     var c = colliders[i];
+    if (c.roofOnly && feetY<3) continue; /* 屋頂設備只擋屋頂層 */
     if (x>c.x1-0.18 && x<c.x2+0.18 && z>c.z1-0.18 && z<c.z2+0.18){
       if (c.h <= feetY+0.55 && c.h>g) g=c.h;
     }
+  }
+  /* 第二章醫院屋頂地板（y=7.2）：只有已經在屋頂高度附近才承托，
+     室內（feetY≈0）不會被屋頂地板吸上去 */
+  if (currentMapId==='rescue' && feetY>=6.55){
+    if (x>=-16.2 && x<=16.2 && z>=-34.2 && z<=6.2) g=Math.max(g,7.2);
+    if (x>16.2 && x<=19.7 && z>=-17.2 && z<=-14.8) g=Math.max(g,7.2); /* 消防梯平台 */
   }
   return g;
 }
 function collideCircle(p, radius, feetY){
   for (var i=0;i<colliders.length;i++){
     var c = colliders[i];
-    if (feetY >= c.h-0.45) continue;
+    if (c.roofOnly && feetY<3) continue;
+    if (feetY >= c.h-0.55) continue; /* 與 groundHeightAt 的 +0.55 上階一致，樓梯才走得上去 */
     var nx = clamp(p.x, c.x1, c.x2), nz = clamp(p.z, c.z1, c.z2);
     var dx = p.x-nx, dz = p.z-nz, d2 = dx*dx+dz*dz;
     if (d2 < radius*radius){
@@ -8010,9 +8047,21 @@ function updateHUD(){
   } else if (game.playMode==='story'){
     $('killLab').textContent='擊殺 KILLS';
     $('killVal').textContent=game.kills;
-    $('waveLab').textContent=story&&story.phase==='arena'?'波次 WAVE':'劇情 第一章';
-    $('waveVal').textContent=story&&story.phase==='arena'?Math.max(1,game.wave)
-      :(story&&story.campEntered?'向將軍報到':'前往軍營');
+    if (story && story.chapter===2){
+      $('waveLab').textContent='劇情 第二章';
+      $('waveVal').textContent=
+        story.phase==='brief'?'將軍的任務':
+        story.phase==='truck'?'卡車出發':
+        story.phase==='street2'?'護送小凱':
+        story.phase==='hospital'||story.phase==='docTalk'?'醫院搜救':
+        story.phase==='lobby'?('守大廳 '+Math.max(1,story.lobbyWave)+'/3'):
+        story.phase==='roofAccess'?'上屋頂':
+        story.phase==='roof'?'等直升機':'撤離';
+    } else {
+      $('waveLab').textContent=story&&story.phase==='arena'?'波次 WAVE':'劇情 第一章';
+      $('waveVal').textContent=story&&story.phase==='arena'?Math.max(1,game.wave)
+        :(story&&story.campEntered?'向將軍報到':'前往軍營');
+    }
     $('scoreLab').textContent='分數 SCORE';
     $('scoreVal').textContent=game.score;
     $('combo').textContent=game.combo>=3 ? ('連殺 x'+game.combo) : '';
@@ -9390,7 +9439,7 @@ function damageEnemy(e,dmg,head,point,source){
       34,0xff8a30,4.6,0.8,7,2);
     burst(e.group.position.x,e.group.position.y+1.2*e.cfg.scale,e.group.position.z,
       18,0xffe0a0,3,0.5,4,2.5);
-    if (Math.random()<0.24) dropPickup(e.group.position.x,e.group.position.z);
+    if (Math.random()<0.24 && !(e.floorY>3)) dropPickup(e.group.position.x,e.group.position.z);
   } else {
     if (source==='player'){
       showHitmark(false);
@@ -9428,7 +9477,7 @@ function switchWeapon(id){
     if (!id){ cycleWeapon(); return; }
     if (id!=='hands' && surv.weapons.indexOf(id)<0) return;
   }
-  var order = (game.playMode==='story' && story && story.phase!=='arena') ? ['glock'] : WEAPON_ORDER;
+  var order = (game.playMode==='story' && story && story.chapter!==2 && story.phase!=='arena') ? ['glock'] : WEAPON_ORDER;
   var next = id || order[(order.indexOf(player.weapon)+1)%order.length];
   if (game.playMode!=='survival' && order.indexOf(next)<0) return;
   if (next===player.weapon||player.switchT>0)return;
@@ -9546,6 +9595,15 @@ function hurtPlayer(dmg, fromPos){
   }
 }
 function enemyTarget(e){
+  /* 第二章：僵屍會咬離牠較近的受傷隊友小凱（玩家要掩護他） */
+  if (game.playMode==='story' && story && story.chapter===2 &&
+      mate && mate.state==='alive' && game.mode==='playing'){
+    var p=e.group.position;
+    var dm=Math.pow(mate.pos.x-p.x,2)+Math.pow(mate.pos.z-p.z,2);
+    var dp=Math.pow(player.pos.x-p.x,2)+Math.pow(player.pos.z-p.z,2);
+    if (dm<dp && Math.abs(mate.pos.y-p.y)<3)
+      return { pos:mate.pos, isPartner:false, ent:null, isMate:true };
+  }
   if (game.playMode==='coop'){
     var ent=null;
     if (e.targetId && e.targetId!=='self' && e.targetId!=='partner')
@@ -10892,8 +10950,8 @@ window.addEventListener('keydown',function(e){
   keys[e.code]=true;
   if (['Space','ArrowUp','ArrowDown'].indexOf(e.code)>=0)e.preventDefault();
   if (game.mode==='cinematic' && (e.code==='Space'||e.code==='Enter')){
-    /* opening cinematic: skip; general dialogue: next line */
-    if (story && story.phase==='general') advanceDialogue();
+    /* opening cinematic: skip; dialogue: next line */
+    if (isStoryDlgPhase()) advanceDialogue();
     else skipCinematic();
     return;
   }
@@ -10941,6 +10999,7 @@ window.addEventListener('keydown',function(e){
     if (e.code==='KeyQ')switchWeapon();
     if (e.code==='KeyF'&&!e.repeat)throwTalisman();
     if (e.code==='KeyG'&&!e.repeat)castBarrier();
+    if (e.code==='KeyL'&&!e.repeat)toggleFlashlight();
     if (e.code==='KeyZ'||e.code==='ControlLeft'||e.code==='ControlRight'){
       e.preventDefault(); if (!e.repeat)toggleProne();
     }
@@ -11015,7 +11074,7 @@ function syncMouseButtons(buttons){   /* e.buttons bitmask: 1=left, 2=right */
 var cvs=renderer.domElement;
 cvs.addEventListener('pointerdown',function(e){
   initAudio();
-  if (story && story.phase==='general' && game.mode==='cinematic'){
+  if (isStoryDlgPhase() && game.mode==='cinematic'){
     advanceDialogue(); return; /* click / tap: next dialogue line */
   }
   if (game.mode!=='playing')return;
@@ -11135,6 +11194,7 @@ bindHold('proneBtn',function(){ toggleProne(); });
 bindHold('arrowBtn',function(){ cycleArrowType(); });
 bindHold('talismanBtn',function(){ throwTalisman(); });
 bindHold('barrierBtn',function(){ castBarrier(); });
+bindHold('flashBtn',function(){ if(game.mode==='playing')toggleFlashlight(); });
 
 /* ================= Update ================= */
 function updatePlayer(dt){
@@ -11280,6 +11340,7 @@ function updateEnemies(dt){
       e.group.rotation.x=-(Math.PI/2)*k*k;
       if (e.type==='drone')p.y=Math.max(0.35,p.y-dt*4.5);
       if (e.dieT>0.75)p.y-=dt*0.9;
+      if (e.floorY && p.y<e.floorY-0.9) p.y=e.floorY-0.9;
       if (e.dieT>1.25){
         scene.remove(e.group); enemies.splice(i,1);
       }
@@ -11377,25 +11438,28 @@ function updateEnemies(dt){
     e.strafeT-=dt;
     if (e.strafeT<=0){ e.strafeT=rand(1.4,3.2); e.strafeDir*=-1; }
     var nx=dx/dist, nz=dz/dist;
-    if (e.type==='zombie' && dist>24 && game.playMode==='story'){
+    if (e.cfg.zombie && !e.cfg.fast && game.playMode==='story' && ((dist>24 && !(story&&story.chapter===2)) || (story&&story.chapter===2&&!e.alerted))){
       /* 劇情街道：遠處殭屍先遊蕩，玩家靠近才追；生存模式殭屍
          從森林深處出生、會一路追向玩家，不遊蕩 */
       mx=Math.sin(game.time*0.25+e.hoverSeed*3)*0.5;
       mz=Math.cos(game.time*0.21+e.hoverSeed*2)*0.5;
     } else if (dist>range+0.4){ mx=nx; mz=nz; }
-    else if (dist<range-2.2&&e.type!=='rusher'&&e.type!=='zombie'){ mx=-nx*0.55; mz=-nz*0.55; }
-    if (e.type!=='rusher'&&e.type!=='zombie'&&dist<range+6){
+    else if (dist<range-2.2&&e.type!=='rusher'&&!e.cfg.zombie){ mx=-nx*0.55; mz=-nz*0.55; }
+    if (e.type!=='rusher'&&!e.cfg.zombie&&dist<range+6){
       mx+=(-nz)*e.strafeDir*0.5; mz+=(nx)*e.strafeDir*0.5;
     }
     var mm=Math.sqrt(mx*mx+mz*mz);
     if (mm>0.01){
       mx/=Math.max(1,mm); mz/=Math.max(1,mm);
       var sp=e.speed*(dist>55?1.85:(dist>range+14?1.35:1))*(e._statusMul==null?1:e._statusMul)*(e.alerted?1:0.5); /* 未察覺：移動較慢 */
-      if (e.type==='zombie'){
+      if (e.cfg.zombie){
         /* 近身搖晃速度上限隨波次略升（生存後期殭屍更快）；
-           遠距離生存殭屍加速趕路、劇情殭屍慢速遊蕩 */
-        var zCap=dist>24 ? (game.playMode==='survival'?4.4:0.7)
-                         : 3.0+Math.min(0.9,(game.wave-1)*0.09);
+           遠距離生存殭屍加速趕路、劇情殭屍慢速遊蕩；
+           快速型特殊僵屍上限高得多 */
+        var zCap=e.cfg.fast ? 5.6
+          : (dist>24 && !(story&&story.chapter===2)
+              ? (game.playMode==='survival'?4.4:0.7)
+              : 3.0+Math.min(0.9,(game.wave-1)*0.09));
         sp=Math.min(sp,zCap);
       }
       p.x+=mx*sp*dt; p.z+=mz*sp*dt;
@@ -11409,7 +11473,7 @@ function updateEnemies(dt){
       var sd=Math.sqrt(sx*sx+sz*sz), minD=1.15*(e.cfg.scale+o.cfg.scale)/1.6;
       if (sd>0.001&&sd<minD){ p.x+=sx/sd*(minD-sd)*0.5; p.z+=sz/sd*(minD-sd)*0.5; }
     }
-    if (e.type!=='drone')collideCircle(p,0.5*e.cfg.scale,0);
+    if (e.type!=='drone')collideCircle(p,0.5*e.cfg.scale,e.floorY||0);
     else { p.x=clamp(p.x,-ARENA+0.6,ARENA-0.6); p.z=clamp(p.z,-ARENA+0.6,ARENA-0.6); }
     /* animation */
     if (e.type==='drone'){
@@ -11420,11 +11484,11 @@ function updateEnemies(dt){
       var swing=Math.sin(e.walkT)*(mm>0.01?0.62:0.04);
       e.parts.legL.rotation.x=swing; e.parts.legR.rotation.x=-swing;
       e.parts.armL.rotation.x=-swing*0.75;
-      e.group.position.y=Math.abs(Math.cos(e.walkT))*0.055*(mm>0.01?1:0.25);
+      e.group.position.y=(e.floorY||0)+Math.abs(Math.cos(e.walkT))*0.055*(mm>0.01?1:0.25);
       if (e.type==='rusher')e.group.rotation.x=0.16;
-      if (e.type==='zombie'){
-        e.group.rotation.z=Math.sin(e.walkT*0.55)*0.09;
-        e.group.rotation.x=0.10;
+      if (e.cfg.zombie){
+        e.group.rotation.z=Math.sin(e.walkT*(e.cfg.fast?0.9:0.55))*(e.cfg.fast?0.05:0.09);
+        e.group.rotation.x=e.cfg.fast?0.30:0.10;
         e.parts.armL.rotation.x=-1.35+Math.sin(e.walkT*0.8)*0.16;
         e.parts.armR.rotation.x=-1.35+Math.cos(e.walkT*0.7)*0.16;
       }
@@ -11432,14 +11496,15 @@ function updateEnemies(dt){
     /* attacks（凍結/抽搐時不能攻擊，減速時攻擊變慢） */
     if ((e._statusMul==null?1:e._statusMul)<=0){
       /* frozen / stunned: no attacks */
-    } else if (e.type==='rusher'||e.type==='zombie'){
+    } else if (e.type==='rusher'||e.cfg.zombie){
       e.meleeT-=dt*(e._statusMul==null?1:e._statusMul);
       if (dist<1.9&&e.meleeT<=0){
-        e.meleeT=e.type==='zombie'?1.1:0.95;
+        e.meleeT=e.cfg.fast?0.8:(e.cfg.zombie?1.1:0.95);
         e.parts.armL.rotation.x=-2.2;
         var meleeDmg=e.cfg.dmg*(1+(game.wave-1)*0.06);
         var meleeY=(tgt.isPartner ? smooth01((tgt.ent&&tgt.ent.proneT)||0) : proneK())>0.5 ? 0.4 : 1.3;
-        if (tgt.isPartner && tgt.ent && tgt.ent.remote) damageRemote(tgt.ent,meleeDmg,p);
+        if (tgt.isMate) damageMate(meleeDmg*0.75);
+        else if (tgt.isPartner && tgt.ent && tgt.ent.remote) damageRemote(tgt.ent,meleeDmg,p);
         else if (tgt.isPartner) damagePartner(meleeDmg,false,new THREE.Vector3(tgt.pos.x,meleeY,tgt.pos.z),'enemy',p);
         else hurtPlayer(meleeDmg,p);
         burst(tgt.pos.x,meleeY,tgt.pos.z,8,0xff6a4d,2.4,0.35,5,1);
@@ -11510,6 +11575,7 @@ function updatePickups(dt){
 }
 function updateWaves(dt){
   if (game.mode!=='playing' || game.playMode==='pvp' || game.playMode==='survival')return;
+  if (game.playMode==='story' && !(story && story.chapter!==2 && story.phase==='arena'))return;
   if (game.netOnline && !game.netHost && game.playMode==='coop')return;
   var cap=7+Math.min(6,game.wave)+(game.playMode==='coop'?2:0);
   if (game.spawnQueue.length>0){
@@ -14163,7 +14229,52 @@ function buildStreetMap(){
     g.add(blk);
   }
 
+  /* 第二章：隊友小凱（軍營簡報）+ 出發卡車 + 衝撞僵屍群（過場用） */
+  var mateNpc=buildStoryNPC({ uniform:0x44543a, pants:0x3a4a32, hat:'helmet',
+    vest:true, rifle:true, nameplate:'隊友·小凱' });
+  mateNpc.group.position.set(1.7,0,-64.7);
+  mateNpc.group.rotation.y=Math.PI;
+  mateNpc.group.visible=false;
+  g.add(mateNpc.group);
+  var ch2Truck=new THREE.Group();
+  var ctBed=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.5,4.6),truckMat);
+  ctBed.position.set(0,1.35,-0.9); ctBed.castShadow=ctBed.receiveShadow=true; ch2Truck.add(ctBed);
+  var ctRail=new THREE.Mesh(new THREE.BoxGeometry(2.34,0.5,4.64),
+    new THREE.MeshStandardMaterial({ color:0x3c4a34, roughness:0.85 }));
+  ctRail.position.set(0,2.25,-0.9); ch2Truck.add(ctRail);
+  var ctCab=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.5,1.7),truckMat);
+  ctCab.position.set(0,1.25,2.3); ctCab.castShadow=true; ch2Truck.add(ctCab);
+  var ctGlass=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.7,0.08),
+    new THREE.MeshStandardMaterial({ color:0x1c2733, roughness:0.25, metalness:0.6 }));
+  ctGlass.position.set(0,1.6,3.16); ch2Truck.add(ctGlass);
+  var ctWheels=[];
+  [[-1.05,2.2],[1.05,2.2],[-1.05,-2.2],[1.05,-2.2]].forEach(function(p){
+    var w=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.52,0.34,14),
+      new THREE.MeshStandardMaterial({ color:0x14161a, roughness:0.9 }));
+    w.rotation.z=Math.PI/2; w.position.set(p[0],0.52,p[1]); w.castShadow=true;
+    ch2Truck.add(w); ctWheels.push(w);
+  });
+  var ctHero=buildStoryNPC({ uniform:0x5a4a38, pants:0x33404e, hat:'none', rifle:true });
+  ctHero.group.position.set(-0.55,1.55,-1.6); ctHero.group.rotation.y=0;
+  ch2Truck.add(ctHero.group);
+  var ctMate=buildStoryNPC({ uniform:0x44543a, pants:0x3a4a32, hat:'helmet', vest:true });
+  ctMate.group.position.set(0.55,1.55,-0.4); ctMate.group.rotation.y=0;
+  ch2Truck.add(ctMate.group);
+  ch2Truck.userData={ wheels:ctWheels, hero:ctHero.group, mate:ctMate.group };
+  ch2Truck.visible=false;
+  g.add(ch2Truck);
+  var truckZombies=[];
+  for (var tzi=0;tzi<7;tzi++){
+    var zb=buildZombie(TYPES.zombie);
+    zb.group.visible=false;
+    zb.group.userData={ armL:zb.parts.armL, armR:zb.parts.armR,
+      legL:zb.parts.legL, legR:zb.parts.legR };
+    g.add(zb.group);
+    truckZombies.push(zb.group);
+  }
+
   streetRefs={ tvMat:tvMat, beam:beam, arrow:arrow, ammoBoxes:ammoBoxes,
+               mateNpc:mateNpc, ch2Truck:ch2Truck, truckZombies:truckZombies,
                glockProp:glockProp, lampLight:lampLight,
                general:general, heroNpc:heroNpc, guards:guards,
                campFlags:campFlags, doorL:doorL, doorR:doorR, gateCol:null };
@@ -14204,7 +14315,7 @@ var STORY_SUBS=[
    顯示說話者＋字幕，時間到自動消失；過場本身的字幕由 STORY_SUBS /
    STORY_DIALOGUE 逐句負責，不會互相覆蓋 */
 function showStorySubtitle(speaker, text, dur){
-  if (!story || story.phase==='cinematic' || story.phase==='general') return;
+  if (!story || isStoryCinePhase() || isStoryDlgPhase()) return;
   var el=$('storySub');
   el.classList.remove('dlg');
   el.innerHTML='<span class="dlgSpeaker"></span>';
@@ -14242,7 +14353,9 @@ function showStoryUI(on){
     $('skipCineBtn').classList.remove('on');
   }
 }
-function startStory(){
+function startStory(chapter){
+  if (chapter===2){ startStory2(); return; }
+  document.body.classList.remove('story2');
   initAudio();
   lobbyStage.visible=false;
   GameNet.disconnect();
@@ -14258,7 +14371,7 @@ function startStory(){
   player.ammoBy={ak:0,m4:0,glock:effMag('glock'),awm:0,uzi:0,shotgun:0,axe:0,knife:0,pick:0,bow:0,crossbow:0};
   player.reserve={glock:15,m4:0,ak:0,awm:0,uzi:0,shotgun:0};
   game.wave=1;
-  story={ phase:'cinematic', t:0, subIdx:-1, spawnT:18, done:false,
+  story={ chapter:1, phase:'cinematic', t:0, subIdx:-1, spawnT:18, done:false,
           screamed:false, objT:0, groanT:3, campEntered:false,
           dlgIdx:-1, dlgT:0, dlgDur:0 };
   if (streetRefs){
@@ -14295,6 +14408,10 @@ function skipCinematic(){
   if (!story) return;
   if (story.phase==='cinematic') endCinematic();
   else if (story.phase==='general') finishGeneralDialogue();
+  else if (story.phase==='brief') finishBrief();
+  else if (story.phase==='truck') endTruckCinematic();
+  else if (story.phase==='docTalk') finishDocTalk();
+  else if (story.phase==='extract') finishStoryChapter2();
 }
 function endCinematic(){
   if (!story || story.phase!=='cinematic') return;
@@ -14347,10 +14464,16 @@ function startGeneralDialogue(){
   advanceDialogue();
 }
 function advanceDialogue(){
-  if (!story || story.phase!=='general') return;
+  if (!isStoryDlgPhase()) return;
+  var lines=story.dlgLines||STORY_DIALOGUE;
   story.dlgIdx++;
-  if (story.dlgIdx>=STORY_DIALOGUE.length){ finishGeneralDialogue(); return; }
-  var line=STORY_DIALOGUE[story.dlgIdx];
+  if (story.dlgIdx>=lines.length){
+    if (story.phase==='general') finishGeneralDialogue();
+    else if (story.phase==='brief') finishBrief();
+    else if (story.phase==='docTalk') finishDocTalk();
+    return;
+  }
+  var line=lines[story.dlgIdx];
   story.dlgT=0;
   story.dlgDur=clamp(2.6+line[1].length*0.13,3.4,7);
   var subEl=$('storySub');
@@ -14386,7 +14509,7 @@ function enterCampArena(){
   hudEl.classList.add('on');
   $('touchUI').classList.add('playing');
   showStoryUI(true);
-  $('storyObjective').textContent='目標：守住訓練場，撐過 3 波怪物';
+  $('storyObjective').textContent='目標：通過將軍的考驗，撐過 3 波怪物';
   showBanner('將軍的命令','拿起 AK-47（按 4 AWM、按 7 烏茲、按 8 弓、按 9 弓弩 V 換箭、按 0 霰彈槍）——訓練場第一場戰鬥開始',2.8);
   showStorySubtitle('將軍（無線電）','阿哲，訓練場交給你了。AK-47、M4A1、烏茲 Uzi、AWM、弓、弓弩和霰彈槍（按 0）都在你手上——撐過三波，活著回來！',5);
   sfx.wave();
@@ -14394,6 +14517,7 @@ function enterCampArena(){
   updateHUD();
 }
 function respawnStory(){
+  if (story && story.chapter===2){ respawnStory2(); return; }
   clearInputs(); clearRecoil(); recoil=0; setProne(false,true);
   player.velY=0; player.pitch=0; player.reloading=0; player.switchT=0;
   player.hurtT=9; player.adsT=0; player.deadT=0; player.hp=100;
@@ -14447,17 +14571,25 @@ function finishStoryChapter(){
   subEl.classList.remove('dlg');
   subEl.innerHTML='<span class="dlgSpeaker">旁白：</span>';
   subEl.appendChild(document.createTextNode(
-    '第一章完成——你活著抵達軍營，守住了訓練場。僵屍爆發只是開始，將軍還有更重要的任務等著你。'));
+    '第一章完成——你活著抵達軍營，通過了將軍的考驗。僵屍爆發只是開始，將軍還有更重要的任務等著你。'));
   subEl.classList.add('on');
   showEndScreen({
     kicker:'CHAPTER 1 COMPLETE', title:'第一章完成',
-    summary:'你活著抵達軍營，守住了訓練場的第一場戰鬥。僵屍爆發只是開始——第二章敬請期待。',
+    summary:'你活著抵達軍營，通過了將軍的考驗。僵屍爆發只是開始——將軍還有更重要的任務：第二章「撤離任務」。',
     stats:[[game.kills,'擊殺'],[game.score,'分數'],['3','撐過波次']],
     primaryText:'再玩一次', showLobby:true
   });
 }
 function updateStory(dt){
   if (!story) return;
+  if (story.chapter===2){
+    if (story.transSubT>0 && !isStoryCinePhase() && !isStoryDlgPhase()){
+      story.transSubT-=dt;
+      if (story.transSubT<=0) $('storySub').classList.remove('on');
+    }
+    updateStory2(dt);
+    return;
+  }
   if (story.transSubT>0 && story.phase!=='cinematic' && story.phase!=='general'){
     story.transSubT-=dt;
     if (story.transSubT<=0) $('storySub').classList.remove('on');
@@ -14636,6 +14768,1734 @@ function updateStory(dt){
     if (game.mode==='playing' && gdx*gdx+gdz*gdz<5.6*5.6)
       startGeneralDialogue();
   }
+}
+
+
+/* ================= Story mode ch.2 （劇情模式第二章「撤離任務」） =================
+   將軍在軍營宣布任務（醫院倖存者＋疫苗樣本）→ 卡車出發、路上被僵屍
+   衝撞翻覆、隊友小凱受傷 → 步行護送受傷隊友穿封鎖街道到醫院 →
+   停電醫院（手電筒）找林醫生與疫苗冷藏箱，拿取後警報響、僵屍潮湧入
+   → 守大廳 3 波等直升機 → 東側消防梯上屋頂，快速型特殊僵屍首次
+   出現，邊打邊等直升機降落 → 上機撤離結算。每段動畫/對話都有字幕，
+   分段重生不重播前面動畫；上帝/ONMYOJI 照常可用。 */
+var CH2_BRIEF=[
+  ['將軍','阿哲，考驗通過了。現在有個緊急任務——市立醫院還有倖存者被困。',
+    [1.7,1.8,-64.1],[0,1.68,-67]],
+  ['將軍','醫院的林醫生剛用無線電求救：他們手上有疫苗樣本，那可能是結束這場災難的關鍵。',
+    [-1.7,1.85,-64.2],[0,1.7,-67]],
+  ['主角','醫院……我一個人去？',
+    [-1.9,1.8,-66.9],[0,1.62,-64.55]],
+  ['將軍','小凱跟你去，他是我們最好的駕駛員。開卡車走大路，速去速回。',
+    [1.7,1.8,-64.1],[0,1.68,-67]],
+  ['隊友·小凱','哲哥，車我檢查過了，油是滿的。路上交給我，你負責開槍。',
+    [3.4,1.8,-66.6],[1.7,1.55,-64.7]],
+  ['將軍','記住：救人、拿疫苗、活著回來。直升機隨時待命，守不住就上屋頂撤離。',
+    [-1.7,1.85,-64.2],[0,1.7,-67]],
+  ['主角','是，將軍！保證完成任務。',
+    [-1.9,1.8,-66.9],[0,1.62,-64.55]],
+  ['將軍','出發吧。活著回來，士兵。',
+    [5.4,2.4,-61.6],[0,1.35,-66]]
+];
+var CH2_TRUCK_SUBS=[
+  [0,'旁白','卡車載著阿哲和小凱，衝出軍營大門，朝市立醫院出發。'],
+  [2.6,'隊友·小凱','坐穩了哲哥！大路全是翻倒的車，我繞過去！'],
+  [5.2,'音效','（引擎轟鳴，卡車碾過路邊的路障）'],
+  [6.8,'主角','前面！街口有東西在動——'],
+  [8.2,'旁白','成群的僵屍從兩側巷子湧出，撲向卡車。'],
+  [10.2,'隊友·小凱','牠們爬上車了！抓穩——！'],
+  [11.6,'音效','（巨響——卡車撞上路障，翻覆在街道上）'],
+  [13.2,'主角','小凱！小凱你還好嗎？'],
+  [14.6,'隊友·小凱','咳……腿、腿好像扭到了……我還能走，別管我，先看周圍！'],
+  [16.2,'旁白','卡車報廢了。醫院就在北邊——只能步行護送小凱過去。']
+];
+var CH2_DOC=[
+  ['醫生','別開槍！我是林醫生……你們是軍方派來的？',
+    [10.6,1.75,-27.2],[8,1.55,-30.5]],
+  ['主角','將軍派我們來救你。疫苗樣本還在嗎？',
+    [6.2,1.75,-29.6],[8,1.6,-27.5]],
+  ['醫生','在！在走廊盡頭的冷藏室裡，低溫保存著，千萬不能斷電太久。',
+    [10.6,1.75,-27.2],[8,1.55,-30.5]],
+  ['醫生','醫院停電後……病房裡的病人全變了。我躲在辦公室，靠手電筒撐到現在。',
+    [10.6,1.75,-27.2],[8,1.55,-30.5]],
+  ['主角','跟緊我們。先拿疫苗，再去大廳等直升機。',
+    [6.2,1.75,-29.6],[8,1.6,-27.5]],
+  ['醫生','好……好，我跟你們走。小心，牠們對聲音很敏感。',
+    [10.6,1.75,-27.2],[8,1.55,-30.5]]
+];
+function isStoryDlgPhase(){
+  return story && (story.phase==='general' || story.phase==='brief' ||
+                   story.phase==='docTalk');
+}
+function isStoryCinePhase(){
+  return story && (story.phase==='cinematic' || story.phase==='truck' ||
+                   story.phase==='extract');
+}
+/* 手電筒：聚光燈跟著鏡頭，L 鍵／手機「手電」鈕切換，進醫院自動開 */
+var flashLight=null, flashOn=false;
+function ensureFlashlight(){
+  if (flashLight) return;
+  flashLight=new THREE.SpotLight(0xfff1d4,0,36,0.47,0.5,1.35);
+  flashLight.position.set(0,2,0);
+  scene.add(flashLight); scene.add(flashLight.target);
+}
+function setFlashlight(on,quiet){
+  ensureFlashlight();
+  flashOn=!!on;
+  flashLight.intensity=flashOn?95:0;
+  var b=$('flashBtn'); if (b) b.classList.toggle('on',flashOn);
+  if (!quiet && game.mode==='playing')
+    scorePop(flashOn?'手電筒開（L 關閉）':'手電筒關（L 開啟）',false);
+}
+function toggleFlashlight(){ setFlashlight(!flashOn); }
+var _flashDir=new THREE.Vector3();
+function updateFlashlight(){
+  if (!flashLight || !flashOn) return;
+  flashLight.position.copy(camera.position);
+  camera.getWorldDirection(_flashDir);
+  flashLight.target.position.copy(camera.position).addScaledVector(_flashDir,14);
+}
+/* 醫院停電黑暗：環境光壓到近乎全黑，靠手電筒＋紅色緊急燈 */
+var hospDark=0, hospDarkTarget=0;
+function applyHospDark(dt){
+  hospDark+=(hospDarkTarget-hospDark)*Math.min(1,dt*2.2);
+  if (currentMapId!=='rescue') return;
+  var env=MAP_ENV.rescue, k=hospDark;
+  sun.intensity=env.sunI*(1-k)+0.10*k;
+  hemiLight.intensity=env.hemiI*(1-k)+0.055*k;
+  rim.intensity=env.rimI*(1-k)+0.04*k;
+  scene.fog.near=env.fogNear*(1-k)+5*k;
+  scene.fog.far=env.fogFar*(1-k)+40*k;
+  renderer.toneMappingExposure=env.exposure*(1-k)+0.94*k;
+}
+function ch2GiveArsenal(){
+  player.weapon='ak'; player.ammo=effMag('ak');
+  player.ammoBy=fullAmmoBy();
+  player.reserve={glock:0,m4:0,ak:0,awm:0,uzi:0,shotgun:0};
+  player.arrows={ normal:40, explosive:8, fire:10, ice:10, lightning:8 };
+  player.xbowCockT=0; player.xbowSnapT=0;
+  player.xbowMag=Math.min(xbowCap(), player.arrows[player.arrowType]||0);
+  applyWeaponVisual();
+}
+function startStory2(){
+  document.body.classList.add('story2');
+  initAudio();
+  lobbyStage.visible=false;
+  GameNet.disconnect();
+  game.netOnline=false; game.netHost=false; game.menuOpen=false;
+  game.peerGone=false; game.aiTeam=false;
+  game.playMode='story';
+  game.mapId='street';
+  applyMap('street');
+  fadeInScene();
+  clearField(); resetPlayer();
+  hospDark=0; hospDarkTarget=0; setFlashlight(false,true);
+  player.pos.set(0,0,-64.55); player.yaw=0; player.pitch=0;
+  ch2GiveArsenal();
+  game.wave=1; game.spawnQueue=[]; game.betweenT=0;
+  story={ chapter:2, phase:'brief', t:0, subIdx:-1, done:false,
+          transSubT:0, objT:0, groanT:3, campEntered:true,
+          dlgIdx:-1, dlgT:0, dlgDur:0, dlgLines:CH2_BRIEF,
+          checkpoint:'street2', hosp:'findDoc', lobbyWave:0,
+          spawnT:0, waveQueue:0, betweenT:0, alarmT:0, heliT:0,
+          heliState:'away', fastSeen:false, mateDownT:0, reviveT:0,
+          mateWaitT:0, docPath:null, docPathI:0, doorOpen:false,
+          sideDoorOpen:false, vaccineTaken:false, extractT:0 };
+  if (streetRefs){
+    streetRefs.ammoBoxes.forEach(function(b){ b.taken=false; b.group.visible=true; });
+    if (streetRefs.glockProp) streetRefs.glockProp.visible=true;
+    streetRefs.doorL.position.x=-6.1; streetRefs.doorR.position.x=6.1;
+    if (streetRefs.gateCol){
+      var gi=mapColliders.street.indexOf(streetRefs.gateCol);
+      if (gi>=0) mapColliders.street.splice(gi,1);
+      streetRefs.gateCol=null;
+    }
+    streetRefs.beam.visible=false; streetRefs.arrow.visible=false;
+    streetRefs.general.parts.armR.rotation.set(0,0,0.09);
+    streetRefs.general.parts.armL.rotation.set(0,0,-0.09);
+    streetRefs.heroNpc.group.position.set(0,0,-64.55);
+    streetRefs.heroNpc.group.rotation.y=Math.PI;
+    streetRefs.heroNpc.group.visible=true;
+    streetRefs.heroNpc.parts.armR.rotation.set(0,0,0.09);
+    streetRefs.heroNpc.parts.armL.rotation.set(0,0,-0.09);
+    if (streetRefs.mateNpc){
+      streetRefs.mateNpc.group.position.set(1.7,0,-64.7);
+      streetRefs.mateNpc.group.rotation.y=Math.PI;
+      streetRefs.mateNpc.group.visible=true;
+    }
+    if (streetRefs.ch2Truck) streetRefs.ch2Truck.visible=false;
+    if (streetRefs.truckZombies)
+      streetRefs.truckZombies.forEach(function(z){ z.visible=false; });
+  }
+  hideAllOverlays();
+  showSurvivalUI(false);
+  hudEl.classList.remove('on');
+  $('touchUI').classList.remove('playing');
+  $('storyObjective').classList.remove('on');
+  $('storySub').classList.add('on');
+  $('storySub').classList.add('dlg');
+  $('skipCineBtn').textContent='跳過對話 ▸';
+  $('skipCineBtn').classList.add('on');
+  gun.visible=false;
+  game.mode='cinematic';
+  fadeInScene();
+  advanceDialogue();
+}
+function finishBrief(){
+  if (!story || story.phase!=='brief') return;
+  $('storySub').classList.remove('dlg');
+  $('skipCineBtn').textContent='跳過過場 ▸';
+  story.phase='truck'; story.t=0; story.subIdx=-1;
+  story.crashed=false; story.camInit=false;
+  if (streetRefs){
+    streetRefs.heroNpc.group.visible=false;
+    if (streetRefs.mateNpc) streetRefs.mateNpc.group.visible=false;
+    if (streetRefs.ch2Truck){
+      streetRefs.ch2Truck.visible=true;
+      streetRefs.ch2Truck.position.set(0,0,-59);
+      streetRefs.ch2Truck.rotation.set(0,0,0);
+    }
+    if (streetRefs.truckZombies)
+      streetRefs.truckZombies.forEach(function(z,i){
+        z.visible=false;
+        z.userData.t0=6.6+i*0.55;
+        z.userData.side=i%2?1:-1;
+        z.userData.z=14-i*7;
+      });
+  }
+  gun.visible=false;
+  game.mode='cinematic';
+  sfx.wave();
+}
+function endTruckCinematic(){
+  if (!story || story.phase!=='truck') return;
+  enterRescueStreet(true);
+}
+function enterRescueStreet(fresh){
+  applyMap('rescue');
+  fadeInScene();
+  clearField();
+  story.phase='street2'; story.checkpoint='street2';
+  story.t=0; story.spawnT=13; story.mateDownT=0; story.reviveT=0;
+  hospDark=0; hospDarkTarget=0; setFlashlight(false,true);
+  resetRescueMap();
+  player.pos.set(-1.2,0,57.5); player.yaw=0; player.pitch=0; player.hp=100;
+  setProne(false,true);
+  ch2GiveArsenal();
+  mateReset(0.2,55.8,100);
+  doctorReset(8,-30.5);
+  story.mateWp=0;
+  gun.visible=true;
+  game.mode='playing';
+  enterPlayUI(); showStoryUI(true);
+  $('storyObjective').textContent='目標：護送小凱前往北邊的市立醫院';
+  if (fresh){
+    showBanner('第二章 · 撤離任務','卡車翻覆——步行護送受傷的小凱到醫院',3.2);
+    showStorySubtitle('隊友·小凱','哲哥，我跟著你走……腿有點使不上力，別丟下我。',5);
+  }
+  [[-6,44],[6,36],[-5,26],[5,18],[-6.5,13]].forEach(function(p){
+    var e=spawnEnemy('zombie',new THREE.Vector3(p[0],0,p[1]));
+    e.alerted=true;
+  });
+  updateHUD(); pauseIfPortrait();
+}
+
+/* 隊友小凱（受傷）：自己走、會被僵屍咬、倒下可扶起 */
+var mate=null; /* {npc,pos,hp,state,walkT,limp} */
+function mateReset(x,z,hp){
+  if (!rescueRefs) return;
+  mate={ npc:rescueRefs.mateNpc, pos:rescueRefs.mateNpc.group.position,
+         hp:hp||100, state:'alive', walkT:0, hurtT:0 };
+  mate.pos.set(x,groundHeightAt(x,z,0),z);
+  mate.npc.group.rotation.set(0,Math.PI,0);
+  mate.npc.group.visible=true;
+  mate.npc.parts.armL.rotation.set(0,0,-0.09);
+  mate.npc.parts.armR.rotation.set(0,0,0.09);
+  drawMatePlate();
+}
+function drawMatePlate(){
+  if (!mate || !rescueRefs || !rescueRefs.matePlate) return;
+  var c=rescueRefs.matePlateCanvas, ctx=c.getContext('2d');
+  ctx.clearRect(0,0,256,96);
+  ctx.fillStyle='rgba(10,14,10,0.78)'; ctx.fillRect(28,10,200,76);
+  ctx.strokeStyle='rgba(125,211,252,0.95)'; ctx.lineWidth=4;
+  ctx.strokeRect(30,12,196,72);
+  ctx.fillStyle='#bae6fd'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font='900 40px "PingFang TC","Microsoft JhengHei",sans-serif';
+  ctx.fillText(mate.state==='down'?'小凱倒下！':'隊友·小凱',128,38);
+  ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.fillRect(48,64,160,10);
+  ctx.fillStyle=mate.hp<=30?'#f87171':'#4ade80';
+  ctx.fillRect(48,64,160*clamp(mate.hp/100,0,1),10);
+  rescueRefs.matePlate.material.map.needsUpdate=true;
+}
+function damageMate(dmg){
+  if (!mate || mate.state!=='alive' || !story || story.chapter!==2) return;
+  if (game.mode!=='playing') return;
+  mate.hp-=dmg; mate.hurtT=0.35;
+  burst(mate.pos.x,mate.pos.y+1.3,mate.pos.z,8,0xff6a4d,2.2,0.35,5,1);
+  if (mate.hp<=0){
+    mate.hp=0; mate.state='down'; story.mateDownT=45; story.reviveT=0;
+    showBanner('小凱倒下了！','站在他身邊扶他起來——45 秒內！',3);
+    showStorySubtitle('隊友·小凱','哲哥……我撐不住了……拉我一把……',5);
+    sfx.scream();
+  } else if (mate.hp<=35 && !mate.warned){
+    mate.warned=true;
+    showStorySubtitle('隊友·小凱','哲哥，我快撐不住了……掩護我！',4);
+  }
+  drawMatePlate();
+}
+function animateNpcWalk(npc,walkT,moving,limp){
+  var s=moving?Math.sin(walkT)*0.55:0;
+  npc.parts.armL.rotation.x+=((-s*0.8)-npc.parts.armL.rotation.x)*0.35;
+  npc.parts.armR.rotation.x+=((s*0.8)-npc.parts.armR.rotation.x)*0.35;
+  npc.group.position.y+=0; /* bob applied by caller via baseY */
+  npc.parts.head.rotation.x=moving?0.08:0;
+  if (limp) npc.group.rotation.z=Math.sin(walkT*0.5)*0.07;
+  else npc.group.rotation.z=0;
+}
+function moveNpcToward(npc,pos,tx,tz,speed,dt,limp,baseY){
+  var dx=tx-pos.x, dz=tz-pos.z, d=Math.sqrt(dx*dx+dz*dz);
+  if (d<0.25){ animateNpcWalk(npc,0,false,limp); return true; }
+  var sp=Math.min(speed,d/Math.max(dt,0.001));
+  pos.x+=dx/d*sp*dt; pos.z+=dz/d*sp*dt;
+  collideCircle(pos,0.45,baseY||0);
+  var targetYaw=Math.atan2(dx,dz);
+  var dy=targetYaw-npc.group.rotation.y;
+  while(dy>Math.PI)dy-=Math.PI*2;
+  while(dy<-Math.PI)dy+=Math.PI*2;
+  npc.group.rotation.y+=dy*Math.min(1,dt*8);
+  return d<0.6;
+}
+function updateMate(dt){
+  if (!mate || !story || story.chapter!==2) return;
+  if (game.mode!=='playing') return;
+  var ph=story.phase;
+  if (ph!=='street2'&&ph!=='hospital'&&ph!=='lobby'&&
+      ph!=='roofAccess'&&ph!=='roof') return;
+  if (mate.hurtT>0) mate.hurtT-=dt;
+  if (mate.state==='down'){
+    mate.npc.group.rotation.x+=((-Math.PI/2+0.12)-mate.npc.group.rotation.x)*Math.min(1,dt*5);
+    story.mateDownT-=dt;
+    var dx=player.pos.x-mate.pos.x, dz=player.pos.z-mate.pos.z;
+    var near=dx*dx+dz*dz<2.4*2.4 &&
+      Math.abs(player.pos.y-mate.pos.y)<2.2;
+    if (near){
+      story.reviveT+=dt;
+      if (story.reviveT>=3){
+        mate.state='alive'; mate.hp=50; mate.warned=false;
+        mate.npc.group.rotation.x=0;
+        showBanner('小凱站起來了','繼續前進！',2);
+        showStorySubtitle('隊友·小凱','謝了哲哥……我還能走，走吧！',4);
+        sfx.pickup(); drawMatePlate();
+      }
+    } else story.reviveT=Math.max(0,story.reviveT-dt*1.5);
+    if (story.mateDownT<=0){
+      showBanner('小凱沒撐住……','回到本段起點重新來過',3);
+      showStorySubtitle('旁白','小凱沒撐住——回到本段起點，重新護送他。',4.5);
+      respawnStory2();
+    }
+    return;
+  }
+  mate.npc.group.rotation.x=0;
+  /* 跟隨目標：街道段走路徑點，其餘跟在玩家身後 */
+  var tx,tz,speed=2.55;
+  if (ph==='street2'){
+    var wp=CH2_MATE_PATH[story.mateWp||0];
+    if (!wp){ tx=player.pos.x; tz=player.pos.z+1.5; }
+    else { tx=wp[0]; tz=wp[1]; }
+    var pdx=player.pos.x-mate.pos.x, pdz=player.pos.z-mate.pos.z;
+    var pd=Math.sqrt(pdx*pdx+pdz*pdz);
+    if (pd>15){ /* 玩家跑太遠：小凱停下等 */
+      story.mateWaitT-=dt;
+      if (story.mateWaitT<=0){
+        story.mateWaitT=9;
+        showStorySubtitle('隊友·小凱','哲哥，等我一下……腿跟不上……',3.5);
+      }
+      animateNpcWalk(mate.npc,mate.walkT,false,true);
+      mate.pos.y=groundHeightAt(mate.pos.x,mate.pos.z,mate.pos.y);
+      return;
+    }
+    if (wp && Math.abs(mate.pos.x-wp[0])<1.2 && Math.abs(mate.pos.z-wp[1])<1.2)
+      story.mateWp=(story.mateWp||0)+1;
+  } else if (ph==='roof'){
+    tx=-8; tz=-10; speed=2.2; /* 屋頂待在停機坪旁 */
+  } else {
+    var fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw);
+    tx=player.pos.x-fx*2.0; tz=player.pos.z-fz*2.0;
+    speed=3.1;
+    var ddx=tx-mate.pos.x, ddz=tz-mate.pos.z;
+    if (ddx*ddx+ddz*ddz<1.1){ animateNpcWalk(mate.npc,mate.walkT,false,true);
+      mate.pos.y=groundHeightAt(mate.pos.x,mate.pos.z,mate.pos.y); return; }
+    if (ddx*ddx+ddz*ddz>20*20){ /* 跟丟了（隔牆/樓層）：傳送到玩家身邊 */
+      mate.pos.set(player.pos.x-fx*1.6,player.pos.y,player.pos.z-fz*1.6);
+    }
+    /* 卡牆自救：想走卻幾乎沒動超過 2.5 秒就傳送到玩家身邊 */
+    if (mate._lastX===undefined){ mate._lastX=mate.pos.x; mate._lastZ=mate.pos.z; mate._stuckT=0; }
+    var mvx=mate.pos.x-mate._lastX, mvz=mate.pos.z-mate._lastZ;
+    if (mvx*mvx+mvz*mvz<0.0025) mate._stuckT+=dt; else mate._stuckT=0;
+    mate._lastX=mate.pos.x; mate._lastZ=mate.pos.z;
+    if (mate._stuckT>2.5){
+      mate._stuckT=0;
+      mate.pos.set(player.pos.x-fx*1.6,player.pos.y,player.pos.z-fz*1.6);
+    }
+  }
+  var before={x:mate.pos.x,z:mate.pos.z};
+  moveNpcToward(mate.npc,mate.pos,tx,tz,speed,dt,true,mate.pos.y);
+  var moved=Math.sqrt(Math.pow(mate.pos.x-before.x,2)+Math.pow(mate.pos.z-before.z,2));
+  mate.walkT+=dt*(moved>0.001?7.5:0);
+  animateNpcWalk(mate.npc,mate.walkT,moved>0.001,true);
+  mate.pos.y=groundHeightAt(mate.pos.x,mate.pos.z,mate.pos.y)+
+    (moved>0.001?Math.abs(Math.sin(mate.walkT))*0.045:0);
+  /* 受傷手臂扶著側腹 */
+  mate.npc.parts.armL.rotation.x=-0.55;
+  mate.npc.parts.armL.rotation.z=-0.5;
+}
+var CH2_MATE_PATH=[[1.6,46],[2.2,38],[-2.2,30],[-2.2,20],[1.8,12],[0,3]];
+function doctorReset(x,z){
+  if (!rescueRefs) return;
+  var d=rescueRefs.doctorNpc;
+  d.group.position.set(x,groundHeightAt(x,z,0),z);
+  d.group.rotation.set(0,0,0);
+  d.group.visible=true;
+  story.docPath=null; story.docPathI=0;
+}
+function updateDoctor(dt){
+  if (!rescueRefs || !story || story.chapter!==2) return;
+  var d=rescueRefs.doctorNpc, pos=d.group.position;
+  if (story.docPath && story.docPathI<story.docPath.length){
+    var wp=story.docPath[story.docPathI];
+    var done=moveNpcToward(d,pos,wp[0],wp[1],3.3,dt,false,pos.y);
+    story.docWalkT=(story.docWalkT||0)+dt*9;
+    animateNpcWalk(d,story.docWalkT,true,false);
+    pos.y=groundHeightAt(pos.x,pos.z,pos.y)+Math.abs(Math.sin(story.docWalkT))*0.04;
+    if (done) story.docPathI++;
+    if (story.docPathI>=story.docPath.length){
+      story.docPath=null;
+      d.group.rotation.y=Math.PI; /* 面向大廳門口 */
+      pos.y=groundHeightAt(pos.x,pos.z,pos.y);
+    }
+  } else {
+    d.group.position.y=groundHeightAt(pos.x,pos.z,pos.y)+Math.sin(game.time*1.8)*0.012;
+    d.parts.head.rotation.y=Math.sin(game.time*0.7)*0.25;
+  }
+}
+function ch2SpawnZombie(x,z,fast,floorY){
+  var e=spawnEnemy(fast?'zombieFast':'zombie',new THREE.Vector3(x,floorY||0,z));
+  e.alerted=true;
+  e.floorY=floorY||0;
+  e.group.position.y=e.floorY;
+  return e;
+}
+function setMarker(x,z,y){
+  if (!rescueRefs) return;
+  rescueRefs.beam.visible=true; rescueRefs.arrow.visible=true;
+  rescueRefs.beam.position.set(x,(y||0)+15,z);
+  rescueRefs.arrow.position.set(x,(y||0)+5.2,z);
+  story.markerY=y||0;
+}
+function hideMarker(){
+  if (!rescueRefs) return;
+  rescueRefs.beam.visible=false; rescueRefs.arrow.visible=false;
+}
+
+function enterHospital(){
+  story.phase='hospital'; story.checkpoint='hospital';
+  story.hosp='findDoc'; story.spawnT=6;
+  hospDarkTarget=1;
+  setFlashlight(true,true);
+  showBanner('市立醫院','停電漆黑——手電筒已自動開啟（L 切換）',3);
+  showStorySubtitle('主角','醫院停電了……手電筒打開。林醫生應該在辦公室那邊。',5);
+  setMarker(8,-28,0);
+  spawnHospitalZombies();
+  sfx.doorCreak();
+  updateHUD();
+}
+function startDocTalk(){
+  story.phase='docTalk'; story.dlgLines=CH2_DOC;
+  story.dlgIdx=-1; story.dlgT=0;
+  clearInputs(); keys={}; setProne(false,true);
+  if (document.exitPointerLock) document.exitPointerLock();
+  game._wasLocked=false;
+  player.pos.set(8,0,-27.5); player.yaw=0; player.pitch=0;
+  if (rescueRefs){
+    rescueRefs.heroNpc.group.position.set(8,0,-27.5);
+    rescueRefs.heroNpc.group.rotation.y=Math.PI;
+    rescueRefs.heroNpc.group.visible=true;
+    rescueRefs.heroNpc.parts.armR.rotation.set(0,0,0.09);
+    rescueRefs.heroNpc.parts.armL.rotation.set(0,0,-0.09);
+    rescueRefs.doctorNpc.group.position.set(8,0,-30.5);
+    rescueRefs.doctorNpc.group.rotation.y=0;
+  }
+  if (mate && mate.state==='alive'){
+    mate.pos.set(6.2,0,-26.2); mate.npc.group.rotation.y=Math.PI;
+  }
+  gun.visible=false;
+  hudEl.classList.remove('on');
+  $('touchUI').classList.remove('playing');
+  $('storyObjective').classList.remove('on');
+  $('storySub').classList.add('on');
+  $('storySub').classList.add('dlg');
+  $('skipCineBtn').textContent='跳過對話 ▸';
+  $('skipCineBtn').classList.add('on');
+  hideMarker();
+  game.mode='cinematic';
+  fadeInScene();
+  advanceDialogue();
+}
+function finishDocTalk(){
+  if (!story || story.phase!=='docTalk') return;
+  $('storySub').classList.remove('dlg');
+  $('skipCineBtn').textContent='跳過過場 ▸';
+  $('skipCineBtn').classList.remove('on');
+  if (rescueRefs) rescueRefs.heroNpc.group.visible=false;
+  story.phase='hospital'; story.hosp='getVaccine';
+  gun.visible=true;
+  game.mode='playing';
+  enterPlayUI(); showStoryUI(true);
+  $('storyObjective').textContent='目標：去冷藏室拿疫苗冷藏箱';
+  showBanner('找到林醫生','去走廊盡頭的冷藏室拿疫苗',2.8);
+  showStorySubtitle('醫生','冷藏室在西邊，藍色的門。拿到疫苗我們就去大廳等直升機！',5);
+  setMarker(-13,-30,0);
+  /* 醫生跟著走（路徑到冷藏室門口等） */
+  story.docPath=[[2,-25],[-2,-26.5],[-6,-28],[-10,-28]];
+  story.docPathI=0;
+  updateHUD(); pauseIfPortrait();
+}
+function takeVaccine(){
+  story.vaccineTaken=true; story.hosp='alarmRun';
+  if (rescueRefs && rescueRefs.vaccineProp) rescueRefs.vaccineProp.visible=false;
+  sfx.alarm();
+  story.alarmT=0;
+  showBanner('疫苗到手！','警報響了——僵屍潮湧入醫院！',3.2);
+  showStorySubtitle('音效','（警報大作，整棟醫院的僵屍都被驚醒了）',4.5);
+  setTimeout(function(){
+    if (story && story.chapter===2 && game.mode==='playing')
+      showStorySubtitle('醫生','警報！牠們全醒了——快回大廳，我去櫃檯那邊等你們！',5);
+  },4600);
+  /* 醫生跑回大廳櫃檯後方 */
+  story.docPath=[[-6,-28],[-1,-26],[1.6,-24.6],[1.6,-18],[0,-10],[8,-10],[8,-2],[3.2,-2.6]];
+  story.docPathI=0;
+  /* 病房與走廊的僵屍潮 */
+  [[-11,-8],[11,-12],[-12,-14],[9,-6],[0,-14],[-8,-20]].forEach(function(p){
+    ch2SpawnZombie(p[0],p[1],false,0);
+  });
+  setMarker(0,2,0);
+  updateHUD();
+}
+function startLobbyDefense(){
+  story.phase='lobby'; story.checkpoint='lobby';
+  /* 僵屍潮撞開醫院大門湧入 */
+  if (rescueRefs){
+    if (rescueRefs.mainDoorCol){
+      var gi=mapColliders.rescue.indexOf(rescueRefs.mainDoorCol);
+      if (gi>=0) mapColliders.rescue.splice(gi,1);
+      rescueRefs.mainDoorCol=null;
+    }
+    rescueRefs.doorL.position.x=-3.4;
+    rescueRefs.doorR.position.x=3.4;
+    sfx.crash();
+  }
+  story.lobbyWave=0; story.waveQueue=0; story.betweenT=2.2;
+  game.wave=1;
+  showBanner('守住大廳','直升機正在趕來——撐過 3 波僵屍！',3.2);
+  showStorySubtitle('將軍（無線電）','阿哲，直升機已出發！守住大廳，我們馬上到！',5);
+  hideMarker();
+  updateHUD();
+}
+function startLobbyWave(w){
+  story.lobbyWave=w;
+  game.wave=w;
+  story.waveQueue=[0,6,8,10][w];
+  story.spawnT=0.8;
+  showBanner('大廳防守 · 第 '+w+' 波','共 '+story.waveQueue+' 隻僵屍湧入',2.6);
+  showStorySubtitle('主角',
+    w===1?'牠們從門口進來了——小凱，退到櫃檯後面！':
+    w===2?'又來了！這一波更多，守住門口！':
+          '最後一波！直升機的聲音越來越近了，撐住！',4.5);
+  sfx.wave(); updateHUD();
+}
+function finishLobbyDefense(){
+  story.phase='roofAccess'; story.checkpoint='roof';
+  /* 東側消防梯的門解鎖 */
+  story.sideDoorOpen=true;
+  if (rescueRefs){
+    if (rescueRefs.sideDoorCol){
+      var gi=mapColliders.rescue.indexOf(rescueRefs.sideDoorCol);
+      if (gi>=0) mapColliders.rescue.splice(gi,1);
+      rescueRefs.sideDoorCol=null;
+    }
+    if (rescueRefs.sideDoor) rescueRefs.sideDoor.position.z=0.6;
+    if (rescueRefs.exitSignMat) rescueRefs.exitSignMat.emissiveIntensity=2.2;
+  }
+  player.hp=Math.min(100,player.hp+25);
+  if (mate && mate.state==='alive') mate.hp=Math.min(100,mate.hp+30),drawMatePlate();
+  showBanner('大廳守住了！','從東側消防梯上屋頂，直升機快到了',3.4);
+  showStorySubtitle('醫生','東側樓梯間的門開了！上屋頂——直升機就在上面盤旋！',5.5);
+  setMarker(16,3,0);
+  sfx.pickup(); updateHUD();
+}
+function startRoofPhase(){
+  story.phase='roof'; story.checkpoint='roof';
+  story.heliT=0; story.heliState='approach'; story.spawnT=5;
+  story.fastSeen=false;
+  hospDarkTarget=0;
+  setFlashlight(false,true);
+  clearField();
+  if (mate){
+    if (mate.state==='down'){ mate.state='alive'; mate.hp=50; mate.npc.group.rotation.x=0; }
+    mate.pos.set(-8,7.2,-10); mate.npc.group.rotation.y=0.6;
+    drawMatePlate();
+  }
+  if (rescueRefs){
+    rescueRefs.doctorNpc.group.position.set(-9.6,7.2,-12.4);
+    rescueRefs.doctorNpc.group.rotation.y=0.8;
+    story.docPath=null;
+    rescueRefs.heli.visible=true;
+    rescueRefs.heli.position.set(34,30,44);
+    rescueRefs.heli.rotation.set(0,2.6,0);
+  }
+  showBanner('醫院屋頂','直升機接近中——守住停機坪！',3.2);
+  showStorySubtitle('將軍（無線電）','阿哲，我們看到屋頂了！正在下降，掩護我們降落！',5);
+  setMarker(-4,-14,7.2);
+  sfx.heliBeat();
+  updateHUD();
+}
+function startExtract(){
+  story.phase='extract'; story.extractT=0; story.subIdx=-1;
+  clearInputs(); keys={}; setProne(false,true);
+  if (document.exitPointerLock) document.exitPointerLock();
+  game._wasLocked=false;
+  gun.visible=false;
+  hudEl.classList.remove('on');
+  $('touchUI').classList.remove('playing');
+  $('storyObjective').classList.remove('on');
+  $('storySub').classList.add('on');
+  $('skipCineBtn').textContent='跳過過場 ▸';
+  $('skipCineBtn').classList.add('on');
+  hideMarker();
+  if (mate) mate.npc.group.visible=false;
+  if (rescueRefs){
+    rescueRefs.doctorNpc.group.visible=false;
+    rescueRefs.heroNpc.group.visible=false;
+  }
+  game.mode='cinematic';
+  sfx.heliBeat();
+}
+var CH2_EXTRACT_SUBS=[
+  [0,'旁白','阿哲扶著小凱和林醫生登上直升機，疫苗冷藏箱緊緊抱在懷裡。'],
+  [3,'隊友·小凱','哲哥……我們活下來了。謝謝你沒丟下我。'],
+  [5.6,'醫生','疫苗保住了。有了它，我們就有機會結束這一切。'],
+  [8,'將軍（無線電）','幹得好，士兵。回軍營——城市上空，出現了不尋常的訊號……']
+];
+function finishStoryChapter2(){
+  story.done=true;
+  showStoryUI(false);
+  setFlashlight(false,true);
+  hospDark=0; hospDarkTarget=0; applyHospDark(1);
+  var subEl=$('storySub');
+  subEl.classList.remove('dlg');
+  subEl.innerHTML='<span class="dlgSpeaker">旁白：</span>';
+  subEl.appendChild(document.createTextNode(
+    '第二章完成——倖存者和疫苗都救出來了，但城市上空出現了不尋常的訊號……'));
+  subEl.classList.add('on');
+  showEndScreen({
+    kicker:'CHAPTER 2 COMPLETE', title:'第二章完成',
+    summary:'倖存者和疫苗都救出來了，但城市上空出現了不尋常的訊號……第三章敬請期待。',
+    stats:[[game.kills,'擊殺'],[game.score,'分數'],['3','大廳波次']],
+    primaryText:'再玩一次', showLobby:true
+  });
+}
+function respawnStory2(){
+  clearInputs(); clearRecoil(); recoil=0; setProne(false,true);
+  player.velY=0; player.pitch=0; player.reloading=0; player.switchT=0;
+  player.hurtT=9; player.adsT=0; player.deadT=0; player.hp=100;
+  var cp=story.checkpoint||'street2';
+  if (cp==='street2'){
+    enterRescueStreet(false);
+    showBanner('重新出發','護送小凱前往醫院——這次小心一點',2.6);
+    showStorySubtitle('旁白','回到翻覆的卡車旁，重新護送小凱前往醫院。',4.5);
+  } else if (cp==='hospital'){
+    applyMap('rescue'); fadeInScene(); clearField();
+    resetRescueMap();
+    story.phase='hospital'; story.hosp='findDoc'; story.vaccineTaken=false;
+    story.spawnT=6;
+    hospDark=1; hospDarkTarget=1; setFlashlight(true,true);
+    player.pos.set(0,0,3.5); player.yaw=0;
+    ch2GiveArsenal(); mateReset(1.6,4.5,100);
+    doctorReset(8,-30.5);
+    spawnHospitalZombies();
+    gun.visible=true; game.mode='playing';
+    enterPlayUI(); showStoryUI(true);
+    setMarker(8,-28,0);
+    showBanner('重新進入醫院','找到林醫生，拿到疫苗',2.6);
+    showStorySubtitle('旁白','回到醫院大廳——手電筒打開，重新尋找林醫生。',4.5);
+  } else if (cp==='lobby'){
+    applyMap('rescue'); fadeInScene(); clearField();
+    resetRescueMap();
+    story.vaccineTaken=true;
+    if (rescueRefs && rescueRefs.vaccineProp) rescueRefs.vaccineProp.visible=false;
+    hospDark=1; hospDarkTarget=1; setFlashlight(true,true);
+    player.pos.set(0,0,1.5); player.yaw=0;
+    ch2GiveArsenal(); mateReset(2.2,2.5,100);
+    doctorReset(3.2,-2.6);
+    gun.visible=true; game.mode='playing';
+    enterPlayUI(); showStoryUI(true);
+    showBanner('重新守大廳','撐過 3 波，等直升機到來',2.6);
+    showStorySubtitle('旁白','回到大廳——疫苗在手，守住這裡等直升機。',4.5);
+    startLobbyDefense();
+  } else if (cp==='roof'){
+    applyMap('rescue'); fadeInScene();
+    resetRescueMap();
+    story.vaccineTaken=true;
+    if (rescueRefs && rescueRefs.vaccineProp) rescueRefs.vaccineProp.visible=false;
+    story.sideDoorOpen=true;
+    if (rescueRefs && rescueRefs.sideDoorCol){
+      var gi=mapColliders.rescue.indexOf(rescueRefs.sideDoorCol);
+      if (gi>=0) mapColliders.rescue.splice(gi,1);
+      rescueRefs.sideDoorCol=null;
+      if (rescueRefs.sideDoor) rescueRefs.sideDoor.position.z=0.6;
+    }
+    hospDark=0; hospDarkTarget=0; setFlashlight(false,true);
+    player.pos.set(13,7.2,-14); player.yaw=Math.PI/2;
+    ch2GiveArsenal(); mateReset(-8,-10,100); mate.pos.y=7.2;
+    gun.visible=true; game.mode='playing';
+    enterPlayUI(); showStoryUI(true);
+    showBanner('回到屋頂','守住停機坪，等直升機降落',2.6);
+    showStorySubtitle('旁白','回到屋頂——直升機重新接近，守住停機坪。',4.5);
+    startRoofPhase();
+  }
+  game.mode='playing';
+  updateHUD(); drawCrosshair();
+}
+function spawnHospitalZombies(){
+  [[-11,-8],[11,-12],[-12,-14],[9,-6],[0,-13]].forEach(function(p){
+    var e=ch2SpawnZombie(p[0],p[1],false,0);
+    e.alerted=false;
+  });
+}
+
+function ch2ObjectiveText(){
+  var ph=story.phase;
+  function distTo(x,z){
+    return Math.round(Math.sqrt(Math.pow(player.pos.x-x,2)+Math.pow(player.pos.z-z,2)));
+  }
+  if (mate && mate.state==='down')
+    return '小凱倒下了！站在他身邊扶起（'+Math.ceil(story.mateDownT)+' 秒）'+
+      (story.reviveT>0?' · 扶起中 '+Math.round(story.reviveT/3*100)+'%':'');
+  switch(ph){
+    case 'street2': return '目標：護送小凱前往市立醫院 · 距離 '+distTo(0,6)+'m'+
+      (mate?' · 小凱生命 '+Math.ceil(mate.hp):'');
+    case 'hospital':
+      if (story.hosp==='findDoc') return '目標：找到林醫生（東側辦公室）· 距離 '+distTo(8,-28)+'m';
+      if (story.hosp==='getVaccine') return '目標：拿疫苗冷藏箱（西側冷藏室）· 距離 '+distTo(-13,-30)+'m';
+      return '目標：帶著疫苗回到大廳！· 距離 '+distTo(0,2)+'m';
+    case 'lobby': return '目標：守住大廳 · 第 '+Math.max(1,story.lobbyWave)+' / 3 波'+
+      ' · 剩餘僵屍 '+(aliveCount()+story.waveQueue);
+    case 'roofAccess': return '目標：從東側消防梯上屋頂 · 距離 '+distTo(18,0)+'m';
+    case 'roof':
+      if (story.heliState==='landed') return '目標：上直升機！· 距離 '+distTo(-1.5,-14)+'m';
+      return '目標：守住停機坪，等直升機降落 · 剩餘僵屍 '+aliveCount();
+  }
+  return '';
+}
+function updateStory2(dt){
+  applyHospDark(dt);
+  updateFlashlight();
+  var ph=story.phase;
+  /* 緊急燈閃爍（警報時更急） */
+  if (rescueRefs && rescueRefs.alarmLights){
+    var alarmOn=(ph==='hospital'&&story.hosp==='alarmRun')||ph==='lobby';
+    rescueRefs.alarmLights.forEach(function(L,i){
+      L.intensity=(alarmOn?26:9)*(0.55+0.45*Math.sin(game.time*(alarmOn?7:2.2)+i*2.1));
+    });
+    if (alarmOn && game.mode==='playing'){
+      story.alarmT-=dt;
+      if (story.alarmT<=0){ story.alarmT=2.4; sfx.alarm(); }
+    }
+  }
+  if (rescueRefs && (ph==='street2'||ph==='hospital'||ph==='lobby'||
+                     ph==='roofAccess'||ph==='roof')){
+    rescueRefs.arrow.position.y=(story.markerY||0)+5.2+Math.sin(game.time*2.6)*0.5;
+    rescueRefs.arrow.rotation.y+=dt*1.8;
+    rescueRefs.beam.material.opacity=0.2+Math.sin(game.time*3)*0.08;
+    rescueRefs.crates.forEach(function(b){
+      if (b.taken) return;
+      b.group.rotation.y+=dt*2;
+      b.group.position.y=b.baseY+Math.sin(game.time*3+b.x)*0.08;
+      var dx=player.pos.x-b.x, dz=player.pos.z-b.z;
+      if (game.mode==='playing' && dx*dx+dz*dz<2.6 &&
+          Math.abs(player.pos.y-b.baseY)<2.2){
+        b.taken=true; b.group.visible=false;
+        player.hp=Math.min(100,player.hp+40);
+        if (mate && mate.state==='alive'){ mate.hp=Math.min(100,mate.hp+25); drawMatePlate(); }
+        scorePop('醫療補給：生命 +40',false);
+        sfx.pickup(); updateHUD();
+      }
+    });
+  }
+  if (ph==='brief' || ph==='docTalk'){
+    $('storySub').classList.add('on');
+    $('storySub').classList.add('dlg');
+    $('skipCineBtn').classList.add('on');
+    story.dlgT+=dt;
+    if (story.dlgT>=story.dlgDur){
+      if (ph==='brief' && story.dlgIdx>=story.dlgLines.length-1){ finishBrief(); return; }
+      if (ph==='docTalk' && story.dlgIdx>=story.dlgLines.length-1){ finishDocTalk(); return; }
+      advanceDialogue(); return;
+    }
+    var line=story.dlgLines[Math.max(0,story.dlgIdx)];
+    var k=clamp(story.dlgT/story.dlgDur,0,1);
+    k=k*k*(3-2*k);
+    var push=0.1*k;
+    camera.position.set(
+      line[2][0]+(line[3][0]-line[2][0])*push,
+      line[2][1]+(line[3][1]-line[2][1])*push+Math.sin(game.time*0.9)*0.02,
+      line[2][2]+(line[3][2]-line[2][2])*push);
+    camera.lookAt(line[3][0],line[3][1],line[3][2]);
+    /* 說話者手勢 */
+    var speaker=line[0];
+    function gesture(npc,active,seed){
+      if (!npc) return;
+      var target=active?-0.55+Math.sin(game.time*3.1+seed)*0.16:0;
+      npc.parts.armR.rotation.x+=(target-npc.parts.armR.rotation.x)*Math.min(1,dt*7);
+      npc.parts.head.rotation.x=active?Math.sin(game.time*2.3+seed)*0.045:0;
+    }
+    if (ph==='brief' && streetRefs){
+      gesture(streetRefs.general,speaker==='將軍',0);
+      gesture(streetRefs.heroNpc,speaker==='主角',1.3);
+      gesture(streetRefs.mateNpc,speaker.indexOf('小凱')>=0,2.6);
+      if (story.dlgIdx===6){ /* 主角敬禮 */
+        streetRefs.heroNpc.parts.armR.rotation.x+=
+          (-2.65-streetRefs.heroNpc.parts.armR.rotation.x)*Math.min(1,dt*6);
+        streetRefs.heroNpc.parts.armR.rotation.z+=
+          (0.4-streetRefs.heroNpc.parts.armR.rotation.z)*Math.min(1,dt*6);
+      }
+      streetRefs.guards.forEach(function(grd,i){
+        grd.group.rotation.y=Math.sin(game.time*0.6+i*1.7)*0.06;
+      });
+      streetRefs.campFlags.forEach(function(flag,i){
+        flag.rotation.y=Math.sin(game.time*2.1+i*1.4)*0.2;
+      });
+    }
+    if (ph==='docTalk' && rescueRefs){
+      gesture(rescueRefs.doctorNpc,speaker==='醫生',0.7);
+      gesture(rescueRefs.heroNpc,speaker==='主角',1.9);
+    }
+    return;
+  }
+  if (ph==='truck'){
+    $('storySub').classList.add('on');
+    $('skipCineBtn').classList.add('on');
+    story.t+=dt;
+    var t=story.t;
+    var truck=streetRefs?streetRefs.ch2Truck:null;
+    /* 卡車路徑：軍營 (-59) → 街道翻覆點 (20) */
+    var tz,tx=0,flip=0;
+    if (t<11.6){
+      var k1=clamp(t/11.6,0,1);
+      var ease=k1*k1*(3-2*k1)*0.35+k1*0.65;
+      tz=-59+ease*77;
+      tx=Math.sin(t*0.9)*1.6*(t>3?1:0.2);
+      if (t>10.2) tx+=(t-10.2)*2.2; /* 被撞偏 */
+    } else {
+      var k2=clamp((t-11.6)/1.6,0,1);
+      tz=18+k2*3.2; tx=3.1+k2*0.8;
+      flip=k2*k2*(3-2*k2)*1.28;
+      if (t>=11.6 && !story.crashed){
+        story.crashed=true;
+        sfx.crash(); game.shake=1.4;
+        burst(tx,1,tz,60,0xc8b898,5,1.1,4,2.2);
+        burst(tx,0.6,tz,40,0x8a7a5c,3.5,1.4,3,2.6);
+      }
+    }
+    if (truck){
+      truck.position.set(tx,flip>0?Math.sin(flip)*0.55:0,tz);
+      truck.rotation.set(0,t>10.2?-(t-10.2)*0.22:Math.sin(t*0.9)*0.05,flip);
+      if (truck.userData.hero) truck.userData.hero.visible=t<11.6;
+      if (truck.userData.mate) truck.userData.mate.visible=t<11.6;
+      if (truck.userData.wheels)
+        truck.userData.wheels.forEach(function(w){ w.rotation.x+=dt*(t<11.6?9:0); });
+    }
+    player.pos.set(tx,0,tz);
+    /* 僵屍從兩側撲向卡車 */
+    if (streetRefs && streetRefs.truckZombies){
+      streetRefs.truckZombies.forEach(function(z,i){
+        if (t<z.userData.t0 || t>12.4){ z.visible=false; return; }
+        z.visible=true;
+        var zk=clamp((t-z.userData.t0)/2.6,0,1);
+        var zx=z.userData.side*(9.5-zk*7.6);
+        var zz=z.userData.z+zk*4;
+        z.position.set(zx,Math.abs(Math.sin(t*9+i*2))*0.14,zz);
+        z.rotation.y=Math.atan2(tx-zx,tz-zz);
+        z.rotation.x=0.16;
+        if (z.userData.armL){
+          z.userData.armL.rotation.x=-1.5+Math.sin(t*8+i)*0.3;
+          z.userData.armR.rotation.x=-1.5+Math.cos(t*8+i)*0.3;
+        }
+      });
+    }
+    /* 鏡頭：側面跟拍 → 車頭 → 翻覆後拉遠 */
+    var camOff,lookOff;
+    if (t<3){ camOff=[7.5,3.2,-9]; lookOff=[0,1.6,2]; }
+    else if (t<7){ camOff=[-8.5,2.6,3]; lookOff=[0,1.5,0]; }
+    else if (t<11.6){ camOff=[6.5,2.2,9.5]; lookOff=[0,1.4,-2]; }
+    else { camOff=[9,4.5,10]; lookOff=[0,1,0]; }
+    var ck=Math.min(1,dt*1.8);
+    if (!story.camInit){
+      story.camInit=true;
+      camera.position.set(tx+camOff[0],camOff[1],tz+camOff[2]);
+    }
+    camera.position.x+=(tx+camOff[0]-camera.position.x)*ck;
+    camera.position.y+=(camOff[1]+Math.sin(t*7)*0.05-camera.position.y)*ck;
+    camera.position.z+=(tz+camOff[2]-camera.position.z)*ck;
+    camera.lookAt(tx+lookOff[0],lookOff[1],tz+lookOff[2]);
+    var subIdx=-1;
+    CH2_TRUCK_SUBS.forEach(function(sub,idx){ if (t>=sub[0]) subIdx=idx; });
+    if (subIdx!==story.subIdx){
+      story.subIdx=subIdx;
+      var subEl=$('storySub');
+      if (subIdx>=0){
+        subEl.innerHTML='<span class="dlgSpeaker"></span>';
+        subEl.appendChild(document.createTextNode(CH2_TRUCK_SUBS[subIdx][2]));
+        subEl.classList.add('on');
+        subEl.querySelector('.dlgSpeaker').textContent=CH2_TRUCK_SUBS[subIdx][1]+'：';
+      }
+    }
+    if (t>=17.5) endTruckCinematic();
+    return;
+  }
+  if (ph==='extract'){
+    $('storySub').classList.add('on');
+    $('skipCineBtn').classList.add('on');
+    story.extractT+=dt;
+    var et=story.extractT;
+    var heli=rescueRefs?rescueRefs.heli:null;
+    if (heli){
+      var hk=clamp(et/9,0,1);
+      heli.position.set(-4+hk*hk*46,7.2+hk*26,-14+hk*hk*58);
+      heli.rotation.y=0.4+hk*2.2;
+      heli.rotation.x=hk*0.18;
+      if (heli.userData.rotor) heli.userData.rotor.rotation.y+=dt*38;
+      if (heli.userData.tailRotor) heli.userData.tailRotor.rotation.x+=dt*44;
+      player.pos.copy(heli.position);
+      var ang=0.7+et*0.16;
+      camera.position.set(
+        heli.position.x+Math.sin(ang)*(13+et*1.6),
+        heli.position.y+3.5+et*0.7,
+        heli.position.z+Math.cos(ang)*(13+et*1.6));
+      camera.lookAt(heli.position.x,heli.position.y+1.2,heli.position.z);
+    }
+    var eIdx=-1;
+    CH2_EXTRACT_SUBS.forEach(function(sub,idx){ if (et>=sub[0]) eIdx=idx; });
+    if (eIdx!==story.subIdx){
+      story.subIdx=eIdx;
+      var eEl=$('storySub');
+      if (eIdx>=0){
+        eEl.innerHTML='<span class="dlgSpeaker"></span>';
+        eEl.appendChild(document.createTextNode(CH2_EXTRACT_SUBS[eIdx][2]));
+        eEl.classList.add('on');
+        eEl.querySelector('.dlgSpeaker').textContent=CH2_EXTRACT_SUBS[eIdx][1]+'：';
+      }
+    }
+    if (et>=10.5) finishStoryChapter2();
+    return;
+  }
+  /* ---- 遊玩段落 ---- */
+  updateMate(dt);
+  updateDoctor(dt);
+  story.objT-=dt;
+  if (story.objT<=0){
+    story.objT=0.2;
+    $('storyObjective').textContent=ch2ObjectiveText();
+  }
+  story.groanT-=dt;
+  if (story.groanT<=0){
+    story.groanT=rand(3,7);
+    var nearZ=enemies.some(function(e){
+      return e.cfg.zombie&&e.state==='alive'&&
+        e.group.position.distanceTo(player.pos)<20;
+    });
+    if (nearZ) sfx.zombieGroan();
+  }
+  if (game.mode!=='playing') return;
+  if (ph==='street2'){
+    story.spawnT-=dt;
+    if (story.spawnT<=0){
+      story.spawnT=14;
+      if (aliveCount()<6){
+        var sx=(Math.random()<0.5?-8.6:8.6);
+        var sz=clamp(player.pos.z-rand(16,30),10,58);
+        ch2SpawnZombie(sx,sz,false,0);
+        showStorySubtitle('音效','（巷子裡傳來僵屍的低吼）',2.6);
+      }
+    }
+    /* 抵達醫院門口：玩家與小凱都進到大廳範圍 */
+    if (player.pos.z<4.5 && mate && mate.pos.z<7 && mate.state==='alive'){
+      if (mate.pos.z>5) mate.pos.set(player.pos.x+1.3,0,player.pos.z+0.8);
+      clearField();
+      closeHospitalDoor();
+      enterHospital();
+    } else if (player.pos.z<4.5 && mate && mate.state==='alive' && !story.waitMateHint){
+      story.waitMateHint=true;
+      showStorySubtitle('主角','小凱，快進來！我掩護你！',3.5);
+    }
+    if (mate && mate.pos.z>=9) story.waitMateHint=false;
+  }
+  else if (ph==='hospital'){
+    if (story.hosp==='findDoc'){
+      var ddx=player.pos.x-8, ddz=player.pos.z-(-27.5);
+      if (ddx*ddx+ddz*ddz<3.4*3.4) startDocTalk();
+    } else if (story.hosp==='getVaccine'){
+      var vdx=player.pos.x-(-13), vdz=player.pos.z-(-29);
+      if (vdx*vdx+vdz*vdz<2.6*2.6) takeVaccine();
+    } else if (story.hosp==='alarmRun'){
+      if (player.pos.z>-3 && Math.abs(player.pos.x)<13) startLobbyDefense();
+    }
+  }
+  else if (ph==='lobby'){
+    if (story.waveQueue>0){
+      story.spawnT-=dt;
+      if (story.spawnT<=0 && aliveCount()<7){
+        story.spawnT=1.7;
+        story.waveQueue--;
+        var spots=[[0,10.5],[-8,-6.5],[8,-6.5],[-3,10.5],[3,10.5]];
+        var sp=spots[Math.floor(Math.random()*spots.length)];
+        ch2SpawnZombie(sp[0]+rand(-1,1),sp[1],false,0);
+      }
+    } else if (aliveCount()===0){
+      if (story.lobbyWave>=3){ finishLobbyDefense(); }
+      else {
+        story.betweenT-=dt;
+        if (story.betweenT<=0){
+          story.betweenT=4.5;
+          if (story.lobbyWave>0){
+            player.hp=Math.min(100,player.hp+15);
+            if (mate && mate.state==='alive'){ mate.hp=Math.min(100,mate.hp+20); drawMatePlate(); }
+            scorePop('喘口氣：生命 +15',false);
+          }
+          startLobbyWave(story.lobbyWave+1);
+        }
+      }
+    }
+  }
+  else if (ph==='roofAccess'){
+    if (player.pos.y>6.4 && player.pos.x<17.5) startRoofPhase();
+  }
+  else if (ph==='roof'){
+    updateRoofPhase(dt);
+  }
+}
+function closeHospitalDoor(){
+  if (!rescueRefs) return;
+  rescueRefs.doorL.position.x=-1.0;
+  rescueRefs.doorR.position.x=1.0;
+  if (!rescueRefs.mainDoorCol){
+    rescueRefs.mainDoorCol={ x1:-2,x2:2,z1:5.5,z2:6.5,h:3.6 };
+    mapColliders.rescue.push(rescueRefs.mainDoorCol);
+  }
+  story.doorOpen=false;
+}
+function updateRoofPhase(dt){
+  var heli=rescueRefs?rescueRefs.heli:null;
+  story.heliT+=dt;
+  var t=story.heliT;
+  if (heli){
+    if (heli.userData.rotor) heli.userData.rotor.rotation.y+=dt*38;
+    if (heli.userData.tailRotor) heli.userData.tailRotor.rotation.x+=dt*44;
+    var padX=-4,padZ=-14,roofY=7.2;
+    if (t<10){ /* 接近 */
+      var k=t/10, e=k*k*(3-2*k);
+      heli.position.set(34+(padX-34)*e,30+(roofY+9-30)*e,44+(padZ-44)*e);
+      heli.rotation.y=2.6+(0.4-2.6)*e;
+      story.heliState='approach';
+    } else if (t<26){ /* 盤旋下降 */
+      var k2=(t-10)/16;
+      heli.position.set(padX+Math.sin(t*0.7)*0.7,
+        roofY+9-k2*6.4+Math.sin(t*1.6)*0.22,
+        padZ+Math.cos(t*0.6)*0.7);
+      heli.rotation.y=0.4+Math.sin(t*0.5)*0.06;
+      story.heliState='hover';
+      if (!story.heliHoverSub){
+        story.heliHoverSub=true;
+        showStorySubtitle('飛行員（無線電）','正在下降——屋頂有東西爬上來了，掩護我們！',5);
+      }
+    } else if (t<30){ /* 最終降落 */
+      var k3=(t-26)/4, e3=k3*k3*(3-2*k3);
+      heli.position.set(padX,roofY+2.6*(1-e3),padZ);
+      heli.rotation.y=0.4;
+      story.heliState='landing';
+    } else {
+      heli.position.set(padX,roofY,padZ);
+      if (story.heliState!=='landed'){
+        story.heliState='landed';
+        showBanner('直升機降落！','快上直升機撤離！',3);
+        showStorySubtitle('飛行員（無線電）','降落了！快上來，我們沒時間了！',4.5);
+        setMarker(-1.5,-14,7.2);
+        sfx.pickup();
+      }
+    }
+    if (heli.userData.search)
+      heli.userData.search.intensity=story.heliState==='landed'?0:60;
+  }
+  /* 快速殭屍波次：從屋頂邊緣爬上來 */
+  if (story.heliState!=='landed'){
+    story.spawnT-=dt;
+    if (story.spawnT<=0 && aliveCount()<7){
+      story.spawnT=7.5;
+      var edges=[[-15,-30],[15,-30],[-15,2],[15,2],[0,-33],[-15,-14],[15,-20]];
+      for (var i=0;i<3;i++){
+        var sp=edges[Math.floor(Math.random()*edges.length)];
+        ch2SpawnZombie(sp[0]+rand(-1,1),sp[1]+rand(-1,1),true,7.2);
+      }
+      ch2SpawnZombie(rand(-12,12),-32,false,7.2);
+      if (!story.fastSeen){
+        story.fastSeen=true;
+        showBanner('快速型僵屍！','牠們比普通僵屍快得多——小心！',3);
+        showStorySubtitle('主角','那是什麼……好快！是快速型僵屍，別讓牠們靠近停機坪！',5);
+        sfx.scream();
+      } else {
+        showStorySubtitle('音效','（屋頂邊緣傳來攀爬與嘶吼聲）',2.6);
+      }
+    }
+  }
+  if (story.heliState==='landed'){
+    var dx=player.pos.x-(-1.5), dz=player.pos.z-(-14);
+    if (dx*dx+dz*dz<3.4*3.4 && player.pos.y>6) startExtract();
+  }
+}
+
+
+/* 第二章地圖「醫院救援」：封鎖街道（南）→ 市立醫院（大廳/病房/冷藏室/
+   辦公室，停電漆黑）→ 東側消防梯 → 屋頂停機坪。一張圖走完整章。 */
+function buildHeli(){
+  var g=new THREE.Group();
+  function mat(c,r,m){ return new THREE.MeshStandardMaterial({
+    color:c, roughness:r===undefined?0.6:r, metalness:m||0.3 }); }
+  var bodyM=mat(0x46543e,0.55,0.35), dark=mat(0x1d2126,0.5,0.6);
+  var body=roundedBox(2.5,2.1,6.4,0.35,bodyM); body.position.y=1.85; g.add(body);
+  var nose=roundedBox(2.2,1.5,1.6,0.4,bodyM); nose.position.set(0,1.6,3.6); g.add(nose);
+  var glass=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.95,0.14),
+    new THREE.MeshStandardMaterial({ color:0x9fd4e8, roughness:0.15, metalness:0.7,
+      emissive:0x2a4a5a, emissiveIntensity:0.5 }));
+  glass.position.set(0,2.05,4.32); glass.rotation.x=-0.28; g.add(glass);
+  [-1.26,1.26].forEach(function(x){ /* side windows + open door glow */
+    var win=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.8,2.6),
+      new THREE.MeshStandardMaterial({ color:0x1c2733, roughness:0.25, metalness:0.6,
+        emissive:0xffc98a, emissiveIntensity:0.35 }));
+    win.position.set(x,2.15,0.9); g.add(win);
+  });
+  var doorGlow=new THREE.Mesh(new THREE.BoxGeometry(0.08,1.7,1.5),
+    new THREE.MeshBasicMaterial({ color:0xffd9a0 }));
+  doorGlow.position.set(1.27,1.55,-0.9); g.add(doorGlow);
+  var tail=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.16,4.6,10),bodyM);
+  tail.rotation.x=Math.PI/2-0.06; tail.position.set(0,2.25,-5.2); tail.castShadow=true; g.add(tail);
+  var fin=roundedBox(0.1,1.5,0.8,0.04,bodyM); fin.position.set(0,2.9,-7.3); g.add(fin);
+  var tailRotor=new THREE.Group(); tailRotor.position.set(0.22,2.9,-7.3);
+  [0,Math.PI/2].forEach(function(a){
+    var bl=new THREE.Mesh(new THREE.BoxGeometry(0.05,1.7,0.16),dark);
+    bl.rotation.x=a; tailRotor.add(bl);
+  });
+  g.add(tailRotor);
+  var mast=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.16,0.6,8),dark);
+  mast.position.y=3.15; g.add(mast);
+  var rotor=new THREE.Group(); rotor.position.y=3.45;
+  [0,Math.PI/2].forEach(function(a){
+    var bl=new THREE.Mesh(new THREE.BoxGeometry(11.5,0.05,0.42),dark);
+    bl.rotation.y=a; bl.castShadow=true; rotor.add(bl);
+  });
+  var hub=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,8),dark); rotor.add(hub);
+  g.add(rotor);
+  [-1.05,1.05].forEach(function(x){ /* skids */
+    var skid=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,4.6,8),dark);
+    skid.rotation.x=Math.PI/2; skid.position.set(x,0.12,0.4); g.add(skid);
+    [-1.2,1.8].forEach(function(z){
+      var leg=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.85,8),dark);
+      leg.position.set(x,0.5,z); leg.rotation.z=x<0?0.35:-0.35; g.add(leg);
+    });
+  });
+  var stripe=new THREE.Mesh(new THREE.BoxGeometry(2.54,0.34,6.44),
+    new THREE.MeshStandardMaterial({ color:0xd8d8d8, roughness:0.5 }));
+  stripe.position.y=1.15; g.add(stripe);
+  var crossM=new THREE.MeshBasicMaterial({ color:0xc0272d });
+  [-1.29,1.29].forEach(function(x){
+    var v=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.85,0.28),crossM);
+    v.position.set(x,2.0,2.6); g.add(v);
+    var h=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.28,0.85),crossM);
+    h.position.set(x,2.0,2.6); g.add(h);
+  });
+  var search=new THREE.SpotLight(0xfff2d8,0,46,0.34,0.55,1.1);
+  search.position.set(0,1.1,3.4);
+  search.target.position.set(0,-12,7);
+  g.add(search); g.add(search.target);
+  var cone=new THREE.Mesh(new THREE.ConeGeometry(3.4,15,18,1,true),
+    new THREE.MeshBasicMaterial({ color:0xfff2c8, transparent:true, opacity:0.10,
+      side:THREE.DoubleSide, depthWrite:false }));
+  cone.position.set(0,-6.4,5.2); cone.rotation.x=0.24; g.add(cone);
+  g.userData={ rotor:rotor, tailRotor:tailRotor, search:search, cone:cone };
+  return g;
+}
+function buildRescueMap(){
+  var g=new THREE.Group();
+  buildColliders=mapColliders.rescue;
+  function box(w,h,d,mat,x,y,z,ry){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    m.position.set(x,y,z); if(ry)m.rotation.y=ry;
+    m.castShadow=true; m.receiveShadow=true; g.add(m); return m;
+  }
+  function col(cx,cz,w,d,h,roofOnly){
+    var c=addCollider(cx,cz,w,d,h);
+    if (roofOnly) c.roofOnly=true;
+    return c;
+  }
+  function std(c,r,m){ return new THREE.MeshStandardMaterial({
+    color:c, roughness:r===undefined?0.92:r, metalness:m||0 }); }
+  var seedR=4242;
+  function rrnd(){ seedR=(seedR*1103515245+12345)&0x7fffffff; return seedR/0x7fffffff; }
+
+  /* ---------- 地面 / 街道 ---------- */
+  var groundM=new THREE.Mesh(new THREE.PlaneGeometry(230,230),std(0x333a30,1));
+  groundM.rotation.x=-Math.PI/2; groundM.position.y=-0.03;
+  groundM.receiveShadow=true; g.add(groundM);
+  var roadTex=canvasTex(256,function(c,s){
+    c.fillStyle='#26292f'; c.fillRect(0,0,s,s);
+    for(var i=0;i<2600;i++){
+      var v=34+Math.random()*28;
+      c.fillStyle='rgba('+v+','+v+','+(v+6)+','+(0.3+Math.random()*0.4)+')';
+      c.fillRect(Math.random()*s,Math.random()*s,2.4,2.4);
+    }
+    c.fillStyle='rgba(240,220,150,0.8)'; c.fillRect(s/2-4,10,8,86);
+    c.fillStyle='rgba(230,230,230,0.45)';
+    c.fillRect(8,0,5,s); c.fillRect(s-13,0,5,s);
+  },1);
+  roadTex.repeat.set(1,8);
+  var road=new THREE.Mesh(new THREE.PlaneGeometry(11,58),
+    new THREE.MeshStandardMaterial({ map:roadTex, roughness:0.95 }));
+  road.rotation.x=-Math.PI/2; road.position.set(0,0.01,35);
+  road.receiveShadow=true; g.add(road);
+  [-6.9,6.9].forEach(function(x){
+    var walk=new THREE.Mesh(new THREE.PlaneGeometry(2.8,58),std(0x4e5257,1));
+    walk.rotation.x=-Math.PI/2; walk.position.set(x,0.02,35);
+    walk.receiveShadow=true; g.add(walk);
+  });
+  /* 醫院前廣場 */
+  var plaza=new THREE.Mesh(new THREE.PlaneGeometry(34,7),std(0x565a5e,1));
+  plaza.rotation.x=-Math.PI/2; plaza.position.set(0,0.02,9.5);
+  plaza.receiveShadow=true; g.add(plaza);
+  /* 街道兩側建築 */
+  var bColors=[0x6a5f52,0x5e5460,0x54605a,0x74644e,0x4e5a6a,0x65584c];
+  var winLit=new THREE.MeshStandardMaterial({ color:0x1a2738, roughness:0.25,
+    metalness:0.5, emissive:0xffb060, emissiveIntensity:0.35 });
+  var winDark=std(0x141c28,0.3,0.5);
+  [-15.5,15.5].forEach(function(hx){
+    for (var hz=56;hz>=16;hz-=13.5){
+      var hh=6+rrnd()*5;
+      box(9,hh,8.5,std(bColors[Math.floor(rrnd()*bColors.length)],0.95),hx,hh/2,hz);
+      col(hx,hz,9.2,8.7,hh);
+      for (var wi=0;wi<4;wi++){
+        var win=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.4),
+          rrnd()<0.3?winLit:winDark);
+        win.position.set(hx+(hx<0?4.53:-4.53),2+Math.floor(wi/2)*2.4,hz-2.2+(wi%2)*4.4);
+        win.rotation.y=hx<0?Math.PI/2:-Math.PI/2;
+        g.add(win);
+      }
+    }
+  });
+  /* 街道圍欄（把戰鬥留在街上）+ 南端封鎖 */
+  [-10.2,10.2].forEach(function(fx){
+    box(0.25,1.6,52,std(0x4c4638,1),fx,0.8,38);
+    col(fx,38,0.5,52,1.6);
+  });
+  box(21,2.2,0.6,std(0x5c5648,1),0,1.1,64); col(0,64,21,0.8,2.2);
+  /* 廣場兩側封牆（連到醫院外牆與東側巷子） */
+  box(6.4,3.4,0.5,std(0x5c6658,0.95),-13,1.7,12); col(-13,12,6.6,0.7,3.4);
+  box(10.6,3.4,0.5,std(0x5c6658,0.95),15.3,1.7,12); col(15.3,12,10.8,0.7,3.4);
+  /* 路障（留缺口）+ 翻倒車輛 */
+  var bagMat=std(0x7a6c4e,1);
+  [[-2.8,42],[2.8,26],[-2.8,15.5]].forEach(function(cfg){
+    box(6.2,1.15,1.1,bagMat,cfg[0],0.57,cfg[1]);
+    box(5.8,0.5,0.9,bagMat,cfg[0],1.35,cfg[1]);
+    col(cfg[0],cfg[1],6.3,1.2,1.6);
+  });
+  function car(x,z,ry,color,flipped){
+    var cg=new THREE.Group();
+    var bodyM=std(color,0.42,0.55);
+    var body=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.62,4.4),bodyM);
+    body.position.y=0.55; body.castShadow=body.receiveShadow=true; cg.add(body);
+    var cabin=new THREE.Mesh(new THREE.BoxGeometry(1.7,0.55,2.2),std(0x18222e,0.25,0.6));
+    cabin.position.set(0,1.08,-0.2); cabin.castShadow=true; cg.add(cabin);
+    [[-0.85,1.45],[0.85,1.45],[-0.85,-1.45],[0.85,-1.45]].forEach(function(p){
+      var wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.24,12),std(0x111318,0.9));
+      wheel.rotation.z=Math.PI/2; wheel.position.set(p[0],0.36,p[1]);
+      wheel.castShadow=true; cg.add(wheel);
+    });
+    cg.position.set(x,flipped?0.85:0,z); cg.rotation.y=ry;
+    if (flipped) cg.rotation.z=Math.PI;
+    g.add(cg);
+    var horiz=Math.abs(Math.sin(ry))<0.5;
+    col(x,z,horiz?2.1:4.6,horiz?4.6:2.1,flipped?1.5:1.35);
+  }
+  car(-3.8,48,0.15,0x6e2c2c,false);
+  car(3.9,33,-0.25,0x2c5468,true);
+  car(-3.6,20,0.1,0x4c5e38,false);
+  car(4.2,11.5,0.9,0x7a7f86,false);
+  /* 路燈（多數熄滅，一盞閃爍） */
+  var flickerHead=null;
+  for (var lz=52;lz>=14;lz-=12.6){
+    [-7.6,7.6].forEach(function(lx){
+      box(0.16,5.6,0.16,std(0x2a313c,0.6,0.6),lx,2.8,lz);
+      var head=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.14,0.3),
+        new THREE.MeshBasicMaterial({ color:0x3a3f46 }));
+      head.position.set(lx+(lx<0?0.4:-0.4),5.65,lz); g.add(head);
+      if (lz<30 && lx<0 && !flickerHead){
+        flickerHead=head;
+        head.material=new THREE.MeshBasicMaterial({ color:0xffd9a0 });
+        var fl=new THREE.PointLight(0xffc98a,14,17,1.8);
+        fl.position.set(lx+0.4,5.4,lz); g.add(fl);
+        flickerHead.userData.light=fl;
+      }
+      col(lx,lz,0.4,0.4,5.6);
+    });
+  }
+  /* 翻覆的軍用卡車（墜毀點） */
+  var wreck=new THREE.Group();
+  var truckMat=std(0x44543a,0.75,0.25);
+  var wBed=new THREE.Mesh(new THREE.BoxGeometry(2.3,1.5,4.6),truckMat);
+  wBed.position.set(0,1.35,-0.9); wBed.castShadow=wBed.receiveShadow=true; wreck.add(wBed);
+  var wCab=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.5,1.7),truckMat);
+  wCab.position.set(0,1.25,2.3); wCab.castShadow=true; wreck.add(wCab);
+  var wGlass=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.7,0.08),std(0x141c26,0.3,0.6));
+  wGlass.position.set(0,1.6,3.16); wreck.add(wGlass);
+  [[-1.05,2.2],[1.05,2.2],[-1.05,-2.2],[1.05,-2.2]].forEach(function(p){
+    var w=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.52,0.34,14),std(0x111318,0.9));
+    w.rotation.z=Math.PI/2; w.position.set(p[0],0.52,p[1]); w.castShadow=true; wreck.add(w);
+  });
+  var smoke=new THREE.Mesh(new THREE.ConeGeometry(0.9,3.2,10),
+    new THREE.MeshBasicMaterial({ color:0x2c2c30, transparent:true, opacity:0.35, depthWrite:false }));
+  smoke.position.set(0,3.4,2.2); wreck.add(smoke);
+  wreck.position.set(3.4,0.75,54); wreck.rotation.set(0,-0.5,1.28);
+  g.add(wreck);
+  col(3.4,54,4.4,6.4,2.2);
+
+  /* ---------- 醫院本體 ---------- */
+  var hospWall=std(0x8a9296,0.9);       /* 外牆 */
+  var hospWallIn=std(0x9aa4a2,0.95);    /* 內牆 */
+  var hospTrim=std(0x2e6e8e,0.8);       /* 醫院藍綠飾條 */
+  var floorMat=std(0x6a7276,0.85);
+  var hospFloor=new THREE.Mesh(new THREE.PlaneGeometry(32,40),floorMat);
+  hospFloor.rotation.x=-Math.PI/2; hospFloor.position.set(0,0.03,-14);
+  hospFloor.receiveShadow=true; g.add(hospFloor);
+  /* 外牆（高 7.2 到屋頂）：南牆留大門、東牆留消防梯側門 */
+  box(14,7.2,0.6,hospWall,-9,3.6,6);  col(-9,6,14,0.8,7.2);
+  box(14,7.2,0.6,hospWall, 9,3.6,6);  col( 9,6,14,0.8,7.2);
+  box(4.4,3.6,0.6,hospWall,0,5.4,6);  /* 大門上方 */
+  box(32,7.2,0.6,hospWall,0,3.6,-34); col(0,-34,32,0.8,7.2);
+  box(0.6,7.2,40,hospWall,-16,3.6,-14); col(-16,-14,0.8,40,7.2);
+  box(0.6,7.2,32,hospWall,16,3.6,-18);  col(16,-18,0.8,32,7.2);   /* 東牆 z-34..-2 */
+  box(0.6,7.2,2,hospWall,16,3.6,5);     col(16,5,0.8,2,7.2);      /* 東牆 z4..6，側門 z2..4 */
+  box(0.6,4.6,2,hospWall,16,4.9,3);    /* 側門上方 */
+  /* 外牆飾條 + 窗戶（多數全黑） */
+  box(32.2,0.7,0.66,hospTrim,0,4.35,6);
+  for (var wx=-13;wx<=13;wx+=4.3){
+    if (Math.abs(wx)<3) continue;
+    var w1=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.7),rrnd()<0.18?winLit:winDark);
+    w1.position.set(wx,2.6,6.32); g.add(w1);
+    var w2=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.7),winDark);
+    w2.position.set(wx,6.1,6.32); g.add(w2);
+  }
+  /* 醫院招牌 + 紅十字 */
+  var signTex=canvasTex(512,function(c,s){
+    c.fillStyle='#e8ecec'; c.fillRect(0,0,s,s/2);
+    c.fillStyle='#c0272d';
+    c.fillRect(52,42,34,118); c.fillRect(10,84,118,34);
+    c.fillStyle='#1c3a4a'; c.font='bold 118px sans-serif'; c.textAlign='center';
+    c.fillText('市立醫院',s/2+56,s/2-62);
+  });
+  signTex.wrapS=signTex.wrapT=THREE.ClampToEdgeWrapping;
+  var hospSign=new THREE.Mesh(new THREE.PlaneGeometry(11,2.75),
+    new THREE.MeshStandardMaterial({ map:signTex, roughness:0.7,
+      emissive:0xffffff, emissiveMap:signTex, emissiveIntensity:0.28 }));
+  hospSign.position.set(0,5.6,6.36); g.add(hospSign);
+  /* 入口雨棚 + 救護車 */
+  box(9,0.28,3.4,hospTrim,0,3.85,7.6);
+  [-4.2,4.2].forEach(function(x){ box(0.22,3.8,0.22,std(0x3a4248,0.6,0.5),x,1.9,9.1); col(x,9.1,0.4,0.4,3.8); });
+  var amb=new THREE.Group();
+  var ambBody=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.1,5.2),std(0xe2e6e6,0.5,0.2));
+  ambBody.position.y=1.45; ambBody.castShadow=true; amb.add(ambBody);
+  var ambCab=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.3,1.5),std(0xd4dada,0.5,0.2));
+  ambCab.position.set(0,1.05,3.3); ambCab.castShadow=true; amb.add(ambCab);
+  var ambGlass=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.65,0.08),std(0x18222e,0.25,0.6));
+  ambGlass.position.set(0,1.35,4.06); amb.add(ambGlass);
+  var ambStripe=new THREE.Mesh(new THREE.BoxGeometry(2.24,0.4,5.24),
+    new THREE.MeshBasicMaterial({ color:0xc0272d }));
+  ambStripe.position.y=1.15; amb.add(ambStripe);
+  [[-0.95,2.9],[0.95,2.9],[-0.95,-1.9],[0.95,-1.9]].forEach(function(p){
+    var w=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.3,14),std(0x111318,0.9));
+    w.rotation.z=Math.PI/2; w.position.set(p[0],0.42,p[1]); amb.add(w);
+  });
+  amb.position.set(-8.5,0,10.5); amb.rotation.y=0.35; g.add(amb);
+  col(-8.5,10.5,3.2,6.4,2.6);
+  /* 大門（滑門，關閉時加 collider） */
+  var doorMat=std(0x3a5a6a,0.35,0.55);
+  var doorL=box(2.0,3.6,0.16,doorMat,-3.4,1.8,6);
+  var doorR=box(2.0,3.6,0.16,doorMat, 3.4,1.8,6);
+  [-1,1].forEach(function(x){
+    var dg=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.6),
+      new THREE.MeshStandardMaterial({ color:0x8fb8c8, roughness:0.2, metalness:0.6,
+        emissive:0x1c3038, emissiveIntensity:0.4 }));
+    dg.position.set(x,1.9,6.1); g.add(dg);
+  });
+  /* 東側消防梯側門（鎖住，大廳守完解鎖） */
+  var sideDoor=box(0.16,2.6,2.0,std(0x5a4a34,0.7,0.3),16,1.3,3);
+  var exitSignMat=new THREE.MeshStandardMaterial({ color:0x0c2c18,
+    emissive:0x2eff7a, emissiveIntensity:0.7, roughness:0.5 });
+  var exitSign=box(0.14,0.42,1.5,exitSignMat,15.6,2.95,3);
+  exitSign.castShadow=false;
+
+  /* ---------- 室內隔間 ---------- */
+  var ceil=new THREE.Mesh(new THREE.PlaneGeometry(32,40),std(0x565e60,1));
+  ceil.rotation.x=Math.PI/2; ceil.position.set(0,4.2,-14); g.add(ceil);
+  function wallX(x,z1,z2,gaps){ /* 沿 z 的牆（x 固定），gaps=[[g1,g2],...] */
+    var segs=[],cur=z1;
+    (gaps||[]).forEach(function(gp){ segs.push([cur,gp[0]]); cur=gp[1]; });
+    segs.push([cur,z2]);
+    segs.forEach(function(sg){
+      var len=sg[1]-sg[0]; if (len<0.05) return;
+      box(0.4,4.2,len,hospWallIn,x,2.1,(sg[0]+sg[1])/2);
+      col(x,(sg[0]+sg[1])/2,0.6,len,4.2);
+    });
+    (gaps||[]).forEach(function(gp){ /* 門框上方 */
+      box(0.4,1.5,gp[1]-gp[0],hospWallIn,x,3.45,(gp[0]+gp[1])/2);
+    });
+  }
+  function wallZ(z,x1,x2,gaps){ /* 沿 x 的牆（z 固定） */
+    var segs=[],cur=x1;
+    (gaps||[]).forEach(function(gp){ segs.push([cur,gp[0]]); cur=gp[1]; });
+    segs.push([cur,x2]);
+    segs.forEach(function(sg){
+      var len=sg[1]-sg[0]; if (len<0.05) return;
+      box(len,4.2,0.4,hospWallIn,(sg[0]+sg[1])/2,2.1,z);
+      col((sg[0]+sg[1])/2,z,len,0.6,4.2);
+    });
+    (gaps||[]).forEach(function(gp){
+      box(gp[1]-gp[0],1.5,0.4,hospWallIn,(gp[0]+gp[1])/2,3.45,z);
+    });
+  }
+  wallZ(-4,-16,16,[[-9,-7],[7,9]]);          /* 大廳 / 中段 */
+  wallX(-4,-16,-4,[[-11,-9]]);               /* 西病房牆 */
+  wallX(4,-16,-4,[[-11,-9]]);                /* 東病房牆 */
+  wallZ(-16,-16,16,[[-2.6,2.6]]);            /* 中段 / 後段（隔牆端點在中央，缺口放寬） */
+  wallX(0,-34,-16,[[-26,-24]]);              /* 冷藏室 / 辦公室 */
+  /* 走廊地毯條 + 牆面扶手 */
+  var corr=new THREE.Mesh(new THREE.PlaneGeometry(7.6,30),std(0x3e5a66,0.95));
+  corr.rotation.x=-Math.PI/2; corr.position.set(0,0.045,-19);
+  corr.receiveShadow=true; g.add(corr);
+
+  /* 大廳：櫃檯、椅子、柱子、販賣機、盆栽 */
+  box(6.4,1.15,1.2,std(0x7a6a52,0.85),0,0.57,-1); col(0,-1,6.6,1.4,1.15);
+  box(6.6,0.1,1.4,std(0x9a8a6e,0.7),0,1.2,-1);
+  var lobbySignTex=canvasTex(512,function(c,s){
+    c.fillStyle='#14404e'; c.fillRect(0,0,s,s/2);
+    c.fillStyle='#d8f2f8'; c.font='bold 104px sans-serif'; c.textAlign='center';
+    c.fillText('醫 院 大 廳',s/2,s/2-66);
+  });
+  lobbySignTex.wrapS=lobbySignTex.wrapT=THREE.ClampToEdgeWrapping;
+  var lobbySign=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.6),
+    new THREE.MeshStandardMaterial({ map:lobbySignTex, roughness:0.7,
+      emissive:0xffffff, emissiveMap:lobbySignTex, emissiveIntensity:0.22 }));
+  lobbySign.position.set(0,3.1,-3.76); g.add(lobbySign);
+  [-8.5,8.5].forEach(function(cx){
+    for (var ci=0;ci<4;ci++){
+      box(0.85,0.12,0.8,std(0x2e6e8e,0.85),cx,0.48,3.4-ci*1.15);
+      box(0.85,0.85,0.12,std(0x2e6e8e,0.85),cx,0.9,3.75-ci*1.15);
+    }
+    col(cx,1.7,1.0,4.6,0.95);
+  });
+  [-6,6].forEach(function(px){
+    var pil=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,4.2,14),hospWallIn);
+    pil.position.set(px,2.1,1); pil.castShadow=pil.receiveShadow=true; g.add(pil);
+    col(px,1,0.95,0.95,4.2);
+  });
+  box(1.1,1.9,0.8,std(0x8e2e2e,0.6,0.3),-14.8,0.95,-2); col(-14.8,-2,1.3,1.0,1.9);
+  var vendGlow=new THREE.Mesh(new THREE.PlaneGeometry(0.8,1.3),
+    new THREE.MeshBasicMaterial({ color:0x9fd8e8 }));
+  vendGlow.position.set(-14.22,1.15,-2); vendGlow.rotation.y=Math.PI/2; g.add(vendGlow);
+  [[-13.5,4.6],[13.5,4.6],[-13.5,-3],[13.5,-3]].forEach(function(p){
+    var pot=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.34,0.6,10),std(0x6a4a34,0.95));
+    pot.position.set(p[0],0.3,p[1]); pot.castShadow=true; g.add(pot);
+    var bush=new THREE.Mesh(new THREE.SphereGeometry(0.62,10,8),std(0x2e4d2a,1));
+    bush.position.set(p[0],1.05,p[1]); bush.castShadow=true; g.add(bush);
+    col(p[0],p[1],0.9,0.9,1.4);
+  });
+  /* 病房：病床、簾子、點滴架 */
+  function bed(x,z,ry){
+    var bg=new THREE.Group();
+    var frame=new THREE.Mesh(new THREE.BoxGeometry(1.05,0.32,2.3),std(0xb8c0c2,0.6,0.4));
+    frame.position.y=0.55; frame.castShadow=true; bg.add(frame);
+    var sheet=new THREE.Mesh(new THREE.BoxGeometry(0.98,0.16,2.2),std(0xd8e2e4,0.95));
+    sheet.position.y=0.78; bg.add(sheet);
+    var blanket=new THREE.Mesh(new THREE.BoxGeometry(0.98,0.1,1.3),std(0x5a7a96,0.95));
+    blanket.position.set(0,0.86,0.4); bg.add(blanket);
+    var pillow=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.14,0.45),std(0xf0f2f2,0.95));
+    pillow.position.set(0,0.9,-0.85); bg.add(pillow);
+    bg.position.set(x,0,z); bg.rotation.y=ry||0; g.add(bg);
+    col(x,z,1.25,2.5,0.95);
+  }
+  [[-12.5,-7],[-8.5,-7],[-12.5,-13.5],[-8.5,-13.5],
+   [8.5,-7],[12.5,-7],[8.5,-13.5],[12.5,-13.5]].forEach(function(p){ bed(p[0],p[1],0); });
+  [[-10.5,-10],[10.5,-10]].forEach(function(p){
+    var curt=new THREE.Mesh(new THREE.PlaneGeometry(6.5,2.3),
+      new THREE.MeshStandardMaterial({ color:0x7aa4ae, roughness:1, side:THREE.DoubleSide }));
+    curt.position.set(p[0],1.75,p[1]); g.add(curt);
+  });
+  [[-6.8,-6],[6.8,-12.5],[-6.8,-14.8]].forEach(function(p){
+    box(0.07,2.1,0.07,std(0x8a9296,0.4,0.7),p[0],1.05,p[1]);
+    var bag=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.34,0.07),
+      new THREE.MeshStandardMaterial({ color:0xcfe8d8, roughness:0.4,
+        emissive:0x2a4a38, emissiveIntensity:0.4 }));
+    bag.position.set(p[0]+0.14,1.85,p[1]); g.add(bag);
+    col(p[0],p[1],0.4,0.4,2.1);
+  });
+  /* 冷藏室（西後段）：冷藏櫃 + 疫苗箱 + 貨架 */
+  var fridge=box(2.6,2.5,1.1,std(0xb8c8cc,0.45,0.5),-13,1.25,-32.6);
+  col(-13,-32.6,2.8,1.3,2.5);
+  var fridgeGlass=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.9),
+    new THREE.MeshStandardMaterial({ color:0xa8d4e4, roughness:0.15, metalness:0.4,
+      emissive:0x6ab8d8, emissiveIntensity:0.85 }));
+  fridgeGlass.position.set(-13,1.35,-32.02); g.add(fridgeGlass);
+  var fridgeLight=new THREE.PointLight(0x8fd4f0,10,11,1.7);
+  fridgeLight.position.set(-13,1.8,-30.6); g.add(fridgeLight);
+  var vaccineProp=new THREE.Group();
+  var vBox=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.45,0.45),
+    new THREE.MeshStandardMaterial({ color:0xe8f2f4, roughness:0.5,
+      emissive:0x3a8ab8, emissiveIntensity:0.55 }));
+  vBox.castShadow=true; vaccineProp.add(vBox);
+  var vCrossM=new THREE.MeshBasicMaterial({ color:0xc0272d });
+  var vv=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.36,0.04),vCrossM);
+  vv.position.z=0.24; vaccineProp.add(vv);
+  var vh=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.13,0.04),vCrossM);
+  vh.position.z=0.24; vaccineProp.add(vh);
+  vaccineProp.position.set(-13,1.05,-31.2); g.add(vaccineProp);
+  [[-8,-31],[-4,-31],[-8,-20]].forEach(function(p){
+    box(3.2,2.2,0.8,std(0x5a6468,0.8,0.3),p[0],1.1,p[1]);
+    col(p[0],p[1],3.4,1.0,2.2);
+    for (var si=0;si<5;si++)
+      box(0.42,0.5,0.5,std([0xc8d4d8,0x9ab8c8,0xd8c8a8][si%3],0.9),
+        p[0]-1.2+si*0.6,1.55,p[1]+0.15);
+  });
+  /* 醫生辦公室（東後段）：辦公桌、櫃子、檢查床 */
+  box(2.6,0.12,1.2,std(0x7a6248,0.8),8,0.78,-29.2);
+  box(2.4,0.72,1.0,std(0x6a543c,0.85),8,0.36,-29.2);
+  col(8,-29.2,2.8,1.4,0.9);
+  box(0.7,0.45,0.06,std(0x141c26,0.3,0.5),8.5,1.12,-29.45);
+  box(3.4,2.3,0.7,std(0x8a9296,0.8,0.3),13.8,1.15,-32.8); col(13.8,-32.8,3.6,0.9,2.3);
+  bed(13,-24,Math.PI/2);
+  var docSignTex=canvasTex(256,function(c,s){
+    c.fillStyle='#14404e'; c.fillRect(0,0,s,s/2);
+    c.fillStyle='#d8f2f8'; c.font='bold 72px sans-serif'; c.textAlign='center';
+    c.fillText('醫生辦公室',s/2,s/2-38);
+  });
+  docSignTex.wrapS=docSignTex.wrapT=THREE.ClampToEdgeWrapping;
+  var docSign=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3),
+    new THREE.MeshStandardMaterial({ map:docSignTex, roughness:0.7,
+      emissive:0xffffff, emissiveMap:docSignTex, emissiveIntensity:0.2 }));
+  docSign.position.set(0.26,2.6,-25); docSign.rotation.y=Math.PI/2; g.add(docSign);
+  /* 紅色緊急燈 */
+  var alarmLights=[];
+  [[0,3.9,2],[0,3.9,-10],[0,3.9,-25]].forEach(function(p){
+    var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.17,10,8),
+      new THREE.MeshBasicMaterial({ color:0xff3a2a }));
+    lamp.position.set(p[0],p[1],p[2]); g.add(lamp);
+    var L=new THREE.PointLight(0xff4a34,9,17,1.7);
+    L.position.set(p[0],p[1]-0.3,p[2]); g.add(L);
+    alarmLights.push(L);
+  });
+
+  /* ---------- 東側巷子 + 消防梯 ---------- */
+  box(0.4,3.6,30,std(0x4c5648,0.95),20.5,1.8,-3); col(20.5,-3,0.6,30,3.6);
+  box(4.9,3.6,0.4,std(0x4c5648,0.95),18.3,1.8,-18); col(18.3,-18,5.1,0.6,3.6);
+  var alleyFloor=new THREE.Mesh(new THREE.PlaneGeometry(4.6,31),std(0x3e4448,1));
+  alleyFloor.rotation.x=-Math.PI/2; alleyFloor.position.set(18.3,0.02,-3);
+  alleyFloor.receiveShadow=true; g.add(alleyFloor);
+  /* 階梯：z 1 → -15，16 階，每階升 0.45 到屋頂 7.2 */
+  var stepMat=std(0x5a646c,0.7,0.45);
+  for (var si2=0;si2<16;si2++){
+    var stepH=0.45*(si2+1), stepZ=0.5-si2;
+    box(2.4,0.16,1.04,stepMat,18.3,stepH-0.08,stepZ);
+    col(18.3,stepZ,2.4,1.04,stepH);
+    /* 扶手柱 */
+    if (si2%2===0){
+      box(0.07,1.0,0.07,stepMat,19.42,stepH+0.5,stepZ);
+      box(0.07,1.0,0.07,stepMat,17.18,stepH+0.5,stepZ);
+    }
+  }
+  var railLen=Math.sqrt(16*16+7.2*7.2);
+  [19.42,17.18].forEach(function(rx){
+    var rail=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,railLen,8),stepMat);
+    rail.position.set(rx,3.6+1.0,-7);
+    rail.rotation.x=Math.PI/2-Math.atan2(7.2,16);
+    rail.castShadow=true; g.add(rail);
+    var stringer=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.5,railLen),stepMat);
+    stringer.position.set(rx,3.35,-7);
+    stringer.rotation.x=-Math.atan2(7.2,16);
+    g.add(stringer);
+  });
+  /* 頂部平台（連到屋頂） */
+  box(3.6,0.22,2.2,stepMat,17.8,7.09,-16);
+  [[19.3,-16.8],[19.3,-15.2]].forEach(function(p){
+    box(0.18,7.2,0.18,stepMat,p[0],3.6,p[1]); col(p[0],p[1],0.4,0.4,7.2);
+  });
+  box(0.08,1.0,2.2,stepMat,19.5,7.7,-16); col(19.5,-16,0.24,2.2,8.2);
+  /* 巷子雜物 */
+  [[17.2,8.5],[19.6,6.5]].forEach(function(p){
+    box(0.95,0.95,0.95,std(0x5c6e42,0.9),p[0],0.48,p[1],p[0]*0.3);
+    col(p[0],p[1],1.1,1.1,1.0);
+  });
+
+  /* ---------- 屋頂 ---------- */
+  var roofFloor=new THREE.Mesh(new THREE.PlaneGeometry(32.4,40.4),std(0x4a5054,0.95));
+  roofFloor.rotation.x=-Math.PI/2; roofFloor.position.set(0,7.2,-14);
+  roofFloor.receiveShadow=true; g.add(roofFloor);
+  var parapetMat=std(0x7a8488,0.9);
+  /* 女兒牆 collider 只在屋頂層生效，否則會擋住地面大門/側門 */
+  box(32.4,0.95,0.45,parapetMat,0,7.68,6);    col(0,6,32.4,0.7,8.15,true);
+  box(32.4,0.95,0.45,parapetMat,0,7.68,-34);  col(0,-34,32.4,0.7,8.15,true);
+  box(0.45,0.95,40.4,parapetMat,-16,7.68,-14); col(-16,-14,0.7,40.4,8.15,true);
+  box(0.45,0.95,17,parapetMat,16,7.68,-25.5);  col(16,-25.5,0.7,17,8.15,true);
+  box(0.45,0.95,21,parapetMat,16,7.68,-4.5);   col(16,-4.5,0.7,21,8.15,true);
+  /* 東側 parapet 缺口 z-17..-15 = 消防梯平台入口 */
+  /* 停機坪 */
+  var padTex=canvasTex(512,function(c,s){
+    c.fillStyle='#3c4246'; c.fillRect(0,0,s,s);
+    c.strokeStyle='#f2d23e'; c.lineWidth=14;
+    c.beginPath(); c.arc(s/2,s/2,s/2-24,0,7); c.stroke();
+    c.fillStyle='#f2f2f2'; c.font='900 300px sans-serif';
+    c.textAlign='center'; c.textBaseline='middle';
+    c.fillText('H',s/2,s/2+12);
+  });
+  padTex.wrapS=padTex.wrapT=THREE.ClampToEdgeWrapping;
+  var pad=new THREE.Mesh(new THREE.CircleGeometry(5.4,36),
+    new THREE.MeshStandardMaterial({ map:padTex, roughness:0.9,
+      emissive:0xffffff, emissiveMap:padTex, emissiveIntensity:0.12 }));
+  pad.rotation.x=-Math.PI/2; pad.position.set(-4,7.23,-14);
+  pad.receiveShadow=true; g.add(pad);
+  /* 屋頂設備（collider 只在屋頂層生效） */
+  [[8,-26,3.2,2.2,1.5],[12,-8,2.6,2.0,1.3],[6,2,2.8,1.8,1.2]].forEach(function(p){
+    box(p[2],p[4],p[3],std(0x8a9296,0.65,0.45),p[0],7.2+p[4]/2,p[1]);
+    col(p[0],p[1],p[2]+0.2,p[3]+0.2,7.2+p[4],true);
+    var fan=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.14,16),std(0x3a4248,0.6,0.5));
+    fan.position.set(p[0],7.2+p[4]+0.07,p[1]); g.add(fan);
+  });
+  var tank=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,2.6,16),std(0x6a7a82,0.6,0.4));
+  tank.position.set(-12.5,8.5,-27); tank.castShadow=true; g.add(tank);
+  col(-12.5,-27,3.6,3.6,9.8,true);
+  var tankRoof=new THREE.Mesh(new THREE.ConeGeometry(1.85,0.8,16),std(0x54626a,0.7,0.4));
+  tankRoof.position.set(-12.5,10.2,-27); g.add(tankRoof);
+  box(0.14,5.6,0.14,std(0x3a4248,0.5,0.6),13.5,10,-31);
+  col(13.5,-31,0.5,0.5,12.8,true);
+  var beacon=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),
+    new THREE.MeshBasicMaterial({ color:0xff3a2a }));
+  beacon.position.set(13.5,12.9,-31); g.add(beacon);
+  [[11,3.5],[-13,3],[-13,-6]].forEach(function(p){
+    box(0.95,0.95,0.95,std(0x5c6e42,0.9),p[0],7.68,p[1],p[0]*0.3);
+    col(p[0],p[1],1.1,1.1,8.15,true);
+  });
+  /* 屋頂邊緣警示燈 */
+  var roofLights=[];
+  [[-15.4,5.4],[15.4,5.4],[-15.4,-33.4],[15.4,-33.4]].forEach(function(p){
+    var rl=new THREE.Mesh(new THREE.SphereGeometry(0.13,8,8),
+      new THREE.MeshBasicMaterial({ color:0xffa028 }));
+    rl.position.set(p[0],8.3,p[1]); g.add(rl); roofLights.push(rl);
+  });
+
+  /* ---------- NPC / 標記 / 補給 / 直升機 ---------- */
+  var mateNpc=buildStoryNPC({ uniform:0x44543a, pants:0x3a4a32, hat:'helmet',
+    vest:true, rifle:true });
+  mateNpc.group.position.set(1.4,0,55.8);
+  g.add(mateNpc.group);
+  /* 小凱名牌（自訂 canvas，含血條） */
+  var matePlateCanvas=document.createElement('canvas');
+  matePlateCanvas.width=256; matePlateCanvas.height=96;
+  var matePlateTex=new THREE.CanvasTexture(matePlateCanvas);
+  if ('colorSpace' in matePlateTex) matePlateTex.colorSpace=THREE.SRGBColorSpace;
+  var matePlate=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:matePlateTex, transparent:true, depthTest:true }));
+  matePlate.scale.set(1.5,0.56,1); matePlate.position.y=2.62; matePlate.renderOrder=18;
+  mateNpc.group.add(matePlate);
+  var doctorNpc=buildStoryNPC({ uniform:0xe8ecec, pants:0x4a5a6a, hat:'none',
+    skin:0xd8b48f, nameplate:'林醫生' });
+  doctorNpc.group.position.set(8,0,-30.5);
+  g.add(doctorNpc.group);
+  var heroNpc=buildStoryNPC({ uniform:0x5a4a38, pants:0x33404e, hat:'none' });
+  heroNpc.group.visible=false; g.add(heroNpc.group);
+  var beam=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,30,18,1,true),
+    new THREE.MeshBasicMaterial({ color:0xffd23e, transparent:true, opacity:0.26,
+      side:THREE.DoubleSide, depthWrite:false }));
+  beam.position.set(0,15,6); g.add(beam);
+  var arrow=new THREE.Mesh(new THREE.ConeGeometry(0.85,1.7,4),
+    new THREE.MeshBasicMaterial({ color:0xffd23e }));
+  arrow.rotation.x=Math.PI; arrow.position.set(0,5.2,6); g.add(arrow);
+  var crates=[];
+  [[4.5,30,0.55],[-5,10.5,0.55],[12.5,4.2,0.55],[-12,-10,0.55],
+   [2.5,-20,0.55],[12,-16,7.75],[-11,-18,7.75]].forEach(function(p){
+    var bg=new THREE.Group();
+    var crate=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.45,0.5),
+      std(0xf2f4f6,0.7));
+    crate.castShadow=true; bg.add(crate);
+    var stripe=new THREE.Mesh(new THREE.BoxGeometry(0.74,0.13,0.52),
+      new THREE.MeshBasicMaterial({ color:0x2ecc5e }));
+    stripe.position.y=0.08; bg.add(stripe);
+    var cross2=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.36,0.04),
+      new THREE.MeshBasicMaterial({ color:0xc0272d }));
+    cross2.position.z=0.26; bg.add(cross2);
+    bg.position.set(p[0],p[2],p[1]);
+    g.add(bg);
+    crates.push({ x:p[0], z:p[1], baseY:p[2], group:bg, taken:false });
+  });
+  var heli=buildHeli();
+  heli.visible=false;
+  heli.position.set(34,30,44);
+  g.add(heli);
+  /* 遠景剪影 */
+  var silMat=new THREE.MeshBasicMaterial({ color:0x232c40, fog:true });
+  for (var mi=0;mi<10;mi++){
+    var ang=mi/10*Math.PI*2+0.3, dist=100+rrnd()*42;
+    var blk=new THREE.Mesh(new THREE.BoxGeometry(13+rrnd()*11,17+rrnd()*24,13),silMat);
+    blk.position.set(Math.cos(ang)*dist,9,Math.sin(ang)*dist);
+    g.add(blk);
+  }
+  rescueRefs={ beam:beam, arrow:arrow, crates:crates, mateNpc:mateNpc,
+    matePlate:matePlate, matePlateCanvas:matePlateCanvas,
+    doctorNpc:doctorNpc, heroNpc:heroNpc, heli:heli,
+    doorL:doorL, doorR:doorR, mainDoorCol:null,
+    sideDoor:sideDoor, sideDoorCol:null, exitSignMat:exitSignMat,
+    vaccineProp:vaccineProp, alarmLights:alarmLights,
+    flickerHead:flickerHead, beacon:beacon, roofLights:roofLights };
+  /* 側門初始上鎖 collider */
+  rescueRefs.sideDoorCol={ x1:15.5,x2:16.5,z1:2,z2:4,h:2.6 };
+  mapColliders.rescue.push(rescueRefs.sideDoorCol);
+  buildColliders=mapColliders.training;
+  return g;
+}
+function resetRescueMap(){
+  if (!rescueRefs) return;
+  rescueRefs.crates.forEach(function(b){ b.taken=false; b.group.visible=true; });
+  rescueRefs.doorL.position.x=-3.4;
+  rescueRefs.doorR.position.x=3.4;
+  if (rescueRefs.mainDoorCol){
+    var gi=mapColliders.rescue.indexOf(rescueRefs.mainDoorCol);
+    if (gi>=0) mapColliders.rescue.splice(gi,1);
+    rescueRefs.mainDoorCol=null;
+  }
+  rescueRefs.sideDoor.position.z=3;
+  if (!rescueRefs.sideDoorCol){
+    rescueRefs.sideDoorCol={ x1:15.5,x2:16.5,z1:2,z2:4,h:2.6 };
+    mapColliders.rescue.push(rescueRefs.sideDoorCol);
+  }
+  if (rescueRefs.exitSignMat) rescueRefs.exitSignMat.emissiveIntensity=0.7;
+  rescueRefs.vaccineProp.visible=true;
+  rescueRefs.heroNpc.group.visible=false;
+  rescueRefs.heli.visible=false;
+  if (story){ story.sideDoorOpen=false; story.doorOpen=true; }
+  setMarker(0,6,0);
 }
 
 /* ================= Flow ================= */
@@ -15067,6 +16927,10 @@ function spawnShowcase(){
 function cleanupToMenu(){
   lobbyStage.visible=false;
   clearInputs();
+  document.body.classList.remove('story2');
+  if (typeof setFlashlight==='function') setFlashlight(false,true);
+  hospDark=0; hospDarkTarget=0;
+  story=null; mate=null;
   if (document.exitPointerLock)document.exitPointerLock();
   game.mode='menu';
   game.playMode='single';
@@ -15124,7 +16988,7 @@ function setHubChoice(which){
       : (survMode
         ? '生存模式：固定森林地圖，只有斧頭和小刀開局，採集製作做出槍，活得越久分數越高。'
         : (storyMode
-          ? '劇情模式第一章：僵屍爆發，拿起 Glock 19 跑出家門，抵達軍營打第一場戰鬥。'
+          ? '劇情模式：選第一章「僵屍爆發」或第二章「撤離任務」（可直接玩第二章，不用先破第一章）。'
           : '多人模式：建立房間，或輸入代碼加入朋友的房間。想跟電腦隊友玩，點上方「AI組隊」。')));
 }
 function openLobby(){
@@ -15141,7 +17005,7 @@ function openLobby(){
 }
 function restartCurrent(){
   if (game.playMode==='story'){
-    startStory(); return;
+    startStory(story?story.chapter:selectedChapter); return;
   }
   if (game.playMode==='survival'){
     startSurvival(); return;
@@ -15498,10 +17362,33 @@ $('singleStartBtn').addEventListener('click',startSingleGame);
 $('hubSurvBtn').addEventListener('click',function(){ setHubChoice('survival'); });
 $('survivalStartBtn').addEventListener('click',startSurvival);
 $('hubStoryBtn').addEventListener('click',function(){ setHubChoice('story'); });
-$('storyStartBtn').addEventListener('click',startStory);
+var selectedChapter=1;
+var CHAPTER_INFO={
+  1:{ btn:'開始第一章',
+      desc:'你是一名退伍軍人，傍晚在家看電視時，新聞播報全市僵屍爆發。拿起 Glock 19 跑出家門，穿過滿是僵屍的街道前往北邊軍營；進入軍營後先向將軍報到、接受徵召，再進訓練場通過將軍的考驗（撐過 3 波完成第一章）。',
+      note:'開頭與將軍對話都是 3D 過場，每個段落都有同步字幕（標明旁白／主播／說話者，可跳過，對話點按下一句）。街道上子彈有限，記得撿路上的彈藥箱；僵屍爆頭傷害雙倍。死亡會在該段重生（家門口／訓練場），不會重播將軍對話。' },
+  2:{ btn:'開始第二章',
+      desc:'通過將軍的考驗後，緊急任務來了：市立醫院有倖存者和疫苗樣本被困。跟隊友小凱開卡車出發，路上翻車後步行護送受傷的他穿過封鎖街道，進停電的醫院找林醫生與疫苗，守大廳等直升機，再上屋頂撤離——快速型特殊僵屍首次出現。',
+      note:'每段動畫與對話都有同步字幕（可跳過，對話點按下一句）。小凱會自己走、會被僵屍咬，倒下要站在他身邊扶起；醫院停電漆黑，手電筒自動開啟（L 鍵／手機「手電」鈕切換）。死亡或小凱沒撐住會回到該段起點，不重播前面動畫。第二章可直接玩，不用先破第一章。' }
+};
+function setSelectedChapter(ch){
+  selectedChapter=ch===2?2:1;
+  document.querySelectorAll('#storyChapterChoices .mapBtn').forEach(function(btn){
+    btn.classList.toggle('selected',Number(btn.getAttribute('data-chapter'))===selectedChapter);
+  });
+  $('storyChapterDesc').textContent=CHAPTER_INFO[selectedChapter].desc;
+  $('storyChapterNote').textContent=CHAPTER_INFO[selectedChapter].note;
+  $('storyStartBtn').textContent=CHAPTER_INFO[selectedChapter].btn;
+}
+document.querySelectorAll('#storyChapterChoices .mapBtn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    setSelectedChapter(Number(btn.getAttribute('data-chapter')));
+  });
+});
+$('storyStartBtn').addEventListener('click',function(){ startStory(selectedChapter); });
 $('skipCineBtn').addEventListener('click',skipCinematic);
 $('storySub').addEventListener('click',function(){
-  if (story && story.phase==='general') advanceDialogue();
+  if (isStoryDlgPhase()) advanceDialogue();
 });
 $('lobbyAttachBtn').addEventListener('click',openAttachPanel);
 $('pauseAttachBtn').addEventListener('click',openAttachPanel);

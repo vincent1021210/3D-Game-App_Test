@@ -1,11 +1,11 @@
-/* 鋼鐵前線 PWA service worker（cache v27）
+/* 鋼鐵前線 PWA service worker（cache v28）
    策略：
    - 頁面導覽（navigation）一律 network-first：永遠先抓最新版遊戲，
      邀請連結參數（?room=…）與 LINE 的 openExternalBrowser 跳轉都不受快取影響；
      只有離線時才退回快取的 index.html，讓已安裝的遊戲能離線開啟（單人模式）。
    - 同源靜態檔案（圖示、manifest）stale-while-revalidate。
    - 跨源請求（連機伺服器 Socket.IO 等）完全不攔截、不快取。 */
-var CACHE_NAME = "steel-frontline-v27";
+var CACHE_NAME = "steel-frontline-v28";
 var PRECACHE = [
   "index.html",
   "manifest.webmanifest",

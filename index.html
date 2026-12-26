@@ -14571,13 +14571,16 @@ function finishStoryChapter(){
   subEl.classList.remove('dlg');
   subEl.innerHTML='<span class="dlgSpeaker">旁白：</span>';
   subEl.appendChild(document.createTextNode(
-    '第一章完成——你活著抵達軍營，通過了將軍的考驗。僵屍爆發只是開始，將軍還有更重要的任務等著你。'));
+    '第一章完成——你活著抵達軍營，通過了將軍的考驗。緊急任務來了，馬上進入第二章「撤離任務」。'));
   subEl.classList.add('on');
+  /* 第一章結束直接接第二章劇情（將軍宣布任務開場），不回大廳：
+     結算短暫顯示後自動進入，也可直接按「進入第二章」；回大廳選項保留。 */
   showEndScreen({
     kicker:'CHAPTER 1 COMPLETE', title:'第一章完成',
-    summary:'你活著抵達軍營，通過了將軍的考驗。僵屍爆發只是開始——將軍還有更重要的任務：第二章「撤離任務」。',
+    summary:'你活著抵達軍營，通過了將軍的考驗。將軍立刻下達緊急任務——直接進入第二章「撤離任務」，不用回大廳。（結算停留 7 秒後自動開始，也可以直接按「進入第二章」；想休息就回大廳。）',
     stats:[[game.kills,'擊殺'],[game.score,'分數'],['3','撐過波次']],
-    primaryText:'再玩一次', showLobby:true
+    primaryText:'進入第二章', showLobby:true, autoPrimaryMs:7000,
+    onPrimary:function(){ setSelectedChapter(2); startStory(2); }
   });
 }
 function updateStory(dt){
@@ -16851,7 +16854,21 @@ function resumeGame(){
   game.mode='playing';
   $('pauseScreen').classList.add('hidden');
 }
+/* 結算畫面主按鈕的自訂動作（例：第一章完成→直接進入第二章）與自動銜接計時。
+   沒有 onPrimary 時主按鈕照舊是 restartCurrent；回大廳／回標題／重開都會取消自動銜接。 */
+var endPrimaryAction=null, endAutoTimer=null, endAutoTick=null;
+function clearEndAuto(){
+  if (endAutoTimer){ clearTimeout(endAutoTimer); endAutoTimer=null; }
+  if (endAutoTick){ clearInterval(endAutoTick); endAutoTick=null; }
+}
+function runEndPrimary(){
+  clearEndAuto();
+  var act=endPrimaryAction; endPrimaryAction=null;
+  if (act) act(); else restartCurrent();
+}
 function showEndScreen(opts){
+  clearEndAuto();
+  endPrimaryAction=opts.onPrimary||null;
   game.mode='over'; clearInputs();
   if (document.exitPointerLock)document.exitPointerLock();
   $('endKicker').textContent=opts.kicker;
@@ -16871,6 +16888,20 @@ function showEndScreen(opts){
   $('touchUI').classList.remove('playing');
   $('lowHp').style.opacity=0;
   updatePartnerHUD();
+  /* 結算短暫顯示後自動執行主按鈕動作（第一章→第二章），按鈕上倒數提示 */
+  if (opts.autoPrimaryMs && endPrimaryAction){
+    var remain=Math.round(opts.autoPrimaryMs/1000);
+    var baseText=opts.primaryText||'再戰一場';
+    $('restartBtn2').textContent=baseText+'（'+remain+'秒）';
+    endAutoTick=setInterval(function(){
+      remain--;
+      if (remain>0) $('restartBtn2').textContent=baseText+'（'+remain+'秒）';
+    },1000);
+    endAutoTimer=setTimeout(function(){
+      endAutoTimer=null;
+      if (game.mode==='over') runEndPrimary();
+    },opts.autoPrimaryMs);
+  }
 }
 function gameOver(){
   showEndScreen({
@@ -16927,6 +16958,7 @@ function spawnShowcase(){
   });
 }
 function cleanupToMenu(){
+  clearEndAuto(); endPrimaryAction=null; /* 回大廳／標題：取消結算自動銜接 */
   lobbyStage.visible=false;
   clearInputs();
   document.body.classList.remove('story2');
@@ -17006,6 +17038,7 @@ function openLobby(){
   if (!GameNet.getState().roomCode && $('hubAiBtn').classList.contains('selected')) setHubChoice('duo');
 }
 function restartCurrent(){
+  clearEndAuto(); endPrimaryAction=null;
   if (game.playMode==='story'){
     startStory(story?story.chapter:selectedChapter); return;
   }
@@ -17404,7 +17437,7 @@ document.querySelectorAll('#singleMapChoices .mapBtn:not(.locked)').forEach(func
 });
 $('resumeBtn').addEventListener('click',resumeGame);
 $('restartBtn1').addEventListener('click',restartCurrent);
-$('restartBtn2').addEventListener('click',restartCurrent);
+$('restartBtn2').addEventListener('click',runEndPrimary);
 $('pauseLobbyBtn').addEventListener('click',returnToLobby);
 $('endLobbyBtn').addEventListener('click',returnToLobby);
 $('pauseMenuBtn').addEventListener('click',returnToMainMenu);

@@ -8704,7 +8704,7 @@ function shoot(){
   var flashK=(sMods.suppressed?0.32:(sMods.compensator?1.25:1))*(cfg.flashMul||1);
   flashMat.opacity=0.95*flashK; flash.rotation.z=Math.random()*Math.PI;
   flash.scale.set(rand(0.8,1.25)*flashK,rand(0.8,1.25)*flashK,rand(2,3)*flashK);
-  flashLight.intensity=26*Math.min(flashK,2.2);
+  if (flashLight) flashLight.intensity=26*Math.min(flashK,2.2);
   sfx.shoot(player.weapon);
   alertNoise(sMods.suppressed ? 18 : cfg.shotgun ? 52 : 46); /* 槍聲驚動附近敵人（消音器小得多、霰彈槍轟聲最大） */
 
@@ -11984,7 +11984,7 @@ function updateCamera(dt, move){
     }
   }
   flashMat.opacity=Math.max(0,flashMat.opacity-dt*16);
-  flashLight.intensity=Math.max(0,flashLight.intensity-dt*260);
+  if (flashLight) flashLight.intensity=Math.max(0,flashLight.intensity-dt*260);
 }
 
 /* ================= Survival mode （生存模式） =================
@@ -14831,17 +14831,19 @@ function isStoryCinePhase(){
                    story.phase==='extract');
 }
 /* 手電筒：聚光燈跟著鏡頭，L 鍵／手機「手電」鈕切換，進醫院自動開 */
-var flashLight=null, flashOn=false;
+/* 注意：不可叫 flashLight——那是槍口火光的 PointLight，重名會把它蓋成 null，
+   造成所有模式每幀讀 .intensity 報錯。手電筒用 torchLight。 */
+var torchLight=null, flashOn=false;
 function ensureFlashlight(){
-  if (flashLight) return;
-  flashLight=new THREE.SpotLight(0xfff1d4,0,36,0.47,0.5,1.35);
-  flashLight.position.set(0,2,0);
-  scene.add(flashLight); scene.add(flashLight.target);
+  if (torchLight) return;
+  torchLight=new THREE.SpotLight(0xfff1d4,0,36,0.47,0.5,1.35);
+  torchLight.position.set(0,2,0);
+  scene.add(torchLight); scene.add(torchLight.target);
 }
 function setFlashlight(on,quiet){
   ensureFlashlight();
   flashOn=!!on;
-  flashLight.intensity=flashOn?95:0;
+  torchLight.intensity=flashOn?95:0;
   var b=$('flashBtn'); if (b) b.classList.toggle('on',flashOn);
   if (!quiet && game.mode==='playing')
     scorePop(flashOn?'手電筒開（L 關閉）':'手電筒關（L 開啟）',false);
@@ -14849,10 +14851,10 @@ function setFlashlight(on,quiet){
 function toggleFlashlight(){ setFlashlight(!flashOn); }
 var _flashDir=new THREE.Vector3();
 function updateFlashlight(){
-  if (!flashLight || !flashOn) return;
-  flashLight.position.copy(camera.position);
+  if (!torchLight || !flashOn) return;
+  torchLight.position.copy(camera.position);
   camera.getWorldDirection(_flashDir);
-  flashLight.target.position.copy(camera.position).addScaledVector(_flashDir,14);
+  torchLight.target.position.copy(camera.position).addScaledVector(_flashDir,14);
 }
 /* 醫院停電黑暗：環境光壓到近乎全黑，靠手電筒＋紅色緊急燈 */
 var hospDark=0, hospDarkTarget=0;

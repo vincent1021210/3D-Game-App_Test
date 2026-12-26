@@ -107,4 +107,4 @@
 
 ## 技術
 
-遊戲本體是單一靜態網頁（`index.html`，內含 Three.js），透過 GitHub Pages 發布，並以 PWA 包裝（`manifest.webmanifest`、`sw.js`、`icons/icon.svg`、`icons/icon-192.png`、`icons/icon-512.png`），可安裝到主畫面全螢幕遊玩；多人真人連線（房間上限 10 人）另外連到 `server/` 的 Node + Socket.IO 伺服器（Render Web Service），Socket.IO client 由伺服器動態載入。單人模式與 AI組隊不需連線。
+遊戲本體是單一靜態網頁（`index.html`，內含 Three.js），透過 GitHub Pages 發布，並以 PWA 包裝（`manifest.webmanifest`、`sw.js`、`icons/icon.svg`；192/512/maskable PNG 圖示以 base64 data URI 內嵌在 manifest 內），可安裝到主畫面全螢幕遊玩；多人真人連線（房間上限 10 人）另外連到 `server/` 的 Node + Socket.IO 伺服器（Render Web Service），Socket.IO client 由伺服器動態載入。單人模式與 AI組隊不需連線。

@@ -1305,13 +1305,14 @@
             <span class="fieldLabel">劇情模式 · 選擇章節</span>
             <div class="mapChoices" id="storyChapterChoices" style="margin-bottom:12px">
               <button type="button" class="duoModeBtn mapBtn selected" data-chapter="1"><strong>第一章</strong><span>僵屍爆發 · 抵達軍營</span></button>
-              <button type="button" class="duoModeBtn mapBtn" data-chapter="2"><strong>第二章</strong><span>撤離任務 · 醫院救援</span></button>
+              <button type="button" class="duoModeBtn mapBtn" data-chapter="2"><strong>第二章</strong><span>撤離任務 · 醫院救援（約 1 小時）</span></button>
             </div>
             <p style="text-align:left;margin:0" id="storyChapterDesc">你是一名退伍軍人，傍晚在家看電視時，新聞播報全市僵屍爆發。拿起 Glock 19 跑出家門，穿過滿是僵屍的街道前往北邊軍營；進入軍營後先向將軍報到、接受徵召，再進訓練場通過將軍的考驗（撐過 3 波完成第一章）。</p>
           </div>
           <div>
             <p style="text-align:left;margin:0 0 12px" id="storyChapterNote">開頭與將軍對話都是 3D 過場，每個段落都有同步字幕（標明旁白／主播／說話者，可跳過，對話點按下一句）。街道上子彈有限，記得撿路上的彈藥箱；僵屍爆頭傷害雙倍。死亡會在該段重生（家門口／訓練場），不會重播將軍對話。</p>
             <button type="button" class="bigBtn lobbyAction" id="storyStartBtn">開始第一章</button>
+            <button type="button" class="secondaryBtn lobbyAction" id="ch2ContinueBtn" style="display:none;margin-top:10px;width:100%">繼續第二章進度</button>
           </div>
         </div>
       </div>
@@ -1447,6 +1448,7 @@
       <button class="secondaryBtn hiddenPanel" id="pauseLobbyBtn">回 3D 大廳</button>
       <button class="secondaryBtn" id="pauseMenuBtn">回標題畫面</button>
       <button id="soundBtnPause" class="soundToggle menuSound" aria-label="音效開關">音效：開</button>
+      <button id="qualityBtnPause" class="menuSound" aria-label="畫質設定">畫質：中</button>
     </div>
   </div>
 </div>
@@ -2209,6 +2211,37 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
+/* 畫質設定 高/中/低：解析度倍率＋陰影解析度，預設依裝置，選擇保存 */
+var qualityLevel=(function(){
+  try{
+    var saved=window.localStorage.getItem('steel-frontline-quality-v1');
+    if (saved==='high'||saved==='mid'||saved==='low') return saved;
+  }catch(e){}
+  var cores=navigator.hardwareConcurrency||4;
+  return (window.innerWidth>=1024&&cores>=6)?'high':'mid';
+})();
+function applyQuality(level,quiet){
+  qualityLevel=level;
+  try{ window.localStorage.setItem('steel-frontline-quality-v1',level); }catch(e){}
+  var dpr=window.devicePixelRatio||1;
+  if (level==='high') renderer.setPixelRatio(Math.min(dpr,2));
+  else if (level==='mid') renderer.setPixelRatio(Math.min(dpr,window.innerWidth<820?1.4:1.6));
+  else renderer.setPixelRatio(1);
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  var res=level==='high'?2048:(level==='mid'?1024:512);
+  if (typeof sun!=='undefined'&&sun.shadow.mapSize.x!==res){
+    sun.shadow.mapSize.set(res,res);
+    if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; }
+  }
+  renderer.shadowMap.enabled=(level!=='low');
+  if (typeof scene!=='undefined') scene.traverse(function(o){
+    if (o.material) o.material.needsUpdate=true;
+  });
+  var qb=document.getElementById('qualityBtnPause');
+  if (qb) qb.textContent='畫質：'+(level==='high'?'高':level==='mid'?'中':'低')+'（點按切換）';
+  if (!quiet&&typeof scorePop==='function')
+    scorePop('畫質：'+(level==='high'?'高':level==='mid'?'中':'低'),false);
+}
 $('game').appendChild(renderer.domElement);
 
 var scene = new THREE.Scene();
@@ -2242,6 +2275,7 @@ scene.add(hemiLight);
 var rim = new THREE.DirectionalLight(0x6f9dff, 0.7);
 rim.position.set(30, 18, 34);
 scene.add(rim);
+applyQuality(qualityLevel,true);
 
 /* Sky dome with dusk gradient + sun glow */
 var skyMat = new THREE.ShaderMaterial({
@@ -2295,7 +2329,7 @@ var groundTex = canvasTex(512, function(g,s){
     g.fillStyle='rgba(20,22,28,'+(0.10+Math.random()*0.16)+')';
     g.beginPath(); g.ellipse(Math.random()*s,Math.random()*s,rand(18,70),rand(10,40),Math.random()*3,0,7); g.fill();
   }
-}, 16);
+}, 26);
 var crateTex = canvasTex(256, function(g,s){
   g.fillStyle='#6d5a3d'; g.fillRect(0,0,s,s);
   for (var y=0;y<s;y+=52){
@@ -2338,6 +2372,102 @@ var wallTex = canvasTex(512, function(g,s){
   g.fillStyle='rgba(20,22,28,0.85)'; g.fillRect(0,s-14,s,14);
 }, 6);
 
+/* 程序化寫實紋理庫（canvas 生成、256px 克制尺寸、材質重用）：
+   混凝土/柏油/磚牆/鏽蝕金屬/磁磚/污漬牆面。灰階偏亮，靠材質 color 染色，
+   同一張貼圖同時當 bumpMap 做出凹凸感。 */
+function grain(g,s,base,spread,n,sz){
+  g.fillStyle=base; g.fillRect(0,0,s,s);
+  for (var i=0;i<n;i++){
+    var v=spread[0]+Math.random()*(spread[1]-spread[0]);
+    g.fillStyle='rgba('+v+','+v+','+v+','+(0.18+Math.random()*0.35)+')';
+    g.fillRect(Math.random()*s,Math.random()*s,sz,sz);
+  }
+}
+function grime(g,s,n,alpha){
+  for (var i=0;i<n;i++){
+    g.fillStyle='rgba(28,26,22,'+(alpha*(0.4+Math.random()*0.6))+')';
+    g.beginPath();
+    g.ellipse(Math.random()*s,Math.random()*s,8+Math.random()*46,6+Math.random()*30,
+      Math.random()*3,0,7); g.fill();
+  }
+  for (var k=0;k<n/2;k++){ /* 垂流污痕 */
+    var x=Math.random()*s;
+    g.fillStyle='rgba(30,28,24,'+(alpha*0.7)+')';
+    g.fillRect(x,Math.random()*s*0.5,2+Math.random()*4,40+Math.random()*110);
+  }
+}
+var TEX={
+  concrete:canvasTex(256,function(g,s){
+    grain(g,s,'#c9c9c9',[120,225],5200,2.4); grime(g,s,16,0.16);
+    g.strokeStyle='rgba(70,70,70,0.55)'; g.lineWidth=3;
+    g.strokeRect(0,0,s,s); g.beginPath(); g.moveTo(0,s/2); g.lineTo(s,s/2); g.stroke();
+    g.fillStyle='rgba(60,60,60,0.5)';
+    [[24,24],[s-24,24],[24,s-24],[s-24,s-24]].forEach(function(p){
+      g.beginPath(); g.arc(p[0],p[1],5,0,7); g.fill(); });
+  },2),
+  asphalt:canvasTex(256,function(g,s){
+    grain(g,s,'#8f8f8f',[52,168],9000,1.8); grime(g,s,10,0.22);
+    g.strokeStyle='rgba(30,30,30,0.6)'; g.lineWidth=2;
+    for (var i=0;i<5;i++){ g.beginPath();
+      var x=Math.random()*s,y=Math.random()*s; g.moveTo(x,y);
+      for (var k=0;k<4;k++){ x+=(Math.random()-0.5)*70; y+=(Math.random()-0.5)*70; g.lineTo(x,y); }
+      g.stroke(); }
+  },6),
+  brick:canvasTex(256,function(g,s){
+    g.fillStyle='#b8b0a6'; g.fillRect(0,0,s,s);
+    var bh=32,bw=64;
+    for (var row=0;row<s/bh;row++){
+      var off=(row%2)*bw/2;
+      for (var colI=-1;colI<s/bw+1;colI++){
+        var v=150+Math.random()*55;
+        g.fillStyle='rgb('+v+','+(v*0.82)+','+(v*0.72)+')';
+        g.fillRect(colI*bw+off+3,row*bh+3,bw-6,bh-6);
+      }
+    }
+    grain(g,s,'rgba(0,0,0,0)',[60,200],2600,2); grime(g,s,14,0.2);
+  },2),
+  rust:canvasTex(256,function(g,s){
+    grain(g,s,'#b4b4b4',[90,205],4200,2.2);
+    for (var i=0;i<46;i++){
+      g.fillStyle='rgba('+(120+Math.random()*60)+','+(62+Math.random()*30)+',34,'+
+        (0.16+Math.random()*0.3)+')';
+      g.beginPath(); g.ellipse(Math.random()*s,Math.random()*s,
+        5+Math.random()*30,4+Math.random()*18,Math.random()*3,0,7); g.fill();
+    }
+    g.strokeStyle='rgba(50,50,50,0.5)'; g.lineWidth=3; g.strokeRect(0,0,s,s);
+  },1),
+  tile:canvasTex(256,function(g,s){
+    grain(g,s,'#d2d6d4',[165,232],2400,2);
+    g.strokeStyle='rgba(96,104,104,0.75)'; g.lineWidth=4;
+    for (var i=0;i<=4;i++){
+      g.beginPath(); g.moveTo(i*s/4,0); g.lineTo(i*s/4,s); g.stroke();
+      g.beginPath(); g.moveTo(0,i*s/4); g.lineTo(s,i*s/4); g.stroke();
+    }
+    grime(g,s,8,0.12);
+  },4),
+  plaster:canvasTex(256,function(g,s){
+    grain(g,s,'#cfcfc8',[140,228],3800,2.6); grime(g,s,20,0.18);
+    for (var i=0;i<7;i++){ /* 裂紋 */
+      g.strokeStyle='rgba(60,58,52,0.55)'; g.lineWidth=1.6; g.beginPath();
+      var x=Math.random()*s,y=0; g.moveTo(x,y);
+      while(y<s){ x+=(Math.random()-0.5)*26; y+=22+Math.random()*30; g.lineTo(x,y); }
+      g.stroke();
+    }
+  },2),
+  fabric:canvasTex(128,function(g,s){
+    grain(g,s,'#c2c2c2',[110,215],3600,1.6);
+    g.strokeStyle='rgba(80,80,80,0.28)'; g.lineWidth=1;
+    for (var i=0;i<s;i+=4){
+      g.beginPath(); g.moveTo(0,i); g.lineTo(s,i); g.stroke();
+      g.beginPath(); g.moveTo(i,0); g.lineTo(i,s); g.stroke();
+    }
+  },2)
+};
+function texMat(color,rough,metal,tex){
+  return new THREE.MeshStandardMaterial({ color:color, roughness:rough,
+    metalness:metal||0, map:tex||TEX.concrete });
+}
+
 /* ================= Maps =================
    Two maps share one scene: each map's meshes live in its own group and
    its cover boxes in its own collider list; applyMap() (below the forest
@@ -2364,7 +2494,7 @@ var currentMapId = 'training';
 
 var ground = new THREE.Mesh(
   new THREE.PlaneGeometry(ARENA*2+90, ARENA*2+90),
-  new THREE.MeshStandardMaterial({ map:groundTex, roughness:0.94, metalness:0.02 })
+  new THREE.MeshStandardMaterial({ map:groundTex, color:0x8b96a2, roughness:1, metalness:0, envMapIntensity:0.22 })
 );
 ground.rotation.x = -Math.PI/2; ground.receiveShadow = true;
 trainingGroup.add(ground);
@@ -2379,7 +2509,7 @@ ring.rotation.x=-Math.PI/2; ring.position.y=0.02; trainingGroup.add(ring);
 var crateMat = new THREE.MeshStandardMaterial({ map:crateTex, roughness:0.85, metalness:0.02 });
 var metalMat = new THREE.MeshStandardMaterial({ map:metalTex, roughness:0.45, metalness:0.65 });
 var darkMetal = new THREE.MeshStandardMaterial({ color:0x2e3642, roughness:0.4, metalness:0.8 });
-var sandMat = new THREE.MeshStandardMaterial({ color:0x8a7a58, roughness:1 });
+var sandMat = texMat(0x8a7a58,1,0,TEX.fabric);
 
 function box(w,h,d,mat,x,y,z,ry){
   var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
@@ -3025,6 +3155,11 @@ var gunMats = {
   sgBrass:new THREE.MeshStandardMaterial({ color:0xc9a227, roughness:0.32, metalness:0.88 }),
   sgDark:new THREE.MeshStandardMaterial({ color:0x08090b, roughness:0.72, metalness:0.30 })
 };
+/* 槍械金屬/聚合物微紋理：鏽蝕金屬 bump + 布紋握把感 */
+Object.keys(gunMats).forEach(function(k){
+  var gm=gunMats[k];
+  if (!gm.map){ gm.bumpMap=(gm.metalness>0.4)?TEX.rust:TEX.fabric; gm.bumpScale=0.012; }
+});
 function bBox(parent, x,y,z, sx,sy,sz, mat, rotX){
   var geo = THREE.RoundedBoxGeometry
     ? new THREE.RoundedBoxGeometry(sy*GS, sz*GS, sx*GS, 1, Math.min(0.012, sz*GS*0.22))
@@ -4696,8 +4831,104 @@ function initAudio(){
     var nd = noiseBuf.getChannelData(0);
     for (var i=0;i<n;i++) nd[i] = Math.random()*2-1;
     setAudioEnvironment(audioEnv);
+    startAmbience();
   } catch(e) {}
 }
+/* ================= 環境音景（Web Audio 程序合成，無外部音檔） =================
+   風聲/城市遠景/室內嗡鳴/滴水/遠處低吼/緊張低頻配樂，音量克制；
+   對話過場自動壓低，音效開關（masterGain）一併控制。 */
+var amb=null;
+function startAmbience(){
+  if (!AC||amb) return;
+  try{
+    var g=AC.createGain(); g.gain.value=0.0; g.connect(masterGain);
+    function loopNoise(freq,type,q){
+      var src=AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true;
+      var f=AC.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q||0.6;
+      var gn=AC.createGain(); gn.gain.value=0;
+      src.connect(f); f.connect(gn); gn.connect(g); src.start();
+      return gn;
+    }
+    var wind=loopNoise(420,'lowpass',0.4);
+    var city=loopNoise(180,'bandpass',0.5);
+    var rain=loopNoise(2400,'highpass',0.4);
+    function osc(freq,type){
+      var o=AC.createOscillator(); o.type=type||'sine'; o.frequency.value=freq;
+      var gn=AC.createGain(); gn.gain.value=0;
+      o.connect(gn); gn.connect(g); o.start();
+      return gn;
+    }
+    var hum=osc(120,'sawtooth'), hum2=osc(240,'sine');
+    var pad1=osc(55,'triangle'), pad2=osc(82.4,'triangle'), pad3=osc(110,'sine');
+    amb={ gain:g, wind:wind, city:city, rain:rain, hum:hum, hum2:hum2,
+          pad:[pad1,pad2,pad3], dripT:2, groanT:6, t:0 };
+  }catch(e){ amb=null; }
+}
+function ambSet(param,value,tc){
+  if (param) param.gain.setTargetAtTime(value,AC.currentTime,tc||0.8);
+}
+function updateAmbience(dt){
+  if (!AC||!amb) return;
+  amb.t+=dt;
+  var indoor=false, tension=0;
+  if (typeof currentMapId!=='undefined'){
+    if (currentMapId==='rescue'&&typeof story!=='undefined'&&story&&story.chapter===2)
+      indoor=['parking','hospital','ward','basement','lobby','roofAccess','docTalk']
+        .indexOf(story.phase)>=0;
+    else if (currentMapId==='street') indoor=false;
+  }
+  if (typeof enemies!=='undefined'&&typeof player!=='undefined'){
+    var near=0;
+    enemies.forEach(function(e){
+      if (e.state==='alive'&&e.group.position.distanceTo(player.pos)<18) near++;
+    });
+    tension=clamp(near/6,0,1);
+    if (typeof story!=='undefined'&&story&&story.chapter===2&&
+        (story.phase==='lobby'||(story.hosp==='alarmRun'))) tension=Math.max(tension,0.75);
+  }
+  var duck=(typeof game!=='undefined'&&game.mode==='cinematic')?0.35:1;
+  var playing=(typeof game!=='undefined'&&(game.mode==='playing'||game.mode==='cinematic'));
+  ambSet(amb.gain,playing?0.9*duck:0.25,0.6);
+  var gust=0.6+0.4*Math.sin(amb.t*0.23)+0.25*Math.sin(amb.t*0.71);
+  ambSet(amb.wind,indoor?0.006:0.045*gust,1.2);
+  ambSet(amb.city,indoor?0.004:0.020,1.2);
+  ambSet(amb.rain,0,1.2);
+  ambSet(amb.hum,indoor?0.006:0,0.8);
+  ambSet(amb.hum2,indoor?0.004:0,0.8);
+  amb.pad.forEach(function(p,i){ ambSet(p,tension*(i===2?0.010:0.020),1.4); });
+  if (playing&&indoor){
+    amb.dripT-=dt;
+    if (amb.dripT<=0){
+      amb.dripT=rand(1.8,5.5);
+      tone(rand(900,1500),0.09,0.018*duck,'sine',rand(500,700));
+    }
+  }
+  if (playing){
+    amb.groanT-=dt;
+    if (amb.groanT<=0){
+      amb.groanT=rand(7,16);
+      if (typeof sfx!=='undefined'&&sfx.zombieGroan&&Math.random()<0.8)
+        sfx.zombieGroan();
+    }
+  }
+}
+/* 腳步聲依地面材質 */
+function footstepSound(sprint){
+  if (!AC||!window.__soundOn) return;
+  var surf='concrete';
+  if (currentMapId==='forest') surf='grass';
+  else if (currentMapId==='rescue'&&story&&story.chapter===2&&
+      ['parking','hospital','ward','basement','lobby','roofAccess'].indexOf(story.phase)>=0)
+    surf='tile';
+  else if (currentMapId==='street'||currentMapId==='rescue') surf='asphalt';
+  var vol=sprint?0.055:0.038;
+  if (surf==='grass') noiseBurst(0.09,700,vol,'lowpass');
+  else if (surf==='tile'){ noiseBurst(0.05,2600,vol*0.8,'bandpass');
+    tone(210,0.05,vol*0.5,'triangle',140); }
+  else if (surf==='asphalt') noiseBurst(0.07,1200,vol,'lowpass');
+  else noiseBurst(0.06,900,vol,'lowpass');
+}
+
 function noiseBurst(dur, filterFreq, gain, type, pan){
   if (!AC) return;
   var n = Math.floor(AC.sampleRate*dur);
@@ -4957,7 +5188,9 @@ var TYPES = {
   /* 劇情模式僵屍：人形、搖晃走近、近身抓咬、爆頭雙倍（爆頭倍率同其他敵人） */
   zombie: { hp:70,  speed:2.35,scale:1.0,  range:1.7, dmg:12, fireEvery:0,   score:120, body:0x6a7a5e, trim:0x4a4238, eye:0xd8e6a0, zombie:true },
   /* 第二章屋頂首次出現的快速型特殊僵屍：跑得快、咬得痛、血較薄、紅眼前傾 */
-  zombieFast: { hp:52, speed:5.4, scale:0.94, range:1.7, dmg:15, fireEvery:0, score:220, body:0x7a5a4e, trim:0x5e2a22, eye:0xff3a2a, zombie:true, fast:true }
+  zombieFast: { hp:52, speed:5.4, scale:0.94, range:1.7, dmg:15, fireEvery:0, score:220, body:0x7a5a4e, trim:0x5e2a22, eye:0xff3a2a, zombie:true, fast:true },
+  /* 第二章中後段的厚血型僵屍：體型大、血厚、咬得重、走得慢 */
+  zombieBrute: { hp:430, speed:1.85, scale:1.45, range:2.0, dmg:22, fireEvery:0, score:500, body:0x5a4a52, trim:0x3a2e3e, eye:0xff8a2a, zombie:true, brute:true }
 };
 function roundedBox(w,h,d,r,mat){
   var geo;
@@ -4974,7 +5207,7 @@ function buildZombie(cfg){
     trim:new THREE.MeshStandardMaterial({ color:cfg.trim, roughness:1 }),
     dark:new THREE.MeshStandardMaterial({ color:0x33302a, roughness:1 }),
     eye:new THREE.MeshStandardMaterial({ color:0x111111, emissive:cfg.eye, emissiveIntensity:1.6 }),
-    skin:new THREE.MeshStandardMaterial({ color:cfg.fast?0xa87a62:0x8a9a72, roughness:0.95 })
+    skin:new THREE.MeshStandardMaterial({ color:cfg.brute?0x9a7a72:(cfg.fast?0xa87a62:0x8a9a72), roughness:0.95 })
   };
   var parts={ mats:mats };
   ['legL','legR'].forEach(function(name,i){
@@ -7909,6 +8142,7 @@ function groundHeightAt(x,z,feetY){
   for (var i=0;i<colliders.length;i++){
     var c = colliders[i];
     if (c.roofOnly && feetY<3) continue; /* 屋頂設備只擋屋頂層 */
+    if (c.minFeet!==undefined && feetY<c.minFeet) continue; /* 樓梯平台只承托該層 */
     if (x>c.x1-0.18 && x<c.x2+0.18 && z>c.z1-0.18 && z<c.z2+0.18){
       if (c.h <= feetY+0.55 && c.h>g) g=c.h;
     }
@@ -7925,6 +8159,7 @@ function collideCircle(p, radius, feetY){
   for (var i=0;i<colliders.length;i++){
     var c = colliders[i];
     if (c.roofOnly && feetY<3) continue;
+    if (c.minFeet!==undefined && feetY<c.minFeet) continue;
     if (feetY >= c.h-0.55) continue; /* 與 groundHeightAt 的 +0.55 上階一致，樓梯才走得上去 */
     var nx = clamp(p.x, c.x1, c.x2), nz = clamp(p.z, c.z1, c.z2);
     var dx = p.x-nx, dz = p.z-nz, d2 = dx*dx+dz*dz;
@@ -7950,7 +8185,7 @@ function losBlocked(ax,ay,az,bx,by,bz,minH){
     /* 預設只算高掩體；目標趴下時傳 minH=0.45，低掩體也擋得住趴著的人 */
     if (c.h < (minH===undefined?1.15:minH)) continue;
     var tmin=0.02, tmax=0.98, ok=true;
-    var axes=[[ax,dx,c.x1,c.x2],[az,dz,c.z1,c.z2],[ay,dy,0,c.h]];
+    var axes=[[ax,dx,c.x1,c.x2],[az,dz,c.z1,c.z2],[ay,dy,c.minFeet||0,c.h]];
     for (var a=0;a<3;a++){
       var o=axes[a][0], d=axes[a][1], lo=axes[a][2], hi=axes[a][3];
       if (Math.abs(d)<1e-6){ if (o<lo||o>hi){ ok=false; break; } }
@@ -8052,11 +8287,7 @@ function updateHUD(){
       $('waveVal').textContent=
         story.phase==='brief'?'將軍的任務':
         story.phase==='truck'?'卡車出發':
-        story.phase==='street2'?'護送小凱':
-        story.phase==='hospital'||story.phase==='docTalk'?'醫院搜救':
-        story.phase==='lobby'?('守大廳 '+Math.max(1,story.lobbyWave)+'/3'):
-        story.phase==='roofAccess'?'上屋頂':
-        story.phase==='roof'?'等直升機':'撤離';
+        (story.seg?('第 '+story.seg+' / 10 段 · '+CH2_SEG_NAMES[story.seg-1]):'撤離任務');
     } else {
       $('waveLab').textContent=story&&story.phase==='arena'?'波次 WAVE':'劇情 第一章';
       $('waveVal').textContent=story&&story.phase==='arena'?Math.max(1,game.wave)
@@ -11226,7 +11457,14 @@ function updatePlayer(dt){
   player.pos.y+=player.velY*dt;
   if (player.pos.y<=groundY){ player.pos.y=groundY; player.velY=0; }
   var grounded=player.pos.y<=groundY+0.02;
-  if (mag>0.1&&grounded)player.bobT+=dt*(sprint?11:8.5)*(1-0.5*pkMove);
+  if (mag>0.1&&grounded){
+    player.bobT+=dt*(sprint?11:8.5)*(1-0.5*pkMove);
+    var stepPhase=Math.floor(player.bobT/Math.PI);
+    if (player._stepPhase!==stepPhase){
+      player._stepPhase=stepPhase;
+      if (game.mode==='playing') footstepSound(sprint);
+    }
+  }
   player.hurtT+=dt;
   if (game.playMode!=='survival'&&player.hurtT>6.5&&player.hp>0&&player.hp<100){
     player.hp=Math.min(100,player.hp+5.5*dt); updateHUD();
@@ -11498,7 +11736,7 @@ function updateEnemies(dt){
       /* frozen / stunned: no attacks */
     } else if (e.type==='rusher'||e.cfg.zombie){
       e.meleeT-=dt*(e._statusMul==null?1:e._statusMul);
-      if (dist<1.9&&e.meleeT<=0){
+      if (dist<1.9&&Math.abs(p.y-(tgt.pos.y||0))<2.3&&e.meleeT<=0){
         e.meleeT=e.cfg.fast?0.8:(e.cfg.zombie?1.1:0.95);
         e.parts.armL.rotation.x=-2.2;
         var meleeDmg=e.cfg.dmg*(1+(game.wave-1)*0.06);
@@ -14816,13 +15054,17 @@ var CH2_DOC=[
     [10.6,1.75,-27.2],[8,1.55,-30.5]],
   ['主角','將軍派我們來救你。疫苗樣本還在嗎？',
     [6.2,1.75,-29.6],[8,1.6,-27.5]],
-  ['醫生','在！在走廊盡頭的冷藏室裡，低溫保存著，千萬不能斷電太久。',
+  ['醫生','在冷藏室裡，低溫保存著。但冷藏室上了電子鎖——沒有電、沒有鑰匙卡，誰都打不開。',
     [10.6,1.75,-27.2],[8,1.55,-30.5]],
-  ['醫生','醫院停電後……病房裡的病人全變了。我躲在辦公室，靠手電筒撐到現在。',
+  ['醫生','鑰匙卡在二樓護理站。還有三名倖存者被困在二樓病房，我一直聽得到他們敲牆求救。',
     [10.6,1.75,-27.2],[8,1.55,-30.5]],
-  ['主角','跟緊我們。先拿疫苗，再去大廳等直升機。',
+  ['隊友·小凱','哲哥，先救人再拿卡。我腿還行，跟得上。',
     [6.2,1.75,-29.6],[8,1.6,-27.5]],
-  ['醫生','好……好，我跟你們走。小心，牠們對聲音很敏感。',
+  ['醫生','地下室有備用發電機，修好它冷藏室的鎖才會通電。順序是：二樓救人拿卡、地下室修電、回來開冷藏室。',
+    [10.6,1.75,-27.2],[8,1.55,-30.5]],
+  ['主角','好。林醫生你留在大廳櫃檯後面準備撤離，我們去二樓。樓梯間的門在哪？',
+    [6.2,1.75,-29.6],[8,1.6,-27.5]],
+  ['醫生','大廳東側，綠色出口燈下面。小心——二樓的病人……全都變了。牠們對聲音很敏感。',
     [10.6,1.75,-27.2],[8,1.55,-30.5]]
 ];
 function isStoryDlgPhase(){
@@ -14837,16 +15079,25 @@ function isStoryCinePhase(){
 /* 注意：不可叫 flashLight——那是槍口火光的 PointLight，重名會把它蓋成 null，
    造成所有模式每幀讀 .intensity 報錯。手電筒用 torchLight。 */
 var torchLight=null, flashOn=false;
+var torchCone=null;
 function ensureFlashlight(){
   if (torchLight) return;
-  torchLight=new THREE.SpotLight(0xfff1d4,0,36,0.47,0.5,1.35);
+  torchLight=new THREE.SpotLight(0xfff1d4,0,38,0.47,0.55,1.3);
   torchLight.position.set(0,2,0);
   scene.add(torchLight); scene.add(torchLight.target);
+  /* 可見光錐（塵霧感，低透明度不擋視線） */
+  torchCone=new THREE.Mesh(new THREE.ConeGeometry(3.4,15,20,1,true),
+    new THREE.MeshBasicMaterial({ color:0xffe9bb, transparent:true, opacity:0.055,
+      blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide,
+      fog:false }));
+  torchCone.visible=false; torchCone.renderOrder=15;
+  scene.add(torchCone);
 }
 function setFlashlight(on,quiet){
   ensureFlashlight();
   flashOn=!!on;
-  torchLight.intensity=flashOn?95:0;
+  torchLight.intensity=flashOn?110:0;
+  if (torchCone) torchCone.visible=flashOn;
   var b=$('flashBtn'); if (b) b.classList.toggle('on',flashOn);
   if (!quiet && game.mode==='playing')
     scorePop(flashOn?'手電筒開（L 關閉）':'手電筒關（L 開啟）',false);
@@ -14858,6 +15109,10 @@ function updateFlashlight(){
   torchLight.position.copy(camera.position);
   camera.getWorldDirection(_flashDir);
   torchLight.target.position.copy(camera.position).addScaledVector(_flashDir,14);
+  if (torchCone){
+    torchCone.position.copy(camera.position).addScaledVector(_flashDir,7.5);
+    torchCone.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),_flashDir);
+  }
 }
 /* 醫院停電黑暗：環境光壓到近乎全黑，靠手電筒＋紅色緊急燈 */
 var hospDark=0, hospDarkTarget=0;
@@ -14865,12 +15120,33 @@ function applyHospDark(dt){
   hospDark+=(hospDarkTarget-hospDark)*Math.min(1,dt*2.2);
   if (currentMapId!=='rescue') return;
   var env=MAP_ENV.rescue, k=hospDark;
-  sun.intensity=env.sunI*(1-k)+0.10*k;
-  hemiLight.intensity=env.hemiI*(1-k)+0.055*k;
+  sun.intensity=env.sunI*(1-k)+0.16*k;
+  hemiLight.intensity=env.hemiI*(1-k)+0.10*k;
   rim.intensity=env.rimI*(1-k)+0.04*k;
   scene.fog.near=env.fogNear*(1-k)+5*k;
   scene.fog.far=env.fogFar*(1-k)+40*k;
-  renderer.toneMappingExposure=env.exposure*(1-k)+0.94*k;
+  renderer.toneMappingExposure=env.exposure*(1-k)+1.04*k; /* 進室內曝光適應：不全黑 */
+}
+/* 第二章十段任務鏈（約 50-70 分鐘）：每段開始自動存檢查點到
+   localStorage，回大廳選第二章可「繼續進度」從該段開始。 */
+var CH2_SEG_NAMES=['簡報出發','街道護送','地下停車場','急診搜救','二樓病房',
+  '地下室發電機','疫苗冷藏室','大廳防守','樓梯間','屋頂撤離'];
+var CH2_SAVE_KEY='steel-frontline-ch2-progress-v1';
+function ch2SaveProgress(seg){
+  try{ window.localStorage.setItem(CH2_SAVE_KEY,
+    JSON.stringify({ seg:seg, ts:Date.now() })); }catch(e){}
+}
+function ch2LoadProgress(){
+  try{
+    var raw=window.localStorage.getItem(CH2_SAVE_KEY);
+    if (!raw) return 0;
+    var d=JSON.parse(raw);
+    var seg=Number(d&&d.seg)||0;
+    return (seg>=2&&seg<=10)?seg:0;
+  }catch(e){ return 0; }
+}
+function ch2ClearProgress(){
+  try{ window.localStorage.removeItem(CH2_SAVE_KEY); }catch(e){}
 }
 function ch2GiveArsenal(){
   player.weapon='ak'; player.ammo=effMag('ak');
@@ -14881,7 +15157,7 @@ function ch2GiveArsenal(){
   player.xbowMag=Math.min(xbowCap(), player.arrows[player.arrowType]||0);
   applyWeaponVisual();
 }
-function startStory2(){
+function startStory2(resumeSeg){
   document.body.classList.add('story2');
   initAudio();
   lobbyStage.visible=false;
@@ -14897,7 +15173,9 @@ function startStory2(){
   player.pos.set(0,0,-64.55); player.yaw=0; player.pitch=0;
   ch2GiveArsenal();
   game.wave=1; game.spawnQueue=[]; game.betweenT=0;
-  story={ chapter:2, phase:'brief', t:0, subIdx:-1, done:false,
+  story={ chapter:2, phase:'brief', seg:1, t:0, subIdx:-1, done:false,
+          qStep:'', qLabel:'', qX:0, qZ:0, qY:0, qChan:0, qNeed:0,
+          qIdx:0, qQueue:[], qSpots:[], qSpawnT:0, qFlags:{},
           transSubT:0, objT:0, groanT:3, campEntered:true,
           dlgIdx:-1, dlgT:0, dlgDur:0, dlgLines:CH2_BRIEF,
           checkpoint:'street2', hosp:'findDoc', lobbyWave:0,
@@ -14943,6 +15221,18 @@ function startStory2(){
   gun.visible=false;
   game.mode='cinematic';
   fadeInScene();
+  if (resumeSeg && resumeSeg>=2 && resumeSeg<=10){
+    /* 從檢查點繼續：跳過簡報與卡車，直接進該段起點 */
+    $('storySub').classList.remove('dlg');
+    $('skipCineBtn').classList.remove('on');
+    if (streetRefs){
+      streetRefs.heroNpc.group.visible=false;
+      if (streetRefs.mateNpc) streetRefs.mateNpc.group.visible=false;
+    }
+    ch2EnterSegment(resumeSeg,true);
+    return;
+  }
+  ch2ClearProgress(); /* 全新開始第二章：清掉舊進度 */
   advanceDialogue();
 }
 function finishBrief(){
@@ -14973,7 +15263,7 @@ function finishBrief(){
 }
 function endTruckCinematic(){
   if (!story || story.phase!=='truck') return;
-  enterRescueStreet(true);
+  ch2EnterSegment(2,false);
 }
 function enterRescueStreet(fresh){
   applyMap('rescue');
@@ -15074,8 +15364,8 @@ function updateMate(dt){
   if (!mate || !story || story.chapter!==2) return;
   if (game.mode!=='playing') return;
   var ph=story.phase;
-  if (ph!=='street2'&&ph!=='hospital'&&ph!=='lobby'&&
-      ph!=='roofAccess'&&ph!=='roof') return;
+  if (ph!=='street2'&&ph!=='parking'&&ph!=='hospital'&&ph!=='ward'&&
+      ph!=='basement'&&ph!=='lobby'&&ph!=='roofAccess'&&ph!=='roof') return;
   if (mate.hurtT>0) mate.hurtT-=dt;
   if (mate.state==='down'){
     mate.npc.group.rotation.x+=((-Math.PI/2+0.12)-mate.npc.group.rotation.x)*Math.min(1,dt*5);
@@ -15154,7 +15444,7 @@ function updateMate(dt){
   mate.npc.parts.armL.rotation.x=-0.55;
   mate.npc.parts.armL.rotation.z=-0.5;
 }
-var CH2_MATE_PATH=[[1.6,46],[2.2,38],[-2.2,30],[-2.2,20],[1.8,12],[0,3]];
+var CH2_MATE_PATH=[[0,47],[0,42.6],[0,38],[0,31],[0,26.2],[0,21],[0,12],[-6,10.2],[-11,10]];
 function doctorReset(x,z){
   if (!rescueRefs) return;
   var d=rescueRefs.doctorNpc;
@@ -15183,11 +15473,15 @@ function updateDoctor(dt){
     d.parts.head.rotation.y=Math.sin(game.time*0.7)*0.25;
   }
 }
-function ch2SpawnZombie(x,z,fast,floorY){
-  var e=spawnEnemy(fast?'zombieFast':'zombie',new THREE.Vector3(x,floorY||0,z));
+function ch2SpawnZombie(x,z,kind,floorY){
+  var type=(kind===true||kind==='fast')?'zombieFast':
+           (kind==='brute'?'zombieBrute':'zombie');
+  var e=spawnEnemy(type,new THREE.Vector3(x,floorY||0,z));
   e.alerted=true;
   e.floorY=floorY||0;
   e.group.position.y=e.floorY;
+  /* 第二章血量固定，不隨大廳波次膨脹，普通玩家打得完 */
+  e.hp=e.maxHp=e.cfg.hp;
   return e;
 }
 function setMarker(x,z,y){
@@ -15202,7 +15496,584 @@ function hideMarker(){
   rescueRefs.beam.visible=false; rescueRefs.arrow.visible=false;
 }
 
+/* ================= 第二章任務鏈引擎（十段） =================
+   每段：目標標記＋字幕＋檢查點存檔＋分段重生＋補給箱沿路刷新。
+   互動一律「站在標記旁讀條」（手機/電腦通用），離開讀條緩慢衰減。 */
+function ch2Sub(speaker,text,dur,delay){
+  if (!delay){ showStorySubtitle(speaker,text,dur||4.5); return; }
+  var seg=story?story.seg:0;
+  setTimeout(function(){
+    if (story&&story.chapter===2&&story.seg===seg&&game.mode==='playing')
+      showStorySubtitle(speaker,text,dur||4.5);
+  },delay);
+}
+function ch2SetQ(step,label,x,z,y,propId){
+  if (story.qStep!==step){ story.qStep=step; story.qChan=0; }
+  story.qLabel=label; story.qX=x; story.qZ=z; story.qY=y||0;
+  if (x===null||x===undefined){ hideMarker(); }
+  else setMarker(x,z,y||0);
+  if (rescueRefs&&rescueRefs.qProps){
+    for (var k in rescueRefs.qProps)
+      rescueRefs.qProps[k].visible=(k===propId);
+  }
+}
+function ch2Near(x,z,r,y){
+  var dx=player.pos.x-x,dz=player.pos.z-z;
+  return dx*dx+dz*dz<r*r&&Math.abs(player.pos.y-(y||0))<2.4;
+}
+function ch2DoChannel(dt,step,label,x,z,y,need,propId){
+  ch2SetQ(step,label,x,z,y,propId);
+  story.qNeed=need;
+  if (ch2Near(x,z,2.7,y)){
+    story.qChan+=dt;
+    if (story.qChan>=need){ story.qChan=0; sfx.pickup(); return true; }
+  } else story.qChan=Math.max(0,story.qChan-dt*0.35);
+  return false;
+}
+function ch2DoReach(step,label,x,z,y,r){
+  ch2SetQ(step,label,x,z,y,null);
+  story.qNeed=0;
+  return ch2Near(x,z,r||3,y);
+}
+function ch2DoClear(step,label){
+  ch2SetQ(step,label,null,null,0,null);
+  story.qNeed=0;
+  return aliveCount()===0&&story.qQueue.length===0;
+}
+function ch2Pack(list){
+  list.forEach(function(p){ ch2SpawnZombie(p[0],p[1],p[2]||'zombie',p[3]||0); });
+}
+function ch2Queue(kinds,spots){
+  kinds.forEach(function(k){ story.qQueue.push({kind:k,spots:spots}); });
+  story.qSpawnT=Math.min(story.qSpawnT||0,0.8);
+}
+function ch2TickQueue(dt){
+  if (!story.qQueue.length) return;
+  story.qSpawnT-=dt;
+  if (story.qSpawnT<=0&&aliveCount()<7){
+    story.qSpawnT=1.7;
+    var item=story.qQueue.shift();
+    var sp=item.spots[Math.floor(Math.random()*item.spots.length)];
+    ch2SpawnZombie(sp[0]+rand(-1,1),sp[1]+rand(-1,1),item.kind,sp[2]||0);
+  }
+}
+/* 搜尋多個點：foundIdx 那個點找到目標，其餘觸發埋伏 */
+function ch2DoSearch(dt,points,foundIdx,stepPrefix,label,ambushPack){
+  if (story.qIdx>=points.length) return 'found';
+  var pt=points[story.qIdx];
+  var done=ch2DoChannel(dt,stepPrefix+story.qIdx,
+    label+'（搜尋 '+(story.qIdx+1)+'/'+points.length+' · '+pt[2]+'）',
+    pt[0],pt[1],pt[3]||0,2.6,pt[4]||null);
+  if (!done) return 'searching';
+  if (story.qIdx===foundIdx){ story.qIdx=0; return 'found'; }
+  story.qIdx++;
+  if (ambushPack) ch2Pack(ambushPack);
+  ch2Sub('主角','這裡沒有……小心，有東西過來了！',3.5);
+  return 'empty';
+}
+function ch2HealTeam(hp,mateHp){
+  player.hp=Math.min(100,player.hp+hp);
+  if (mate&&mate.state==='alive'){
+    mate.hp=Math.min(100,mate.hp+mateHp); drawMatePlate();
+  }
+  updateHUD();
+}
+function ch2Prep(seg,respawn){
+  applyMap('rescue'); fadeInScene(); clearField(); resetRescueMap();
+  var mateHp=(mate&&mate.state==='alive')?mate.hp:60;
+  story.seg=seg; story.checkpoint='seg'+seg;
+  story.qStep=''; story.qLabel=''; story.qChan=0; story.qNeed=0;
+  story.qIdx=0; story.qQueue=[]; story.qSpawnT=0; story.qFlags={};
+  story.mateDownT=0; story.reviveT=0; story.alarmT=0; story.spawnT=0;
+  story.waveQueue=0; story.betweenT=0; story.waitMateHint=false;
+  game.wave=1; game.spawnQueue=[];
+  setProne(false,true); player.velY=0; player.pitch=0;
+  if (respawn){ player.hp=100; ch2GiveArsenal(); }
+  else{
+    player.hp=Math.min(100,player.hp+35);
+    player.arrows.normal+=20; player.arrows.explosive+=3;
+    player.arrows.fire+=4; player.arrows.ice+=4; player.arrows.lightning+=3;
+  }
+  gun.visible=true; game.mode='playing';
+  enterPlayUI(); showStoryUI(true);
+  ch2SaveProgress(seg);
+  return respawn?100:Math.min(100,mateHp+35);
+}
+function ch2SegBanner(seg,respawn,sub){
+  showBanner((respawn?'回到':'')+'第二章 · 第 '+seg+' / 10 段 · '+CH2_SEG_NAMES[seg-1],
+    sub||'',3.2);
+  updateHUD();
+}
+function ch2EnterSegment(seg,respawn){
+  if (!story||story.chapter!==2) return;
+  var mateHp=ch2Prep(seg,respawn);
+  if (seg===2){
+    story.phase='street2'; story.hosp='findDoc'; story.vaccineTaken=false;
+    hospDark=0; hospDarkTarget=0; setFlashlight(false,true);
+    player.pos.set(-1.2,0,57.5); player.yaw=0;
+    mateReset(0.2,55.8,mateHp); doctorReset(8,-30.5);
+    story.mateWp=0; story.qFlags.step='block1';
+    ch2Pack([[-6,45],[6,43],[-5,48],[5,46]]);
+    ch2SegBanner(2,respawn,'卡車翻覆——護送受傷的小凱穿過封鎖街道');
+    ch2Sub('隊友·小凱','哲哥，我跟著你走……腿有點使不上力，別丟下我。',5);
+    ch2Sub('主角','醫院在北邊。跟緊我，我們一條街一條街清過去。',4.5,5200);
+  } else if (seg===3){
+    story.phase='parking';
+    hospDarkTarget=1; setFlashlight(true,true);
+    player.pos.set(-24.5,0,-52); player.yaw=Math.PI/2;
+    mateReset(-23.2,-50.6,mateHp); doctorReset(8,-30.5);
+    story.qFlags.step='keySearch'; story.qIdx=0;
+    ch2Pack([[-34,-46],[-42,-58],[-48,-48],[-30,-60]]);
+    ch2SegBanner(3,respawn,'醫院大門鎖死了——從地下停車場繞進去');
+    ch2Sub('主角','大門從裡面鎖死了。停車場有員工通道，找鑰匙、開鐵門。手電筒打開。',5.5);
+    ch2Sub('隊友·小凱','這裡好黑……哲哥，我聽到車子後面有聲音。',4.5,5800);
+  } else if (seg===4){
+    story.phase='hospital'; story.hosp='erClear'; story.vaccineTaken=false;
+    hospDark=1; hospDarkTarget=1; setFlashlight(true,true);
+    closeHospitalDoor();
+    player.pos.set(0,0,3.5); player.yaw=0;
+    mateReset(1.6,4.5,mateHp); doctorReset(8,-30.5);
+    story.qFlags.step='erClear';
+    ch2Pack([[-11,-8],[11,-12],[-8,1],[8,0],[0,-10],[-12,-14],
+             [9,-6],[-6,-2],[12,-2],[0,-14]]);
+    ch2SegBanner(4,respawn,'進入醫院急診——先清掉大廳的僵屍');
+    ch2Sub('主角','進來了。急診大廳全是牠們——清出一條路，再找林醫生。',5);
+    sfx.doorCreak();
+  } else if (seg===5){
+    story.phase='ward';
+    hospDarkTarget=1; setFlashlight(true,true);
+    player.pos.set(15,0,-70); player.yaw=Math.PI/2;
+    mateReset(16,-68.4,mateHp); doctorReset(3.2,-2.6);
+    if (rescueRefs) rescueRefs.survivors.forEach(function(sv){
+      sv.state='trapped'; sv.npc.group.visible=true;
+      sv.npc.group.position.set(sv.x,0,sv.z);
+    });
+    story.qFlags.step='wardClear'; story.qFlags.rescued=0;
+    ch2Pack([[6,-66],[-4,-74],[2,-70],[-12,-66],[10,-76],[-8,-76],
+             [0,-63],[-14,-73]]);
+    ch2SegBanner(5,respawn,'二樓病房——救出三名倖存者，找護理站鑰匙卡');
+    ch2Sub('醫生（無線電）','二樓病房有三個人還活著，鑰匙卡在護理站。拜託你們了。',5.5);
+    ch2Sub('倖存者','救命——！我們在病房裡！門外全是怪物！',4.5,6000);
+  } else if (seg===6){
+    story.phase='basement';
+    hospDarkTarget=1; setFlashlight(true,true);
+    player.pos.set(24.5,0,-52); player.yaw=-Math.PI/2;
+    mateReset(23.2,-50.6,mateHp); doctorReset(3.2,-2.6);
+    story.qFlags.step='baseClear'; story.qIdx=0;
+    ch2Pack([[32,-46],[40,-60],[48,-44],[36,-58],[50,-58],[30,-62]]);
+    ch2SegBanner(6,respawn,'地下室——修復備用發電機，給冷藏室供電');
+    ch2Sub('主角','地下室到了。先清掉這裡，再找燃油修發電機。',5);
+    ch2Sub('隊友·小凱','哲哥，這裡的管子一直在滴水……我掩護你。',4.5,5500);
+  } else if (seg===7){
+    story.phase='hospital'; story.hosp='getVaccine'; story.vaccineTaken=false;
+    hospDarkTarget=0.35; setFlashlight(true,true);
+    closeHospitalDoor();
+    player.pos.set(0,0,-19); player.yaw=0;
+    mateReset(1.6,-17.6,mateHp); doctorReset(3.2,-2.6);
+    story.qFlags.step='coldDoor';
+    ch2Pack([[0,-26],[-8,-22],[8,-24],[-4,-29],[6,-18],[0,-12,'fast']]);
+    ch2SegBanner(7,respawn,'電力恢復——用鑰匙卡打開疫苗冷藏室');
+    ch2Sub('醫生（無線電）','燈亮了！冷藏室在走廊西邊，藍色的門。拿到疫苗就回大廳！',5.5);
+  } else if (seg===8){
+    story.phase='lobby'; story.vaccineTaken=true; story.lobbyWave=0;
+    if (rescueRefs&&rescueRefs.vaccineProp) rescueRefs.vaccineProp.visible=false;
+    hospDarkTarget=0.35; setFlashlight(true,true);
+    player.pos.set(0,0,1.5); player.yaw=Math.PI;
+    mateReset(2.2,2.5,mateHp); doctorReset(3.2,-2.6);
+    story.qFlags.step='barricade1';
+    ch2SegBanner(8,respawn,'疫苗到手——在大廳築路障，守住等直升機');
+    ch2Sub('將軍（無線電）','阿哲，直升機已出發！守住大廳，我們馬上到！',5);
+    ch2Sub('主角','小凱，幫我把櫃子推到門口——先築路障再迎戰！',4.5,5400);
+  } else if (seg===9){
+    story.phase='roofAccess'; story.vaccineTaken=true;
+    if (rescueRefs&&rescueRefs.vaccineProp) rescueRefs.vaccineProp.visible=false;
+    hospDarkTarget=0.6; setFlashlight(true,true);
+    player.pos.set(28,0,31); player.yaw=0;
+    mateReset(29.4,32.2,mateHp); doctorReset(3.2,-2.6);
+    story.qFlags.step='stair0'; story.qFlags.landing=0;
+    ch2Pack([[36,29,0,0],[42,30,0,0],[38,26,'fast',0],
+             [46,27,0,0],[33,24,0,0],[44,32,0,0]]);
+    ch2SegBanner(9,respawn,'樓梯間逐層上樓——每一層都要清乾淨');
+    ch2Sub('醫生','我帶倖存者搭電梯去屋頂，你們從樓梯間上來——小心快速型！',5.5);
+    ch2Sub('隊友·小凱','哲哥，樓上全是抓門的聲音……一層一層來。',4.5,6000);
+  } else if (seg===10){
+    story.vaccineTaken=true;
+    if (rescueRefs&&rescueRefs.vaccineProp) rescueRefs.vaccineProp.visible=false;
+    player.pos.set(13,7.2,-14); player.yaw=Math.PI/2;
+    mateReset(-8,-10,mateHp); if (mate) mate.pos.y=7.2;
+    doctorReset(-9.6,-12.4);
+    if (rescueRefs) rescueRefs.doctorNpc.group.position.y=7.2;
+    ch2SegBanner(10,respawn,'醫院屋頂——守住停機坪，等直升機降落');
+    startRoofPhase();
+  }
+  updateHUD(); pauseIfPortrait();
+}
+/* ---- 各段任務步驟 ---- */
+function ch2GateOpen(which){
+  if (!rescueRefs) return;
+  var gate=rescueRefs[which];
+  if (!gate||gate.open) return;
+  gate.open=true;
+  gate.group.visible=false;
+  var gi=mapColliders.rescue.indexOf(gate.col);
+  if (gi>=0) mapColliders.rescue.splice(gi,1);
+  sfx.crash();
+}
+function updateCh2Quest(dt){
+  ch2TickQueue(dt);
+  var f=story.qFlags, step=f.step;
+  /* 倖存者被救後跑向電梯口 */
+  if (rescueRefs&&rescueRefs.survivors){
+    rescueRefs.survivors.forEach(function(sv){
+      if (sv.state!=='freed') return;
+      var pos=sv.npc.group.position;
+      sv.walkT=(sv.walkT||0)+dt*9;
+      var done=moveNpcToward(sv.npc,pos,16,-70,3.4,dt,false,0);
+      animateNpcWalk(sv.npc,sv.walkT,true,false);
+      pos.y=Math.abs(Math.sin(sv.walkT))*0.04;
+      if (done){ sv.state='gone'; sv.npc.group.visible=false; }
+    });
+  }
+  if (story.seg===2){
+    if (step==='block1'){
+      ch2SetQ('block1','護送小凱到第一街區（路障前）',0,44,0,null); story.qNeed=0;
+      if (player.pos.z<49&&mate&&mate.pos.z<52){
+        ch2Pack([[-8,42],[8,44],[-7,38],[7,40],[0,36],[-8,47]]);
+        f.step='clear1';
+        ch2Sub('隊友·小凱','哲哥，前面路障後面全是牠們！',4);
+      }
+    } else if (step==='clear1'){
+      if (ch2DoClear('clear1','清除第一街區的僵屍')){
+        f.step='medSearch'; story.qIdx=0;
+        ch2Sub('隊友·小凱','咳……腿越來越痛。哲哥，附近藥局應該有止痛藥……',5);
+      }
+    } else if (step==='medSearch'){
+      var r=ch2DoSearch(dt,[[-8.5,44,'藥局櫃檯'],[8.5,46,'便利商店'],[-8.5,50,'救護車旁']],
+        1,'med','幫小凱找止痛藥',[[-8,40],[8,42]]);
+      if (r==='found'){ f.step='giveMed';
+        ch2Sub('主角','找到了！小凱，撐住，我馬上過去。',4); }
+    } else if (step==='giveMed'){
+      if (mate&&ch2DoChannel(dt,'giveMed','把止痛藥給小凱（站在他身邊）',
+          mate.pos.x,mate.pos.z,mate.pos.y,3,null)){
+        ch2HealTeam(10,45); f.step='gate1';
+        ch2Sub('隊友·小凱','好多了……謝謝哲哥。前面路障要推開才能過。',4.5);
+      }
+    } else if (step==='gate1'){
+      if (!f.gate1Wave){ f.gate1Wave=true;
+        ch2Queue(['zombie','zombie','zombie','zombie','zombie','zombie','zombie','zombie'],
+          [[-8,54],[8,54],[0,58]]); }
+      if (ch2DoChannel(dt,'gate1','推開路障車（站在標記旁，掩護小凱）',0,41.8,0,6,'gate1Prop')){
+        ch2GateOpen('streetGate1'); f.step='clearGate1';
+        showBanner('路障推開了','清掉追兵，繼續護送小凱',2.6);
+      }
+    } else if (step==='clearGate1'){
+      if (ch2DoClear('clearGate1','清掉追上來的僵屍')) f.step='block2';
+    } else if (step==='block2'){
+      ch2SetQ('block2','護送小凱到第二街區',0,28,0,null); story.qNeed=0;
+      if (player.pos.z<31&&mate&&mate.pos.z<34){
+        ch2Pack([[-8,27],[8,28],[-7,26],[7,29],[0,27,'fast'],[-8,30],[8,26,'fast'],[0,25]]);
+        f.step='clear2';
+        ch2Sub('主角','小心——有跑得特別快的！是快速型，別讓牠靠近小凱！',5);
+        sfx.scream();
+      }
+    } else if (step==='clear2'){
+      if (ch2DoClear('clear2','清除第二街區的僵屍（含快速型）')){
+        f.step='cutterSearch'; story.qIdx=0;
+        ch2Sub('隊友·小凱','前面鐵絲網封死了……找把鐵剪，工地那邊應該有。',5);
+      }
+    } else if (step==='cutterSearch'){
+      var r2=ch2DoSearch(dt,[[8.5,28,'工地工具箱'],[-8.5,30,'五金行門口']],
+        1,'cutter','找鐵剪剪開鐵絲網',[[8,24,'fast'],[-8,26]]);
+      if (r2==='found'){ f.step='gate2';
+        ch2Sub('主角','鐵剪到手。剪開鐵絲網我們就過去。',4); }
+    } else if (step==='gate2'){
+      if (!f.gate2Wave){ f.gate2Wave=true;
+        ch2Queue(['zombie','zombie','fast','zombie','zombie','fast','zombie','zombie'],
+          [[-8,36],[8,36],[0,40]]); }
+      if (ch2DoChannel(dt,'gate2','剪開鐵絲網（站在標記旁）',0,25.8,0,5,'gate2Prop')){
+        ch2GateOpen('streetGate2'); f.step='clearGate2';
+        showBanner('鐵絲網剪開了','醫院就在前面！',2.6);
+      }
+    } else if (step==='clearGate2'){
+      if (ch2DoClear('clearGate2','清掉追上來的僵屍')) f.step='plaza';
+    } else if (step==='plaza'){
+      ch2SetQ('plaza','護送小凱抵達醫院廣場',0,9,0,null); story.qNeed=0;
+      if (player.pos.z<11&&mate&&mate.pos.z<13){
+        ch2Pack([[-10,8],[10,8],[-6,13],[6,13],[0,15,'fast'],[-12,11]]);
+        f.step='clearPlaza';
+        ch2Sub('主角','醫院到了——等等，大門從裡面鎖死了！先清掉廣場的牠們。',5);
+      }
+    } else if (step==='clearPlaza'){
+      if (ch2DoClear('clearPlaza','清除醫院廣場的僵屍')){
+        f.step='parkingDoor';
+        ch2Sub('隊友·小凱','大門打不開……西邊有地下停車場入口，員工通道應該通醫院。',5.5);
+      }
+    } else if (step==='parkingDoor'){
+      if (mate&&Math.abs(mate.pos.x-player.pos.x)+Math.abs(mate.pos.z-player.pos.z)>14)
+        ch2SetQ('parkingDoor','等小凱跟上，再進停車場',mate.pos.x,mate.pos.z,0,null);
+      else if (ch2DoChannel(dt,'parkingDoor','進入地下停車場（站在入口旁）',-12.5,9.5,0,2,'parkingDoorProp'))
+        ch2EnterSegment(3,false);
+    }
+  }
+  else if (story.seg===3){
+    if (step==='keySearch'){
+      var r3=ch2DoSearch(dt,[[-32,-44,'白色轎車'],[-44,-44,'休旅車'],[-32,-60,'救護車'],[-44,-60,'警車']],
+        2,'pkey','在停車場找員工通道鑰匙',[[-36,-50],[-40,-54]]);
+      if (r3==='found'){ f.step='fuse';
+        ch2Sub('主角','鑰匙找到了。但鐵門沒電——先去辦公室找保險絲。',5); }
+    } else if (step==='fuse'){
+      if (ch2DoChannel(dt,'fuse','在停車場辦公室找保險絲',-50,-62,0,3,'fuseProp')){
+        f.step='gen';
+        ch2Pack([[-44,-58],[-38,-62],[-46,-52],[-34,-58,'fast'],[-40,-48]]);
+        ch2Sub('隊友·小凱','拿到了！哲哥，牠們從車陣裡出來了——去發電機那邊！',5);
+      }
+    } else if (step==='gen'){
+      if (!f.genWave){ f.genWave=true;
+        ch2Queue(['zombie','zombie','zombie','fast','zombie','zombie','zombie','fast','zombie','zombie'],
+          [[-24,-52],[-38,-40],[-38,-64]]); }
+      if (ch2DoChannel(dt,'gen','修理停車場發電機（站在旁邊，守住）',-48.4,-42,0,8,'genProp')){
+        f.step='clearGen'; sfx.wave();
+        showBanner('發電機啟動','鐵門有電了——清掉停車場的僵屍',2.8);
+        ch2Sub('主角','有電了！清乾淨這裡，我們開鐵門進醫院。',4.5);
+      }
+    } else if (step==='clearGen'){
+      if (ch2DoClear('clearGen','清除停車場的僵屍')) f.step='shutter';
+    } else if (step==='shutter'){
+      if (!f.shutterWave){ f.shutterWave=true;
+        ch2Queue(['zombie','fast','zombie','zombie','fast','zombie'],
+          [[-24,-52],[-30,-44],[-30,-60]]); }
+      if (ch2DoChannel(dt,'shutter','用鑰匙打開員工鐵門',-52.5,-52,0,5,'shutterProp')){
+        f.step='exitPark'; sfx.doorCreak();
+        showBanner('鐵門開了','穿過員工通道，進入醫院急診',2.8);
+      }
+    } else if (step==='exitPark'){
+      if (ch2DoChannel(dt,'exitPark','進入醫院（站在鐵門旁）',-52.5,-52,0,2,'shutterProp'))
+        ch2EnterSegment(4,false);
+    }
+  }
+  else if (story.seg===4){
+    if (step==='erClear'){
+      if (ch2DoClear('erClear','清除急診大廳的僵屍')){
+        f.step='triage';
+        ch2Sub('主角','大廳清乾淨了。去櫃檯查林醫生在哪間辦公室。',4.5);
+      }
+    } else if (step==='triage'){
+      if (ch2DoChannel(dt,'triage','在急診櫃檯查值班表',0,-2.8,0,3,'triageProp')){
+        f.step='findDoc'; story.hosp='findDoc';
+        ch2Pack([[0,-14],[-8,-10],[8,-10],[0,-20,'fast']]);
+        ch2Sub('主角','林醫生在東側辦公室。走廊有動靜——小心前進。',5);
+      }
+    } else if (step==='findDoc'){
+      ch2SetQ('findDoc','找到林醫生（東側辦公室）',8,-28,0,null); story.qNeed=0;
+      if (ch2Near(8,-27.5,3.4,0)) startDocTalk();
+    } else if (step==='toWard'){
+      if (!f.toWardWave){ f.toWardWave=true;
+        ch2Pack([[0,-20],[-8,-14],[8,-14],[0,-8],[-6,-6,'fast'],[6,-6]]); }
+      if (ch2DoChannel(dt,'toWard','從東側樓梯間上二樓病房',14.5,-2,0,2,'wardDoorProp'))
+        ch2EnterSegment(5,false);
+    }
+  }
+  else if (story.seg===5){
+    if (step==='wardClear'){
+      if (ch2DoClear('wardClear','清除二樓走廊的僵屍')){
+        f.step='rescue'; f.rescued=0;
+        ch2Sub('倖存者','這邊！我們在病房裡，快救我們出去！',4.5);
+      }
+    } else if (step==='rescue'){
+      var svs=rescueRefs?rescueRefs.survivors:[];
+      var cur=null;
+      for (var i=0;i<svs.length;i++) if (svs[i].state==='trapped'){ cur=svs[i]; break; }
+      if (!cur){ f.step='keySearch'; story.qIdx=0;
+        ch2Sub('醫生（無線電）','三個人都救出來了！鑰匙卡在護理站，快去找。',5);
+      } else if (ch2DoChannel(dt,'rescue'+f.rescued,
+          '救出倖存者（'+(f.rescued+1)+' / 3 · 站在病房門口）',
+          cur.x,cur.z,0,4,null)){
+        cur.state='freed'; f.rescued++;
+        ch2HealTeam(8,8);
+        ch2Pack([[cur.x+6,-70],[cur.x-6,-70],[0,-66,'fast']]);
+        ch2Sub('倖存者','謝謝你！我先去電梯口等你們——小心，牠們又來了！',4.5);
+      }
+    } else if (step==='keySearch'){
+      var r5=ch2DoSearch(dt,[[0,-70,'護理站櫃檯'],[-13,-62,'藥品室'],[13,-78,'醫師休息室']],
+        2,'card','找冷藏室鑰匙卡',[[-6,-70],[6,-70,'fast']]);
+      if (r5==='found'){
+        f.step='bruteWard';
+        ch2Pack([[6,-74,'brute'],[-6,-66],[6,-66,'fast'],[-10,-74]]);
+        showBanner('厚血型僵屍！','體型巨大、血很厚——集火牠的頭！',3);
+        ch2Sub('主角','鑰匙卡到手——那是什麼怪物？好大一隻！',4.5);
+        sfx.scream();
+      }
+    } else if (step==='bruteWard'){
+      if (ch2DoClear('bruteWard','擊倒厚血型僵屍，清掉二樓')){
+        f.step='elevator';
+        ch2Sub('醫生（無線電）','鑰匙卡拿到了？地下室發電機修好，冷藏室才開得了。搭電梯下去。',5.5);
+      }
+    } else if (step==='elevator'){
+      if (ch2DoChannel(dt,'elevator','搭電梯去地下室（站在電梯口）',16,-70,0,3,'elevatorProp'))
+        ch2EnterSegment(6,false);
+    }
+  }
+  else if (story.seg===6){
+    if (step==='baseClear'){
+      if (ch2DoClear('baseClear','清除地下室的僵屍')){
+        f.step='fuelSearch'; story.qIdx=0;
+        ch2Sub('主角','地下室清乾淨了。找燃油桶，發電機沒油發不動。',4.5);
+      }
+    } else if (step==='fuelSearch'){
+      var r6=ch2DoSearch(dt,[[28,-62,'工具間'],[52,-62,'倉庫角落'],[28,-42,'油料室']],
+        2,'fuel','找發電機燃油',[[36,-52],[44,-58,'fast']]);
+      if (r6==='found'){ f.step='repair';
+        ch2Sub('隊友·小凱','燃油找到了！哲哥，我幫你看著走廊，你修發電機。',5); }
+    } else if (step==='repair'){
+      if (!f.repairWave){ f.repairWave=true;
+        ch2Queue(['zombie','zombie','fast','zombie','zombie','zombie','fast','zombie'],
+          [[24,-52],[38,-40],[38,-64]]); }
+      if (story.qChan>6&&!f.repairWave2){ f.repairWave2=true;
+        ch2Queue(['fast','zombie','brute','zombie','fast','zombie'],
+          [[24,-52],[38,-40],[38,-64]]);
+        ch2Sub('隊友·小凱','哲哥，又來一波——還有那隻大的！撐住！',4.5);
+      }
+      if (ch2DoChannel(dt,'repair','修理地下室發電機（站在旁邊，守住）',44.2,-52,0,12,'baseGenProp')){
+        f.step='clearBase'; hospDarkTarget=0.35; sfx.wave();
+        showBanner('電力恢復！','醫院燈亮了——清掉地下室，搭電梯回去',3);
+        ch2Pack([[30,-46,'fast'],[30,-58,'fast'],[40,-44],[40,-60],
+                 [50,-46],[50,-58],[36,-52,'fast'],[44,-62]]);
+        ch2Sub('醫生（無線電）','燈亮了！冷藏室的電子鎖通電了，快回來拿疫苗！',5.5);
+      }
+    } else if (step==='clearBase'){
+      if (ch2DoClear('clearBase','清除地下室最後的僵屍')) f.step='elevatorUp';
+    } else if (step==='elevatorUp'){
+      if (ch2DoChannel(dt,'elevatorUp','搭電梯回一樓（站在電梯口）',24.5,-52,0,3,'baseElevatorProp'))
+        ch2EnterSegment(7,false);
+    }
+  }
+  else if (story.seg===7){
+    if (step==='coldDoor'){
+      if (ch2DoChannel(dt,'coldDoor','用鑰匙卡打開冷藏室電子鎖',-10,-28,0,3,'coldDoorProp')){
+        f.step='clearCold';
+        ch2Pack([[-13,-26,'brute'],[-8,-30],[-14,-22,'fast'],[-6,-26]]);
+        showBanner('冷藏室開了','厚血型守在裡面——先擊倒牠！',3);
+        sfx.doorCreak();
+      }
+    } else if (step==='clearCold'){
+      if (ch2DoClear('clearCold','擊倒冷藏室裡的厚血型僵屍')){
+        f.step='vaccine';
+        ch2Sub('主角','清乾淨了。疫苗冷藏箱就在冷藏櫃前——拿了就走。',4.5);
+      }
+    } else if (step==='vaccine'){
+      ch2SetQ('vaccine','拿疫苗冷藏箱',-13,-29,0,null); story.qNeed=0;
+      if (ch2Near(-13,-29,2.6,0)) takeVaccine();
+    } else if (step==='alarmRun'){
+      ch2SetQ('alarmRun','帶著疫苗回到大廳！',0,2,0,null); story.qNeed=0;
+      if (!f.alarmWave){ f.alarmWave=true;
+        ch2Queue(['zombie','fast','zombie','zombie','fast','zombie','zombie','fast'],
+          [[-11,-8],[11,-12],[0,-14],[-8,-20]]); }
+      if (player.pos.z>-3&&Math.abs(player.pos.x)<13)
+        ch2EnterSegment(8,false);
+    }
+  }
+  else if (story.seg===8){
+    if (step==='barricade1'||step==='barricade2'){
+      var bx=step==='barricade1'?-1.4:1.4;
+      if (!f['barWave'+step]){ f['barWave'+step]=true;
+        ch2Pack([[bx,11],[bx-3,12],[bx+3,12,'fast']]); }
+      if (ch2DoChannel(dt,step,'築路障封住大門（'+(step==='barricade1'?'1':'2')+' / 2）',
+          bx,4.6,0,5,null)){
+        if (rescueRefs) rescueRefs.barricades[step==='barricade1'?0:1].group.visible=true;
+        if (rescueRefs&&!rescueRefs.barricades[step==='barricade1'?0:1].col){
+          var bc={x1:bx-1.5,x2:bx+1.5,z1:4.9,z2:5.7,h:0.95};
+          rescueRefs.barricades[step==='barricade1'?0:1].col=bc;
+          mapColliders.rescue.push(bc);
+        }
+        sfx.crash();
+        if (step==='barricade1') f.step='barricade2';
+        else{ f.step='waves'; story.lobbyWave=0; story.betweenT=3;
+          ch2Sub('主角','路障築好了。牠們要來了——守住大廳，等直升機！',5); }
+      }
+    } else if (step==='waves'){
+      ch2SetQ('waves','守住大廳 · 第 '+Math.max(1,story.lobbyWave)+' / 5 波',null,null,0,null);
+      story.qNeed=0;
+      if (story.waveQueue>0){
+        story.spawnT-=dt;
+        if (story.spawnT<=0&&aliveCount()<7){
+          story.spawnT=1.6; story.waveQueue--;
+          var spots=[[0,10.5],[-8,-6.5],[8,-6.5],[-3,10.5],[3,10.5]];
+          var sp=spots[Math.floor(Math.random()*spots.length)];
+          var kind='zombie';
+          if (story.lobbyWave>=2&&story.waveQueue%4===0) kind='fast';
+          if ((story.lobbyWave===3||story.lobbyWave===5)&&story.waveQueue===2) kind='brute';
+          ch2SpawnZombie(sp[0]+rand(-1,1),sp[1],kind,0);
+        }
+      } else if (aliveCount()===0){
+        if (story.lobbyWave>=5){
+          f.step='done';
+          ch2Sub('將軍（無線電）','直升機到屋頂上空了！上樓梯間，屋頂撤離！',5.5);
+          ch2EnterSegment(9,false);
+        } else {
+          story.betweenT-=dt;
+          if (story.betweenT<=0){
+            story.betweenT=7;
+            if (story.lobbyWave>0){
+              ch2HealTeam(18,22);
+              if (rescueRefs) rescueRefs.crates.forEach(function(c){
+                c.taken=false; c.group.visible=true; });
+              scorePop('喘口氣：生命 +18，補給箱刷新',false);
+            }
+            startLobbyWave(story.lobbyWave+1);
+          }
+        }
+      }
+    }
+  }
+  else if (story.seg===9){
+    var land=f.landing||0;
+    if (step==='stairClear'){
+      if (ch2DoClear('stairClear','清除樓梯間第 '+(land+1)+' 層的僵屍')){
+        if (land===0){ ch2GateOpen('stairGateA'); f.step='climb1';
+          ch2Sub('主角','一樓清乾淨，往二樓走。跟緊我，小凱。',4); }
+        else if (land===1){ ch2GateOpen('stairGateB'); f.step='climb2';
+          ch2Sub('隊友·小凱','二樓也清了……三樓的聲音更近了。',4); }
+        else if (land===2){ ch2GateOpen('stairGateC'); f.step='climb3';
+          ch2Sub('主角','最後一層。屋頂門就在上面！',4); }
+        else f.step='roofDoor';
+      }
+    } else if (step==='stair0'){
+      f.landing=0; f.step='stairClear';
+    } else if (step==='climb1'){
+      ch2SetQ('climb1','上樓到第二層平台',46,8,2.4,null); story.qNeed=0;
+      if (player.pos.y>1.9&&player.pos.z<14){
+        f.landing=1; f.step='stairClear';
+        ch2Pack([[42,8,0,2.4],[48,6,'fast',2.4],[44,10,0,2.4],[40,6,0,2.4],
+                 [47,11,'fast',2.4],[41,11,0,2.4],[45,5,0,2.4],[43,8,'fast',2.4]]);
+        ch2Sub('主角','二樓平台——快速型衝下來了，守住樓梯口！',4.5);
+      }
+    } else if (step==='climb2'){
+      ch2SetQ('climb2','上樓到第三層平台',42,29,4.8,null); story.qNeed=0;
+      if (player.pos.y>4.3&&player.pos.z>24){
+        f.landing=2; f.step='stairClear';
+        ch2Pack([[40,29,0,4.8],[46,27,'fast',4.8],[44,31,0,4.8],[38,27,'brute',4.8],
+                 [47,30,0,4.8],[41,25,'fast',4.8],[45,26,0,4.8],[39,31,0,4.8],
+                 [43,28,'fast',4.8],[46,32,0,4.8]]);
+        showBanner('三樓平台','厚血型擋在樓梯口！',2.8);
+        sfx.scream();
+      }
+    } else if (step==='climb3'){
+      ch2SetQ('climb3','上樓到屋頂門前',32,8,7.2,null); story.qNeed=0;
+      if (player.pos.y>6.7&&player.pos.z<14){
+        f.landing=3; f.step='stairClear';
+        ch2Pack([[30,8,'fast',7.2],[36,6,'fast',7.2],[28,11,0,7.2],
+                 [34,11,'brute',7.2],[38,9,0,7.2],[31,5,'fast',7.2]]);
+        ch2Sub('隊友·小凱','屋頂門就在前面——最後一波，撐住哲哥！',4.5);
+      }
+    } else if (step==='roofDoor'){
+      if (ch2DoChannel(dt,'roofDoor','打開屋頂門',27,8,7.2,3,'roofDoorProp'))
+        ch2EnterSegment(10,false);
+    }
+  }
+}
+
 function enterHospital(){
+  ch2EnterSegment(4,false); return;
   story.phase='hospital'; story.checkpoint='hospital';
   story.hosp='findDoc'; story.spawnT=6;
   hospDarkTarget=1;
@@ -15252,96 +16123,55 @@ function finishDocTalk(){
   $('skipCineBtn').textContent='跳過過場 ▸';
   $('skipCineBtn').classList.remove('on');
   if (rescueRefs) rescueRefs.heroNpc.group.visible=false;
-  story.phase='hospital'; story.hosp='getVaccine';
+  story.phase='hospital'; story.hosp='toWard';
+  story.qFlags.step='toWard'; story.qFlags.toWardWave=false;
   gun.visible=true;
   game.mode='playing';
   enterPlayUI(); showStoryUI(true);
-  $('storyObjective').textContent='目標：去冷藏室拿疫苗冷藏箱';
-  showBanner('找到林醫生','去走廊盡頭的冷藏室拿疫苗',2.8);
-  showStorySubtitle('醫生','冷藏室在西邊，藍色的門。拿到疫苗我們就去大廳等直升機！',5);
-  setMarker(-13,-30,0);
-  /* 醫生跟著走（路徑到冷藏室門口等） */
-  story.docPath=[[2,-25],[-2,-26.5],[-6,-28],[-10,-28]];
+  showBanner('任務更新','上二樓救倖存者、拿鑰匙卡——林醫生留守大廳',3);
+  showStorySubtitle('醫生','東側樓梯間上二樓。我在大廳櫃檯後面準備撤離，無線電保持暢通。',5.5);
+  /* 醫生回大廳櫃檯後方留守 */
+  story.docPath=[[2,-25],[1.6,-18],[0,-10],[8,-10],[8,-2],[3.2,-2.6]];
   story.docPathI=0;
   updateHUD(); pauseIfPortrait();
 }
 function takeVaccine(){
   story.vaccineTaken=true; story.hosp='alarmRun';
+  story.qFlags.step='alarmRun'; story.qFlags.alarmWave=false;
   if (rescueRefs && rescueRefs.vaccineProp) rescueRefs.vaccineProp.visible=false;
   sfx.alarm();
   story.alarmT=0;
   showBanner('疫苗到手！','警報響了——僵屍潮湧入醫院！',3.2);
   showStorySubtitle('音效','（警報大作，整棟醫院的僵屍都被驚醒了）',4.5);
-  setTimeout(function(){
-    if (story && story.chapter===2 && game.mode==='playing')
-      showStorySubtitle('醫生','警報！牠們全醒了——快回大廳，我去櫃檯那邊等你們！',5);
-  },4600);
-  /* 醫生跑回大廳櫃檯後方 */
-  story.docPath=[[-6,-28],[-1,-26],[1.6,-24.6],[1.6,-18],[0,-10],[8,-10],[8,-2],[3.2,-2.6]];
-  story.docPathI=0;
-  /* 病房與走廊的僵屍潮 */
-  [[-11,-8],[11,-12],[-12,-14],[9,-6],[0,-14],[-8,-20]].forEach(function(p){
-    ch2SpawnZombie(p[0],p[1],false,0);
-  });
-  setMarker(0,2,0);
+  ch2Sub('醫生（無線電）','警報！牠們全醒了——快回大廳，我在櫃檯這邊等你們！',5,4600);
+  ch2Pack([[0,-20],[-8,-16],[8,-16],[0,-10,'fast']]);
   updateHUD();
 }
 function startLobbyDefense(){
-  story.phase='lobby'; story.checkpoint='lobby';
-  /* 僵屍潮撞開醫院大門湧入 */
-  if (rescueRefs){
-    if (rescueRefs.mainDoorCol){
-      var gi=mapColliders.rescue.indexOf(rescueRefs.mainDoorCol);
-      if (gi>=0) mapColliders.rescue.splice(gi,1);
-      rescueRefs.mainDoorCol=null;
-    }
-    rescueRefs.doorL.position.x=-3.4;
-    rescueRefs.doorR.position.x=3.4;
-    sfx.crash();
-  }
-  story.lobbyWave=0; story.waveQueue=0; story.betweenT=2.2;
-  game.wave=1;
-  showBanner('守住大廳','直升機正在趕來——撐過 3 波僵屍！',3.2);
-  showStorySubtitle('將軍（無線電）','阿哲，直升機已出發！守住大廳，我們馬上到！',5);
-  hideMarker();
-  updateHUD();
+  ch2EnterSegment(8,false);
 }
 function startLobbyWave(w){
   story.lobbyWave=w;
   game.wave=w;
-  story.waveQueue=[0,6,8,10][w];
+  story.waveQueue=[0,7,9,11,13,15][w]||7;
   story.spawnT=0.8;
   showBanner('大廳防守 · 第 '+w+' 波','共 '+story.waveQueue+' 隻僵屍湧入',2.6);
   showStorySubtitle('主角',
     w===1?'牠們從門口進來了——小凱，退到櫃檯後面！':
-    w===2?'又來了！這一波更多，守住門口！':
-          '最後一波！直升機的聲音越來越近了，撐住！',4.5);
+    w===2?'快速型混在裡面！守住路障，別讓牠們翻過來！':
+    w===3?'厚血型來了！集火牠的頭，其他交給路障拖住！':
+    w===4?'直升機快到了，再撐兩波！補給箱在櫃檯旁！':
+          '最後一波！直升機就在屋頂上空，撐住！',4.5);
   sfx.wave(); updateHUD();
 }
 function finishLobbyDefense(){
-  story.phase='roofAccess'; story.checkpoint='roof';
-  /* 東側消防梯的門解鎖 */
-  story.sideDoorOpen=true;
-  if (rescueRefs){
-    if (rescueRefs.sideDoorCol){
-      var gi=mapColliders.rescue.indexOf(rescueRefs.sideDoorCol);
-      if (gi>=0) mapColliders.rescue.splice(gi,1);
-      rescueRefs.sideDoorCol=null;
-    }
-    if (rescueRefs.sideDoor) rescueRefs.sideDoor.position.z=0.6;
-    if (rescueRefs.exitSignMat) rescueRefs.exitSignMat.emissiveIntensity=2.2;
-  }
-  player.hp=Math.min(100,player.hp+25);
-  if (mate && mate.state==='alive') mate.hp=Math.min(100,mate.hp+30),drawMatePlate();
-  showBanner('大廳守住了！','從東側消防梯上屋頂，直升機快到了',3.4);
-  showStorySubtitle('醫生','東側樓梯間的門開了！上屋頂——直升機就在上面盤旋！',5.5);
-  setMarker(16,3,0);
-  sfx.pickup(); updateHUD();
+  ch2EnterSegment(9,false);
 }
 function startRoofPhase(){
-  story.phase='roof'; story.checkpoint='roof';
+  story.phase='roof'; story.seg=10; story.checkpoint='seg10';
+  ch2SaveProgress(10);
   story.heliT=0; story.heliState='approach'; story.spawnT=5;
-  story.fastSeen=false;
+  story.fastSeen=false; story.roofBrute=false;
   hospDarkTarget=0;
   setFlashlight(false,true);
   clearField();
@@ -15393,6 +16223,7 @@ var CH2_EXTRACT_SUBS=[
 ];
 function finishStoryChapter2(){
   story.done=true;
+  ch2ClearProgress();
   showStoryUI(false);
   setFlashlight(false,true);
   hospDark=0; hospDarkTarget=0; applyHospDark(1);
@@ -15405,69 +16236,17 @@ function finishStoryChapter2(){
   showEndScreen({
     kicker:'CHAPTER 2 COMPLETE', title:'第二章完成',
     summary:'倖存者和疫苗都救出來了，但城市上空出現了不尋常的訊號……第三章敬請期待。',
-    stats:[[game.kills,'擊殺'],[game.score,'分數'],['3','大廳波次']],
+    stats:[[game.kills,'擊殺'],[game.score,'分數'],['10','任務段落']],
     primaryText:'再玩一次', showLobby:true
   });
 }
 function respawnStory2(){
   clearInputs(); clearRecoil(); recoil=0; setProne(false,true);
   player.velY=0; player.pitch=0; player.reloading=0; player.switchT=0;
-  player.hurtT=9; player.adsT=0; player.deadT=0; player.hp=100;
-  var cp=story.checkpoint||'street2';
-  if (cp==='street2'){
-    enterRescueStreet(false);
-    showBanner('重新出發','護送小凱前往醫院——這次小心一點',2.6);
-    showStorySubtitle('旁白','回到翻覆的卡車旁，重新護送小凱前往醫院。',4.5);
-  } else if (cp==='hospital'){
-    applyMap('rescue'); fadeInScene(); clearField();
-    resetRescueMap();
-    story.phase='hospital'; story.hosp='findDoc'; story.vaccineTaken=false;
-    story.spawnT=6;
-    hospDark=1; hospDarkTarget=1; setFlashlight(true,true);
-    player.pos.set(0,0,3.5); player.yaw=0;
-    ch2GiveArsenal(); mateReset(1.6,4.5,100);
-    doctorReset(8,-30.5);
-    spawnHospitalZombies();
-    gun.visible=true; game.mode='playing';
-    enterPlayUI(); showStoryUI(true);
-    setMarker(8,-28,0);
-    showBanner('重新進入醫院','找到林醫生，拿到疫苗',2.6);
-    showStorySubtitle('旁白','回到醫院大廳——手電筒打開，重新尋找林醫生。',4.5);
-  } else if (cp==='lobby'){
-    applyMap('rescue'); fadeInScene(); clearField();
-    resetRescueMap();
-    story.vaccineTaken=true;
-    if (rescueRefs && rescueRefs.vaccineProp) rescueRefs.vaccineProp.visible=false;
-    hospDark=1; hospDarkTarget=1; setFlashlight(true,true);
-    player.pos.set(0,0,1.5); player.yaw=0;
-    ch2GiveArsenal(); mateReset(2.2,2.5,100);
-    doctorReset(3.2,-2.6);
-    gun.visible=true; game.mode='playing';
-    enterPlayUI(); showStoryUI(true);
-    showBanner('重新守大廳','撐過 3 波，等直升機到來',2.6);
-    showStorySubtitle('旁白','回到大廳——疫苗在手，守住這裡等直升機。',4.5);
-    startLobbyDefense();
-  } else if (cp==='roof'){
-    applyMap('rescue'); fadeInScene();
-    resetRescueMap();
-    story.vaccineTaken=true;
-    if (rescueRefs && rescueRefs.vaccineProp) rescueRefs.vaccineProp.visible=false;
-    story.sideDoorOpen=true;
-    if (rescueRefs && rescueRefs.sideDoorCol){
-      var gi=mapColliders.rescue.indexOf(rescueRefs.sideDoorCol);
-      if (gi>=0) mapColliders.rescue.splice(gi,1);
-      rescueRefs.sideDoorCol=null;
-      if (rescueRefs.sideDoor) rescueRefs.sideDoor.position.z=0.6;
-    }
-    hospDark=0; hospDarkTarget=0; setFlashlight(false,true);
-    player.pos.set(13,7.2,-14); player.yaw=Math.PI/2;
-    ch2GiveArsenal(); mateReset(-8,-10,100); mate.pos.y=7.2;
-    gun.visible=true; game.mode='playing';
-    enterPlayUI(); showStoryUI(true);
-    showBanner('回到屋頂','守住停機坪，等直升機降落',2.6);
-    showStorySubtitle('旁白','回到屋頂——直升機重新接近，守住停機坪。',4.5);
-    startRoofPhase();
-  }
+  player.hurtT=9; player.adsT=0; player.deadT=0;
+  var seg=(story&&story.seg>=2)?story.seg:2;
+  ch2EnterSegment(seg,true);
+  showStorySubtitle('旁白','回到本段起點——第 '+seg+' 段「'+CH2_SEG_NAMES[seg-1]+'」，重新來過。',4.5);
   game.mode='playing';
   updateHUD(); drawCrosshair();
 }
@@ -15479,28 +16258,30 @@ function spawnHospitalZombies(){
 }
 
 function ch2ObjectiveText(){
-  var ph=story.phase;
   function distTo(x,z){
     return Math.round(Math.sqrt(Math.pow(player.pos.x-x,2)+Math.pow(player.pos.z-z,2)));
   }
   if (mate && mate.state==='down')
     return '小凱倒下了！站在他身邊扶起（'+Math.ceil(story.mateDownT)+' 秒）'+
       (story.reviveT>0?' · 扶起中 '+Math.round(story.reviveT/3*100)+'%':'');
-  switch(ph){
-    case 'street2': return '目標：護送小凱前往市立醫院 · 距離 '+distTo(0,6)+'m'+
+  if (story.phase==='roof'){
+    if (story.heliState==='landed') return '【10/10 屋頂撤離】目標：上直升機！· 距離 '+distTo(-1.5,-14)+'m';
+    return '【10/10 屋頂撤離】目標：守住停機坪，等直升機降落 · 剩餘僵屍 '+aliveCount()+
       (mate?' · 小凱生命 '+Math.ceil(mate.hp):'');
-    case 'hospital':
-      if (story.hosp==='findDoc') return '目標：找到林醫生（東側辦公室）· 距離 '+distTo(8,-28)+'m';
-      if (story.hosp==='getVaccine') return '目標：拿疫苗冷藏箱（西側冷藏室）· 距離 '+distTo(-13,-30)+'m';
-      return '目標：帶著疫苗回到大廳！· 距離 '+distTo(0,2)+'m';
-    case 'lobby': return '目標：守住大廳 · 第 '+Math.max(1,story.lobbyWave)+' / 3 波'+
-      ' · 剩餘僵屍 '+(aliveCount()+story.waveQueue);
-    case 'roofAccess': return '目標：從東側消防梯上屋頂 · 距離 '+distTo(18,0)+'m';
-    case 'roof':
-      if (story.heliState==='landed') return '目標：上直升機！· 距離 '+distTo(-1.5,-14)+'m';
-      return '目標：守住停機坪，等直升機降落 · 剩餘僵屍 '+aliveCount();
   }
-  return '';
+  var seg=story.seg||2;
+  var txt='【'+seg+'/10 '+CH2_SEG_NAMES[seg-1]+'】'+(story.qLabel||'');
+  if (story.qNeed>0&&story.qChan>0)
+    txt+=' · 進行中 '+Math.min(100,Math.round(story.qChan/story.qNeed*100))+'%';
+  else if (story.qX!==null&&story.qLabel&&story.qLabel.indexOf('清除')<0&&
+           story.qLabel.indexOf('擊倒')<0&&story.qLabel.indexOf('守住')<0)
+    txt+=' · 距離 '+distTo(story.qX,story.qZ)+'m';
+  var remain=aliveCount()+story.qQueue.length+(story.waveQueue||0);
+  if (remain>0&&(story.qLabel.indexOf('清除')>=0||story.qLabel.indexOf('擊倒')>=0||
+      story.qLabel.indexOf('守住')>=0||story.qChan>0))
+    txt+=' · 剩餘僵屍 '+remain;
+  if (mate&&mate.state==='alive') txt+=' · 小凱生命 '+Math.ceil(mate.hp);
+  return txt;
 }
 function updateStory2(dt){
   applyHospDark(dt);
@@ -15508,7 +16289,7 @@ function updateStory2(dt){
   var ph=story.phase;
   /* 緊急燈閃爍（警報時更急） */
   if (rescueRefs && rescueRefs.alarmLights){
-    var alarmOn=(ph==='hospital'&&story.hosp==='alarmRun')||ph==='lobby';
+    var alarmOn=(ph==='hospital'&&story.hosp==='alarmRun')||ph==='lobby'||ph==='basement';
     rescueRefs.alarmLights.forEach(function(L,i){
       L.intensity=(alarmOn?26:9)*(0.55+0.45*Math.sin(game.time*(alarmOn?7:2.2)+i*2.1));
     });
@@ -15517,8 +16298,15 @@ function updateStory2(dt){
       if (story.alarmT<=0){ story.alarmT=2.4; sfx.alarm(); }
     }
   }
-  if (rescueRefs && (ph==='street2'||ph==='hospital'||ph==='lobby'||
-                     ph==='roofAccess'||ph==='roof')){
+  if (rescueRefs&&rescueRefs.flickerMats){
+    rescueRefs.flickerMats.forEach(function(m,i){
+      var base=hospDark>0.5?0.85:0.25;
+      var flick=(Math.sin(game.time*23+i*7.3)>0.86)?0.12:1;
+      m.emissiveIntensity=base*flick*(0.8+0.2*Math.sin(game.time*3+i*2));
+    });
+  }
+  if (rescueRefs && (ph==='street2'||ph==='parking'||ph==='hospital'||ph==='ward'||
+                     ph==='basement'||ph==='lobby'||ph==='roofAccess'||ph==='roof')){
     rescueRefs.arrow.position.y=(story.markerY||0)+5.2+Math.sin(game.time*2.6)*0.5;
     rescueRefs.arrow.rotation.y+=dt*1.8;
     rescueRefs.beam.material.opacity=0.2+Math.sin(game.time*3)*0.08;
@@ -15531,8 +16319,10 @@ function updateStory2(dt){
           Math.abs(player.pos.y-b.baseY)<2.2){
         b.taken=true; b.group.visible=false;
         player.hp=Math.min(100,player.hp+40);
+        player.arrows.normal+=12; player.arrows.explosive+=2;
+        player.arrows.fire+=3; player.arrows.ice+=3; player.arrows.lightning+=2;
         if (mate && mate.state==='alive'){ mate.hp=Math.min(100,mate.hp+25); drawMatePlate(); }
-        scorePop('醫療補給：生命 +40',false);
+        scorePop('彈藥醫療補給：生命 +40，箭矢補充',false);
         sfx.pickup(); updateHUD();
       }
     });
@@ -15722,71 +16512,10 @@ function updateStory2(dt){
     if (nearZ) sfx.zombieGroan();
   }
   if (game.mode!=='playing') return;
-  if (ph==='street2'){
-    story.spawnT-=dt;
-    if (story.spawnT<=0){
-      story.spawnT=14;
-      if (aliveCount()<6){
-        var sx=(Math.random()<0.5?-8.6:8.6);
-        var sz=clamp(player.pos.z-rand(16,30),10,58);
-        ch2SpawnZombie(sx,sz,false,0);
-        showStorySubtitle('音效','（巷子裡傳來僵屍的低吼）',2.6);
-      }
-    }
-    /* 抵達醫院門口：玩家與小凱都進到大廳範圍 */
-    if (player.pos.z<4.5 && mate && mate.pos.z<7 && mate.state==='alive'){
-      if (mate.pos.z>5) mate.pos.set(player.pos.x+1.3,0,player.pos.z+0.8);
-      clearField();
-      closeHospitalDoor();
-      enterHospital();
-    } else if (player.pos.z<4.5 && mate && mate.state==='alive' && !story.waitMateHint){
-      story.waitMateHint=true;
-      showStorySubtitle('主角','小凱，快進來！我掩護你！',3.5);
-    }
-    if (mate && mate.pos.z>=9) story.waitMateHint=false;
-  }
-  else if (ph==='hospital'){
-    if (story.hosp==='findDoc'){
-      var ddx=player.pos.x-8, ddz=player.pos.z-(-27.5);
-      if (ddx*ddx+ddz*ddz<3.4*3.4) startDocTalk();
-    } else if (story.hosp==='getVaccine'){
-      var vdx=player.pos.x-(-13), vdz=player.pos.z-(-29);
-      if (vdx*vdx+vdz*vdz<2.6*2.6) takeVaccine();
-    } else if (story.hosp==='alarmRun'){
-      if (player.pos.z>-3 && Math.abs(player.pos.x)<13) startLobbyDefense();
-    }
-  }
-  else if (ph==='lobby'){
-    if (story.waveQueue>0){
-      story.spawnT-=dt;
-      if (story.spawnT<=0 && aliveCount()<7){
-        story.spawnT=1.7;
-        story.waveQueue--;
-        var spots=[[0,10.5],[-8,-6.5],[8,-6.5],[-3,10.5],[3,10.5]];
-        var sp=spots[Math.floor(Math.random()*spots.length)];
-        ch2SpawnZombie(sp[0]+rand(-1,1),sp[1],false,0);
-      }
-    } else if (aliveCount()===0){
-      if (story.lobbyWave>=3){ finishLobbyDefense(); }
-      else {
-        story.betweenT-=dt;
-        if (story.betweenT<=0){
-          story.betweenT=4.5;
-          if (story.lobbyWave>0){
-            player.hp=Math.min(100,player.hp+15);
-            if (mate && mate.state==='alive'){ mate.hp=Math.min(100,mate.hp+20); drawMatePlate(); }
-            scorePop('喘口氣：生命 +15',false);
-          }
-          startLobbyWave(story.lobbyWave+1);
-        }
-      }
-    }
-  }
-  else if (ph==='roofAccess'){
-    if (player.pos.y>6.4 && player.pos.x<17.5) startRoofPhase();
-  }
-  else if (ph==='roof'){
+  if (ph==='roof'){
     updateRoofPhase(dt);
+  } else if (story.seg>=2&&story.seg<=9){
+    updateCh2Quest(dt);
   }
 }
 function closeHospitalDoor(){
@@ -15807,13 +16536,13 @@ function updateRoofPhase(dt){
     if (heli.userData.rotor) heli.userData.rotor.rotation.y+=dt*38;
     if (heli.userData.tailRotor) heli.userData.tailRotor.rotation.x+=dt*44;
     var padX=-4,padZ=-14,roofY=7.2;
-    if (t<10){ /* 接近 */
-      var k=t/10, e=k*k*(3-2*k);
+    if (t<16){ /* 接近 */
+      var k=t/16, e=k*k*(3-2*k);
       heli.position.set(34+(padX-34)*e,30+(roofY+9-30)*e,44+(padZ-44)*e);
       heli.rotation.y=2.6+(0.4-2.6)*e;
       story.heliState='approach';
-    } else if (t<26){ /* 盤旋下降 */
-      var k2=(t-10)/16;
+    } else if (t<48){ /* 盤旋下降 */
+      var k2=(t-16)/32;
       heli.position.set(padX+Math.sin(t*0.7)*0.7,
         roofY+9-k2*6.4+Math.sin(t*1.6)*0.22,
         padZ+Math.cos(t*0.6)*0.7);
@@ -15823,8 +16552,8 @@ function updateRoofPhase(dt){
         story.heliHoverSub=true;
         showStorySubtitle('飛行員（無線電）','正在下降——屋頂有東西爬上來了，掩護我們！',5);
       }
-    } else if (t<30){ /* 最終降落 */
-      var k3=(t-26)/4, e3=k3*k3*(3-2*k3);
+    } else if (t<54){ /* 最終降落 */
+      var k3=(t-48)/6, e3=k3*k3*(3-2*k3);
       heli.position.set(padX,roofY+2.6*(1-e3),padZ);
       heli.rotation.y=0.4;
       story.heliState='landing';
@@ -15845,13 +16574,19 @@ function updateRoofPhase(dt){
   if (story.heliState!=='landed'){
     story.spawnT-=dt;
     if (story.spawnT<=0 && aliveCount()<7){
-      story.spawnT=7.5;
+      story.spawnT=9;
       var edges=[[-15,-30],[15,-30],[-15,2],[15,2],[0,-33],[-15,-14],[15,-20]];
       for (var i=0;i<3;i++){
         var sp=edges[Math.floor(Math.random()*edges.length)];
-        ch2SpawnZombie(sp[0]+rand(-1,1),sp[1]+rand(-1,1),true,7.2);
+        ch2SpawnZombie(sp[0]+rand(-1,1),sp[1]+rand(-1,1),'fast',7.2);
       }
-      ch2SpawnZombie(rand(-12,12),-32,false,7.2);
+      ch2SpawnZombie(rand(-12,12),-32,'zombie',7.2);
+      if (t>30&&!story.roofBrute){
+        story.roofBrute=true;
+        ch2SpawnZombie(13,-28,'brute',7.2);
+        showBanner('厚血型爬上屋頂了！','別讓牠靠近停機坪！',3);
+        sfx.scream();
+      }
       if (!story.fastSeen){
         story.fastSeen=true;
         showBanner('快速型僵屍！','牠們比普通僵屍快得多——小心！',3);
@@ -15951,8 +16686,11 @@ function buildRescueMap(){
     if (roofOnly) c.roofOnly=true;
     return c;
   }
-  function std(c,r,m){ return new THREE.MeshStandardMaterial({
-    color:c, roughness:r===undefined?0.92:r, metalness:m||0 }); }
+  function std(c,r,m){
+    var tex=(m&&m>=0.4)?TEX.rust:TEX.concrete;
+    return new THREE.MeshStandardMaterial({ color:c,
+      roughness:r===undefined?0.92:r, metalness:m||0,
+      map:tex }); }
   var seedR=4242;
   function rrnd(){ seedR=(seedR*1103515245+12345)&0x7fffffff; return seedR/0x7fffffff; }
 
@@ -15993,7 +16731,7 @@ function buildRescueMap(){
   [-15.5,15.5].forEach(function(hx){
     for (var hz=56;hz>=16;hz-=13.5){
       var hh=6+rrnd()*5;
-      box(9,hh,8.5,std(bColors[Math.floor(rrnd()*bColors.length)],0.95),hx,hh/2,hz);
+      box(9,hh,8.5,texMat(bColors[Math.floor(rrnd()*bColors.length)],0.95,0,TEX.brick),hx,hh/2,hz);
       col(hx,hz,9.2,8.7,hh);
       for (var wi=0;wi<4;wi++){
         var win=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.4),
@@ -16081,10 +16819,10 @@ function buildRescueMap(){
   col(3.4,54,4.4,6.4,2.2);
 
   /* ---------- 醫院本體 ---------- */
-  var hospWall=std(0x8a9296,0.9);       /* 外牆 */
-  var hospWallIn=std(0x9aa4a2,0.95);    /* 內牆 */
+  var hospWall=texMat(0x9aa2a6,0.9,0,TEX.plaster); /* 外牆 */
+  var hospWallIn=texMat(0xa8b2ae,0.95,0,TEX.tile); /* 內牆磁磚 */
   var hospTrim=std(0x2e6e8e,0.8);       /* 醫院藍綠飾條 */
-  var floorMat=std(0x6a7276,0.85);
+  var floorMat=texMat(0x7a8286,0.7,0.05,TEX.tile);
   var hospFloor=new THREE.Mesh(new THREE.PlaneGeometry(32,40),floorMat);
   hospFloor.rotation.x=-Math.PI/2; hospFloor.position.set(0,0.03,-14);
   hospFloor.receiveShadow=true; g.add(hospFloor);
@@ -16411,6 +17149,249 @@ function buildRescueMap(){
     rl.position.set(p[0],8.3,p[1]); g.add(rl); roofLights.push(rl);
   });
 
+  /* ---------- 第二章擴充區域：停車場 / 二樓病房 / 地下室 / 樓梯間 ----------
+     蓋在主地圖外圍空地，段落間以進門/電梯轉場連接。 */
+  var zoneWall=texMat(0x8e989a,0.95,0,TEX.plaster), zoneDark=texMat(0x565e62,0.95,0,TEX.concrete);
+  function zwall(cx,cz,w,d,h,mat){
+    box(w,h,d,mat||zoneWall,cx,h/2,cz); col(cx,cz,w+0.2,d+0.2,h);
+  }
+  function zfloor(cx,cz,w,d,color,y){
+    var f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),std(color,0.95));
+    f.rotation.x=-Math.PI/2; f.position.set(cx,y||0.03,cz);
+    f.receiveShadow=true; g.add(f); return f;
+  }
+  function zceil(cx,cz,w,d,y){
+    var c=new THREE.Mesh(new THREE.PlaneGeometry(w,d),std(0x3c4246,1));
+    c.rotation.x=Math.PI/2; c.position.set(cx,y||4.2,cz); g.add(c);
+  }
+  function zsign(text,x,y,z,ry,w){
+    var tex=canvasTex(512,function(c,s){
+      c.fillStyle='#14404e'; c.fillRect(0,0,s,s/2);
+      c.fillStyle='#d8f2f8'; c.font='bold 92px sans-serif'; c.textAlign='center';
+      c.fillText(text,s/2,s/2-72);
+    });
+    tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;
+    var m=new THREE.Mesh(new THREE.PlaneGeometry(w||5,(w||5)/4),
+      new THREE.MeshStandardMaterial({ map:tex, roughness:0.7,
+        emissive:0xffffff, emissiveMap:tex, emissiveIntensity:0.25 }));
+    m.position.set(x,y,z); m.rotation.y=ry||0; g.add(m); return m;
+  }
+  function perimeter(x1,x2,z1,z2,h,mat){
+    zwall((x1+x2)/2,z1,x2-x1,0.6,h,mat); zwall((x1+x2)/2,z2,x2-x1,0.6,h,mat);
+    zwall(x1,(z1+z2)/2,0.6,z2-z1,h,mat); zwall(x2,(z1+z2)/2,0.6,z2-z1,h,mat);
+  }
+  /* 地下停車場 x-54..-22 z-66..-38 */
+  zfloor(-38,-52,32,28,0x2e3236); zceil(-38,-52,32,28);
+  perimeter(-54,-22,-66,-38,4.2,zoneDark);
+  zsign('地下停車場',-38,3.4,-38.4,0,7);
+  zsign('員工通道',-53.6,3.2,-52,Math.PI/2,5);
+  [[-46,-46],[-38,-46],[-30,-46],[-46,-58],[-38,-58],[-30,-58]].forEach(function(p){
+    box(0.9,4.2,0.9,std(0x8a9296,0.9),p[0],2.1,p[1]); col(p[0],p[1],1.1,1.1,4.2);
+    box(0.94,0.7,0.94,std(0xc8a028,0.8),p[0],0.35,p[1]);
+  });
+  car(-32,-41.5,Math.PI/2,0xd8d8d8,false); car(-44,-41.5,Math.PI/2,0x2c5468,false);
+  car(-32,-62.5,Math.PI/2,0x8e2e2e,false); car(-44,-62.5,Math.PI/2,0x3a3f46,true);
+  car(-38,-52,0.2,0x6e5a2c,false);
+  /* 辦公室（西北角）與發電機（西南角）、西側鐵門 */
+  box(3.2,1.1,1.2,std(0x7a6248,0.85),-50,0.55,-62); col(-50,-62,3.4,1.4,1.1);
+  box(1.2,2.0,0.7,std(0x5a6468,0.7,0.4),-52.8,1.0,-59); col(-52.8,-59,1.4,0.9,2.0);
+  zsign('停車場辦公室',-50,3.0,-65.6,0,5);
+  var genMat=std(0x8e6a1e,0.55,0.45);
+  box(3.4,1.8,1.8,genMat,-50,0.9,-42); col(-50,-42,3.6,2.0,1.8);
+  box(0.5,1.2,0.5,std(0x333a40,0.5,0.6),-48.6,2.2,-42);
+  zsign('發電機',-50,3.0,-43.2,0,4);
+  for (var sh=0;sh<7;sh++)
+    box(0.18,0.42,5.2,std(0x6a747c,0.45,0.65),-53.6,0.35+sh*0.46,-52);
+  /* 二樓病房 x-18..18 z-82..-58 */
+  zfloor(0,-70,36,24,0x6a7276); zceil(0,-70,36,24);
+  perimeter(-18,18,-82,-58,4.2,zoneWall);
+  zsign('二樓病房',0,3.4,-58.4,0,6);
+  zsign('護理站',0,3.1,-73.4,0,4.5);
+  zsign('電梯',17.6,3.1,-70,-Math.PI/2,3.5);
+  wallZ(-73,-18,18,[[-14,-12],[-5,-3],[4,6],[12,14]]);
+  wallZ(-67,-18,18,[[-14,-12],[-5,-3],[4,6],[12,14]]);
+  [-8,0,9].forEach(function(wx){ wallX(wx,-82,-73,[]); wallX(wx,-67,-58,[]); });
+  box(5.2,1.15,1.3,std(0x7a6a52,0.85),0,0.57,-70); col(0,-70,5.4,1.5,1.15);
+  [[-15,-79],[-11,-79],[-15,-61],[13,-79],[15,-75],[-6,-61],[6,-61],[13,-61]]
+    .forEach(function(p){ bed(p[0],p[1],0); });
+  box(0.2,3.2,2.4,std(0x8a949c,0.35,0.7),17.7,1.6,-70); /* 電梯門 */
+  /* 地下室 x22..54 z-66..-38 */
+  zfloor(38,-52,32,28,0x3a3e40); zceil(38,-52,32,28);
+  perimeter(22,54,-66,-38,4.2,zoneDark);
+  zsign('地下室 · 發電機房',38,3.4,-38.4,0,8);
+  zsign('電梯',22.4,3.1,-52,Math.PI/2,3.5);
+  box(0.2,3.2,2.4,std(0x8a949c,0.35,0.7),22.3,1.6,-52);
+  box(4.6,2.2,2.4,genMat,46,1.1,-52); col(46,-52,4.8,2.6,2.2);
+  box(0.6,1.6,0.6,std(0x333a40,0.5,0.6),44,2.8,-52);
+  zsign('備用發電機',46,3.4,-53.4,0,5.5);
+  [[30,-44],[30,-60],[38,-44],[38,-60],[52,-44],[52,-60]].forEach(function(p){
+    box(3.4,2.3,0.9,std(0x5a6468,0.8,0.3),p[0],1.15,p[1]); col(p[0],p[1],3.6,1.1,2.3);
+    for (var si3=0;si3<4;si3++)
+      box(0.55,0.6,0.6,std([0xc8d4d8,0x9ab8c8,0xd8c8a8,0x8e6a4a][si3],0.9),
+        p[0]-1.1+si3*0.75,1.7,p[1]+0.1);
+  });
+  for (var pp=0;pp<3;pp++){
+    var pipe=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,30,10),
+      std(0x6a747c,0.4,0.7));
+    pipe.rotation.z=Math.PI/2; pipe.position.set(38,3.7-pp*0.42,-64.8); g.add(pipe);
+  }
+  /* 樓梯間 x24..52 z2..34（三層 switchback） */
+  zfloor(38,18,28,32,0x4a5054);
+  perimeter(24,52,2,34,9.6,zoneWall);
+  zsign('樓梯間',28,3.4,33.6,Math.PI,5);
+  zsign('屋頂出口',24.4,8.6,8,Math.PI/2,4.5);
+  function flight(x,zStart,dir,y0){
+    for (var i=0;i<14;i++){
+      var h=y0+0.1714*(i+1), zz=zStart+dir*(i+0.5);
+      box(3.6,0.18,1.05,std(0x5a646c,0.7,0.45),x,h-0.09,zz);
+      var c=col(x,zz,3.6,1.05,h);
+      if (y0>0) c.minFeet=y0-0.6;
+    }
+  }
+  function platform(cx,cz,w,d,y){
+    box(w,0.3,d,std(0x565e64,0.85),cx,y-0.15,cz);
+    var c=col(cx,cz,w,d,y); c.minFeet=y-1.0;
+  }
+  flight(46,26,-1,0);        /* 一樓→二樓平台 */
+  platform(45,7,10,10,2.4);  /* 二樓平台（北） */
+  flight(42,12,1,2.4);       /* 二樓→三樓平台 */
+  platform(42,29,12,10,4.8); /* 三樓平台（南） */
+  flight(38,26,-1,4.8);      /* 三樓→屋頂門平台 */
+  platform(32,7,12,10,7.2);  /* 屋頂門平台（北） */
+  box(0.2,3.0,2.2,std(0x5a4a34,0.7,0.3),24.3,8.7,8); /* 屋頂門 */
+  /* 任務門（街道鐵絲網/路障、樓梯間層門） */
+  function questGate(cx,cz,w,d,h,baseY){
+    var grp=new THREE.Group();
+    var fence=new THREE.Mesh(new THREE.BoxGeometry(w,h-baseY,d),
+      new THREE.MeshStandardMaterial({ color:0x7a6c4e, roughness:0.9,
+        transparent:true, opacity:0.92 }));
+    fence.position.set(cx,(h+baseY)/2,cz); fence.castShadow=true; grp.add(fence);
+    for (var gi2=0;gi2<5;gi2++){
+      var post=new THREE.Mesh(new THREE.BoxGeometry(0.14,h-baseY,0.14),
+        std(0x4a4238,0.7,0.4));
+      post.position.set(cx-w/2+gi2*(w/4),(h+baseY)/2,cz); grp.add(post);
+    }
+    g.add(grp);
+    var c=col(cx,cz,w,d,h);
+    if (baseY>0) c.minFeet=baseY-0.6;
+    return { group:grp, col:c, open:false };
+  }
+  var streetGate1=questGate(0,40,19,0.7,2.4,0);
+  var streetGate2=questGate(0,24,19,0.7,2.4,0);
+  var stairGateA=questGate(46,25.6,3.8,0.5,2.6,0);
+  var stairGateB=questGate(42,12.4,3.8,0.5,5.0,2.4);
+  var stairGateC=questGate(38,25.6,3.8,0.5,7.4,4.8);
+  /* 大廳路障（第 8 段築） */
+  var barricades=[-1.4,1.4].map(function(bx){
+    var grp=new THREE.Group();
+    box(2.9,0.95,0.8,bagMat,bx,0.48,5.3);
+    box(2.6,0.45,0.7,bagMat,bx,1.15,5.3);
+    grp.visible=false;
+    /* box() 加進地圖群組，改掛到 grp 以便開關顯示 */
+    var kids=g.children.slice(-2);
+    kids.forEach(function(k){ g.remove(k); grp.add(k); });
+    g.add(grp);
+    return { group:grp, col:null };
+  });
+  /* 任務互動點光圈 */
+  var qProps={};
+  [['gate1Prop',0,41.8,0],['gate2Prop',0,25.8,0],['parkingDoorProp',-12.5,9.5,0],
+   ['fuseProp',-50,-62,0],['genProp',-48.4,-42,0],['shutterProp',-52.5,-52,0],
+   ['triageProp',0,-2.8,0],['wardDoorProp',14.5,-2,0],['elevatorProp',16,-70,0],
+   ['baseGenProp',44.2,-52,0],['baseElevatorProp',24.5,-52,0],
+   ['coldDoorProp',-10,-28,0],['roofDoorProp',27,8,7.2]].forEach(function(p){
+    var grp=new THREE.Group();
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,0.07,8,28),
+      new THREE.MeshBasicMaterial({ color:0xffd23e }));
+    ring.rotation.x=Math.PI/2; ring.position.y=0.12; grp.add(ring);
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8),
+      new THREE.MeshBasicMaterial({ color:0xffe98a }));
+    orb.position.y=1.15; grp.add(orb);
+    grp.position.set(p[1],p[3],p[2]);
+    grp.visible=false; g.add(grp);
+    qProps[p[0]]=grp;
+  });
+  /* 二樓倖存者 */
+  var survivorDefs=[[-13,-77,0x7a5a3a],[-4,-62,0x3a5a7a],[5,-77,0x5a7a4a]];
+  var survivors=survivorDefs.map(function(p){
+    var npc=buildStoryNPC({ uniform:p[2], pants:0x3a3f46, hat:'none',
+      nameplate:'倖存者' });
+    npc.group.position.set(p[0],0,p[1]);
+    npc.group.visible=false; g.add(npc.group);
+    return { npc:npc, x:p[0], z:p[1], state:'trapped', walkT:0 };
+  });
+
+  /* ---------- 寫實細節：電線桿/雜物/血跡/海報/閃爍燈/窗框/假 AO ---------- */
+  var flickerMats=[];
+  [-9.6,9.6].forEach(function(px){
+    for (var pz=18;pz<=58;pz+=13.3){
+      box(0.22,7.6,0.22,std(0x4a3a2a,0.95),px,3.8,pz); col(px,pz,0.4,0.4,7.6);
+      box(1.9,0.14,0.14,std(0x4a3a2a,0.95),px,7.1,pz);
+    }
+    var wireMat=new THREE.LineBasicMaterial({ color:0x14161a, transparent:true, opacity:0.75 });
+    [-0.8,0,0.8].forEach(function(off){
+      var pts=[];
+      for (var wz=18;wz<=58;wz+=2)
+        pts.push(new THREE.Vector3(px+off,7.05-Math.abs(Math.sin(wz*0.24))*0.55,wz));
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wireMat));
+    });
+  });
+  /* 垃圾雜物與廢棄紙箱 */
+  var trashSeed=777;
+  function trnd(){ trashSeed=(trashSeed*1103515245+12345)&0x7fffffff; return trashSeed/0x7fffffff; }
+  for (var ti=0;ti<42;ti++){
+    var tx=(trnd()<0.5?-1:1)*(6.4+trnd()*2.6), tz=10+trnd()*50;
+    if (ti%3===0) box(0.55,0.4,0.55,texMat(0x9a8462,0.95,0,TEX.fabric),tx,0.2,tz,trnd()*3);
+    else if (ti%3===1){
+      var can=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.24,8),
+        std(0x8a9296,0.4,0.7));
+      can.position.set(tx,0.12,tz); can.rotation.z=trnd()<0.5?Math.PI/2:0; g.add(can);
+    } else box(0.7,0.06,0.5,std(0xb8b4a8,1),tx,0.04,tz,trnd()*3);
+  }
+  /* 血跡污漬（街道/醫院/停車場） */
+  var bloodMat=new THREE.MeshBasicMaterial({ color:0x4a0e0c, transparent:true,
+    opacity:0.62, depthWrite:false });
+  [[-2,46],[3,33],[-4,21],[1,12],[0,-2],[-8,-10],[8,-24],[-12,-28],
+   [-36,-50],[-44,-56],[0,-70],[-12,-74],[38,-50],[44,-58],[34,28]
+  ].forEach(function(p,i){
+    var b=new THREE.Mesh(new THREE.CircleGeometry(0.7+(i%4)*0.28,14),bloodMat);
+    b.rotation.x=-Math.PI/2; b.rotation.z=i*1.3;
+    b.scale.set(1,0.62,1); b.position.set(p[0],0.055,p[1]);
+    b.renderOrder=2; g.add(b);
+  });
+  /* 牆面海報與指示牌 */
+  zsign('急診 EMERGENCY',-8,2.6,6.36,0,6);
+  zsign('疫苗接種站',8,2.6,6.36,0,5.5);
+  zsign('保持安靜',-15.6,2.4,-10,Math.PI/2,4);
+  zsign('冷藏室',-10,3.0,-16.4,0,4);
+  zsign('停車場 P',-12.5,3.1,12.3,0,4);
+  /* 醫院窗框 */
+  for (var wx2=-13;wx2<=13;wx2+=4.3){
+    if (Math.abs(wx2)<3) continue;
+    [2.6,6.1].forEach(function(wy){
+      box(2.36,0.12,0.1,std(0x3a4248,0.6,0.5),wx2,wy+0.9,6.34);
+      box(2.36,0.12,0.1,std(0x3a4248,0.6,0.5),wx2,wy-0.9,6.34);
+      box(0.1,1.86,0.1,std(0x3a4248,0.6,0.5),wx2,wy,6.34);
+    });
+  }
+  /* 走廊/區域閃爍燈管 */
+  [[0,-10],[0,-25],[-38,-52],[0,-70],[38,-52],[38,18]].forEach(function(p){
+    var lm=new THREE.MeshStandardMaterial({ color:0xd8e4e4, roughness:0.4,
+      emissive:0xcfe4e8, emissiveIntensity:0.7 });
+    box(2.2,0.09,0.34,lm,p[0],4.05,p[1]);
+    flickerMats.push(lm);
+  });
+  /* 牆基假 AO 暗帶 */
+  var aoMat=new THREE.MeshBasicMaterial({ color:0x000000, transparent:true,
+    opacity:0.30, depthWrite:false });
+  [[0,5.4,32,1.4],[0,-33.4,32,1.4],[-15.4,-14,1.4,40],[15.4,-14,1.4,40],
+   [-38,-65.4,32,1.4],[38,-65.4,32,1.4],[0,-81.4,36,1.4]
+  ].forEach(function(p){
+    var ao=new THREE.Mesh(new THREE.PlaneGeometry(p[2],p[3]),aoMat);
+    ao.rotation.x=-Math.PI/2; ao.position.set(p[0],0.045,p[1]);
+    ao.renderOrder=1; g.add(ao);
+  });
+
   /* ---------- NPC / 標記 / 補給 / 直升機 ---------- */
   var mateNpc=buildStoryNPC({ uniform:0x44543a, pants:0x3a4a32, hat:'helmet',
     vest:true, rifle:true });
@@ -16440,7 +17421,10 @@ function buildRescueMap(){
   arrow.rotation.x=Math.PI; arrow.position.set(0,5.2,6); g.add(arrow);
   var crates=[];
   [[4.5,30,0.55],[-5,10.5,0.55],[12.5,4.2,0.55],[-12,-10,0.55],
-   [2.5,-20,0.55],[12,-16,7.75],[-11,-18,7.75]].forEach(function(p){
+   [2.5,-20,0.55],[12,-16,7.75],[-11,-18,7.75],
+   [8,20,0.55],[-28,-44,0.55],[-46,-56,0.55],[0,-64,0.55],[-14,-70,0.55],
+   [30,-44,0.55],[50,-60,0.55],[34,29,0.55],[46,8,2.95],[42,29,5.35],
+   [-36,-52,0.55],[38,-52,0.55],[10,-70,0.55]].forEach(function(p){
     var bg=new THREE.Group();
     var crate=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.45,0.5),
       std(0xf2f4f6,0.7));
@@ -16473,7 +17457,10 @@ function buildRescueMap(){
     doorL:doorL, doorR:doorR, mainDoorCol:null,
     sideDoor:sideDoor, sideDoorCol:null, exitSignMat:exitSignMat,
     vaccineProp:vaccineProp, alarmLights:alarmLights,
-    flickerHead:flickerHead, beacon:beacon, roofLights:roofLights };
+    flickerHead:flickerHead, beacon:beacon, roofLights:roofLights,
+    streetGate1:streetGate1, streetGate2:streetGate2,
+    stairGateA:stairGateA, stairGateB:stairGateB, stairGateC:stairGateC,
+    barricades:barricades, qProps:qProps, survivors:survivors, flickerMats:flickerMats };
   /* 側門初始上鎖 collider */
   rescueRefs.sideDoorCol={ x1:15.5,x2:16.5,z1:2,z2:4,h:2.6 };
   mapColliders.rescue.push(rescueRefs.sideDoorCol);
@@ -16497,6 +17484,26 @@ function resetRescueMap(){
   }
   if (rescueRefs.exitSignMat) rescueRefs.exitSignMat.emissiveIntensity=0.7;
   rescueRefs.vaccineProp.visible=true;
+  ['streetGate1','streetGate2','stairGateA','stairGateB','stairGateC'].forEach(function(k){
+    var gate=rescueRefs[k];
+    if (!gate) return;
+    gate.open=false; gate.group.visible=true;
+    if (mapColliders.rescue.indexOf(gate.col)<0) mapColliders.rescue.push(gate.col);
+  });
+  if (rescueRefs.barricades) rescueRefs.barricades.forEach(function(b){
+    b.group.visible=false;
+    if (b.col){
+      var bi=mapColliders.rescue.indexOf(b.col);
+      if (bi>=0) mapColliders.rescue.splice(bi,1);
+      b.col=null;
+    }
+  });
+  if (rescueRefs.qProps) for (var qk in rescueRefs.qProps)
+    rescueRefs.qProps[qk].visible=false;
+  if (rescueRefs.survivors) rescueRefs.survivors.forEach(function(sv){
+    sv.state='trapped'; sv.npc.group.visible=false;
+    sv.npc.group.position.set(sv.x,0,sv.z);
+  });
   rescueRefs.heroNpc.group.visible=false;
   rescueRefs.heli.visible=false;
   if (story){ story.sideDoorOpen=false; story.doorOpen=true; }
@@ -17402,9 +18409,9 @@ var CHAPTER_INFO={
   1:{ btn:'開始第一章',
       desc:'你是一名退伍軍人，傍晚在家看電視時，新聞播報全市僵屍爆發。拿起 Glock 19 跑出家門，穿過滿是僵屍的街道前往北邊軍營；進入軍營後先向將軍報到、接受徵召，再進訓練場通過將軍的考驗（撐過 3 波完成第一章）。',
       note:'開頭與將軍對話都是 3D 過場，每個段落都有同步字幕（標明旁白／主播／說話者，可跳過，對話點按下一句）。街道上子彈有限，記得撿路上的彈藥箱；僵屍爆頭傷害雙倍。死亡會在該段重生（家門口／訓練場），不會重播將軍對話。' },
-  2:{ btn:'開始第二章',
-      desc:'通過將軍的考驗後，緊急任務來了：市立醫院有倖存者和疫苗樣本被困。跟隊友小凱開卡車出發，路上翻車後步行護送受傷的他穿過封鎖街道，進停電的醫院找林醫生與疫苗，守大廳等直升機，再上屋頂撤離——快速型特殊僵屍首次出現。',
-      note:'每段動畫與對話都有同步字幕（可跳過，對話點按下一句）。小凱會自己走、會被僵屍咬，倒下要站在他身邊扶起；醫院停電漆黑，手電筒自動開啟（L 鍵／手機「手電」鈕切換）。死亡或小凱沒撐住會回到該段起點，不重播前面動畫。第二章可直接玩，不用先破第一章。' }
+  2:{ btn:'開始第二章（全新）',
+      desc:'十段任務鏈，約可玩 1 小時：將軍簡報、卡車翻覆小凱受傷，護送他穿過封鎖街道（找藥、推路障、剪鐵絲網），從地下停車場繞進醫院，急診清場找林醫生，上二樓病房救三名倖存者拿鑰匙卡，下地下室修發電機，開冷藏室拿疫苗，築路障守大廳五波，樓梯間逐層上樓，最後屋頂守停機坪等直升機撤離。快速型與厚血型僵屍陸續出現。',
+      note:'每段都有字幕劇情、目標標記與檢查點：進度自動存檔，回大廳可按「繼續第二章進度」從該段接著玩；死亡或小凱沒撐住回到本段起點。互動站在黃色標記旁讀條（手機/電腦通用），彈藥醫療補給箱沿路刷新，停電區手電筒自動開啟（L 切換）。第二章可直接玩，不用先破第一章。' }
 };
 function setSelectedChapter(ch){
   selectedChapter=ch===2?2:1;
@@ -17414,6 +18421,13 @@ function setSelectedChapter(ch){
   $('storyChapterDesc').textContent=CHAPTER_INFO[selectedChapter].desc;
   $('storyChapterNote').textContent=CHAPTER_INFO[selectedChapter].note;
   $('storyStartBtn').textContent=CHAPTER_INFO[selectedChapter].btn;
+  var contBtn=$('ch2ContinueBtn');
+  if (contBtn){
+    var saved=(selectedChapter===2)?ch2LoadProgress():0;
+    contBtn.style.display=saved?'block':'none';
+    if (saved) contBtn.textContent='繼續第二章進度（第 '+saved+' / 10 段 · '+
+      CH2_SEG_NAMES[saved-1]+'）';
+  }
 }
 document.querySelectorAll('#storyChapterChoices .mapBtn').forEach(function(btn){
   btn.addEventListener('click',function(){
@@ -17421,6 +18435,10 @@ document.querySelectorAll('#storyChapterChoices .mapBtn').forEach(function(btn){
   });
 });
 $('storyStartBtn').addEventListener('click',function(){ startStory(selectedChapter); });
+$('ch2ContinueBtn').addEventListener('click',function(){
+  var saved=ch2LoadProgress();
+  if (saved) startStory2(saved);
+});
 $('skipCineBtn').addEventListener('click',skipCinematic);
 $('storySub').addEventListener('click',function(){
   if (isStoryDlgPhase()) advanceDialogue();
@@ -17436,6 +18454,9 @@ document.querySelectorAll('#singleMapChoices .mapBtn:not(.locked)').forEach(func
   btn.addEventListener('click',function(){ setSelectedMap(btn.getAttribute('data-map')); });
 });
 $('resumeBtn').addEventListener('click',resumeGame);
+$('qualityBtnPause').addEventListener('click',function(){
+  applyQuality(qualityLevel==='high'?'mid':qualityLevel==='mid'?'low':'high');
+});
 $('restartBtn1').addEventListener('click',restartCurrent);
 $('restartBtn2').addEventListener('click',runEndPrimary);
 $('pauseLobbyBtn').addEventListener('click',returnToLobby);
@@ -17509,6 +18530,7 @@ function frame(nowMs){
         if (game.playMode==='survival' && game.mode==='playing')updateSurvival(STEP);
         if (game.playMode==='story' && (game.mode==='playing'||game.mode==='cinematic'))updateStory(STEP);
         updatePickups(STEP);
+        updateAmbience(STEP);
         updateWaves(STEP);
         updateParticles(STEP);
         updateTracers(STEP);

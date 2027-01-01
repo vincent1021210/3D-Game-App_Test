@@ -440,6 +440,9 @@
   body.touch.story2 #flashBtn { display:flex; }
   #proneBtn { left:158px; bottom:calc(140px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     width:62px; height:62px; font-size:13px; border-color:rgba(120,230,160,.75); }
+  /* 視角切換鈕（第一/第三人稱）：趴下鈕右邊，多點觸控可與移動/開火同時按 */
+  #camBtn { left:232px; bottom:calc(140px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:62px; height:62px; font-size:12px; line-height:1.25; border-color:rgba(255,210,62,.8); }
   .tbtn.on { background:rgba(255,122,26,.65); border-color:#ffd23e; color:#fff; }
   .gunNote { font-size:13px; color:#ffb066; font-weight:600; letter-spacing:.04em; margin:-6px 0 14px; }
   .onlyTouch { display:none; }
@@ -1159,6 +1162,7 @@
   <button type="button" class="tbtn" id="swapBtn" aria-label="換槍">換槍</button>
   <button type="button" class="tbtn" id="aimBtn" aria-label="瞄準切換">瞄準</button>
   <button type="button" class="tbtn" id="proneBtn" aria-label="趴下" aria-pressed="false">趴下</button>
+  <button type="button" class="tbtn" id="camBtn" aria-label="切換第一人稱／第三人稱" aria-pressed="false">第一人稱</button>
   <button type="button" class="tbtn" id="arrowBtn" aria-label="切換箭矢">箭矢：普通箭</button>
   <button type="button" class="tbtn" id="talismanBtn" aria-label="擲出符咒">符</button>
   <button type="button" class="tbtn" id="barrierBtn" aria-label="展開五芒星結界">結界</button>
@@ -1223,6 +1227,7 @@
       <div><b>弓弩（9）</b>點左鍵就射、免蓄力、箭更快更平、幾乎無聲；每射一支要上弦裝箭約 1.8 秒</div><div><b>弓弩配件</b>大廳「武器配件」弓弩分頁：紅點／4倍鏡、弩臂、連發箭匣、雷射、前握把、消音弦</div>
       <div><b>霰彈槍（0）</b>一發 8 顆彈丸散布、近距離全中一發倒、遠距離衰減大；每射一發拉泵上膛，R 一發一發裝彈（可中斷開火）</div><div><b>霰彈槍配件</b>大廳「武器配件」霰彈槍分頁：紅點、收束器／鴨嘴擴散器／消音器、加長彈倉 6→8、雷射、戰術握把槍托</div>
       <div><b>M</b>音效開關</div><div><b>F / G</b>擲符咒／五芒星結界（最強陰陽師功能，暫停畫面輸入官方代碼解鎖）</div>
+      <div><b>C</b>第一人稱／第三人稱切換（看得到自己角色全身）</div><div><b>暫停畫面</b>可設定第三人稱角色在畫面中間／偏左／偏右，設定會保存</div>
     </div>
     <div class="controls" id="ctrlTouch" style="display:none">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
@@ -1233,6 +1238,7 @@
       <div><b>弓弩</b>換槍切到弓弩，點開火就射，上弦裝箭時等一下</div><div><b>潛行</b>弓弩幾乎無聲，敵人較晚發現你</div>
       <div><b>霰彈槍</b>換槍切到霰彈槍，近距離一發 8 顆彈丸，射完拉泵；換彈一發一發裝，可中斷開火</div>
       <div><b>右上 ❚❚</b>暫停</div><div><b>符／結界鈕</b>最強陰陽師功能開啟時出現：擲符咒／展開五芒星結界</div>
+      <div><b>第一／第三人稱鈕</b>左下角切換視角（看得到自己角色全身）</div><div><b>暫停畫面</b>可設定第三人稱角色在畫面中間／偏左／偏右，設定會保存</div>
     </div>
     <div class="buttonStack" style="margin-bottom:12px">
       <button type="button" class="bigBtn" id="startBtn" disabled>開始遊戲</button>
@@ -1404,12 +1410,14 @@
       <div><b>R</b>換彈匣</div><div><b>1–0 / Q</b>切換 AK-47／M4A1／Glock 19／AWM／斧頭／小刀／烏茲 Uzi（7）／弓（8）／弓弩（9）／霰彈槍（0）</div>
       <div><b>Z / Ctrl</b>趴下／起身</div><div><b>Shift / 空白鍵</b>衝刺／跳躍（趴下時不能用）</div>
       <div><b>F</b>擲符咒（陰陽師）</div><div><b>G</b>五芒星結界（陰陽師）</div>
+      <div><b>C</b>第一人稱／第三人稱切換</div><div><b>視角設定</b>下方按鈕可選第三人稱角色在畫面中間／偏左／偏右</div>
     </div>
     <div class="controls onlyTouch">
       <div><b>左搖桿</b>移動</div><div><b>滑動右側</b>轉向</div>
       <div><b>開火</b>步槍連發／手槍連點／AWM 拉栓一發一發打／烏茲高速連發／霰彈槍拉泵</div><div><b>瞄準</b>切換瞄準（放大、槍不擋視線）</div>
       <div><b>換彈</b>補充彈匣</div><div><b>換槍</b>輪換六把槍＋斧頭／小刀／弓／弓弩（共 10 把）</div>
       <div><b>趴下</b>切換趴下／起身</div><div><b>跳躍</b>閃避攻擊（趴下時不能跳）</div>
+      <div><b>第一／第三人稱鈕</b>左下角切換視角</div><div><b>視角設定</b>下方按鈕可選第三人稱角色在畫面中間／偏左／偏右</div>
     </div>
     <div class="codePanel">
       <label class="fieldLabel" for="officialCodeInput">官方代碼（輸入後解鎖功能）</label>
@@ -1449,6 +1457,8 @@
       <button class="secondaryBtn" id="pauseMenuBtn">回標題畫面</button>
       <button id="soundBtnPause" class="soundToggle menuSound" aria-label="音效開關">音效：開</button>
       <button id="qualityBtnPause" class="menuSound" aria-label="畫質設定">畫質：中</button>
+      <button id="camViewBtnPause" class="menuSound" aria-label="視角切換">視角：第一人稱（點按切換）</button>
+      <button id="camSideBtnPause" class="menuSound" aria-label="第三人稱角色位置">第三人稱位置：偏左（點按切換）</button>
     </div>
   </div>
 </div>
@@ -4592,12 +4602,28 @@ function updateLaser(){
     attachMods(player.weapon).laser && player.adsT<0.6;
   laserBeam.visible = on; laserDot.visible = on;
   if (!on) return;
-  flash.getWorldPosition(_laserFrom);
+  muzzleWorldPos(_laserFrom); /* 第三人稱雷射從自己角色槍口出發 */
   var yaw = effectiveYaw(), pitch = effectivePitch();
   _laserDir.set(-Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch),
     -Math.cos(yaw)*Math.cos(pitch));
   var origin = camera.position;
   var bestT = 20;
+  if (camTpActive()){
+    /* 落點＝準心射線命中點（與子彈收斂同一個點） */
+    bestT = Math.min(20, crosshairHitDist(_laserDir));
+    _laserTo.copy(origin).addScaledVector(_laserDir, bestT);
+    var tpLen = _laserFrom.distanceTo(_laserTo);
+    laserBeam.position.copy(_laserFrom).lerp(_laserTo, 0.5);
+    laserBeam.scale.set(1, tpLen, 1);
+    laserBeam.quaternion.setFromUnitVectors(_laserUp,
+      _laserTo.clone().sub(_laserFrom).normalize());
+    laserBeam.material.opacity = bestT>14 ? 0.22 : 0.55;
+    laserDot.position.copy(_laserTo);
+    var tpDs = 0.05 + bestT*0.008;
+    laserDot.scale.set(tpDs, tpDs, 1);
+    laserDot.visible = bestT<20;
+    return;
+  }
   for (var i=0;i<colliders.length;i++){
     var t = rayBox(origin, _laserDir, colliders[i]);
     if (t>0.4 && t<bestT) bestT = t;
@@ -7885,7 +7911,12 @@ function updateGodAim(dt){
   if (godTarget){
     godManualPitch=false;   /* 重新鎖定：之後沒怪時再自動回水平 */
     var head=enemyHeadPoint(godTarget);
-    var tx=head.x-player.pos.x, ty=head.y-(player.pos.y+eyeHeight()), tz=head.z-player.pos.z;
+    /* 第三人稱準心射線從相機出發，鎖頭方向改以相機位置計算，
+       準心才真的貼在頭上（子彈再朝準心命中點收斂） */
+    var aimOx=camTpActive()?camera.position.x:player.pos.x;
+    var aimOy=camTpActive()?camera.position.y:(player.pos.y+eyeHeight());
+    var aimOz=camTpActive()?camera.position.z:player.pos.z;
+    var tx=head.x-aimOx, ty=head.y-aimOy, tz=head.z-aimOz;
     var horiz=Math.sqrt(tx*tx+tz*tz) || 0.0001;
     /* 與 shoot() 相同的方向慣例：dir=(-sin(yaw)cos(pitch), sin(pitch), -cos(yaw)cos(pitch)) */
     var wantYaw=Math.atan2(-tx,-tz);
@@ -8820,7 +8851,7 @@ function fireShotgunPellets(origin, baseDir, cfg, mods, boosted, adsK, pk){
   if (right.lengthSq()<0.001) right.set(1,0,0); else right.normalize();
   var up=new THREE.Vector3().crossVectors(right,baseDir).normalize();
   var muzzleWorld=new THREE.Vector3();
-  flash.getWorldPosition(muzzleWorld);
+  muzzleWorldPos(muzzleWorld); /* 第三人稱曳光從自己角色槍口出發 */
   var pierce=godOpt('pierce');
   var ends=[], enemyHits={}, partnerHit=null;
   var wallDmgTotal=0, anyWall=false;
@@ -8939,12 +8970,14 @@ function shoot(){
   sfx.shoot(player.weapon);
   alertNoise(sMods.suppressed ? 18 : cfg.shotgun ? 52 : 46); /* 槍聲驚動附近敵人（消音器小得多、霰彈槍轟聲最大） */
 
-  var origin=camera.position.clone();
   var dir=new THREE.Vector3(
     -Math.sin(aimYaw)*Math.cos(aimPitch),
     Math.sin(aimPitch),
     -Math.cos(aimYaw)*Math.cos(aimPitch)
   );
+  /* 第三人稱：子彈從眼睛出發、朝準心命中點收斂（準心指哪打哪） */
+  var origin=camTpActive()?eyeOrigin():camera.position.clone();
+  dir=convergeDir(origin,dir);
   if (cfg.shotgun){
     fireShotgunPellets(origin, dir, cfg, sMods, boosted, adsK, pkShoot);
     updateHUD();
@@ -9020,7 +9053,7 @@ function shoot(){
   var throughWall=didHit && layers.length>0;
   var end=origin.clone().addScaledVector(dir,endT);
   var muzzleWorld=new THREE.Vector3();
-  flash.getWorldPosition(muzzleWorld);
+  muzzleWorldPos(muzzleWorld); /* 第三人稱曳光從自己角色槍口出發 */
   tracer(muzzleWorld,end,boosted?0xffd23e:0xffb060);
   if (player.weapon==='uzi'){ /* 拋殼：金色彈殼從機匣右側跳出 */
     var shellP=muzzleWorld.clone();
@@ -9162,8 +9195,10 @@ function releaseBow(){
   dir.x+=rand(-1,1)*spread; dir.y+=rand(-1,1)*spread; dir.z+=rand(-1,1)*spread;
   dir.normalize();
   var speed=16+30*charge;
-  var origin=camera.position.clone().addScaledVector(dir,0.55);
+  /* 第三人稱：箭從眼睛前方出發、朝準心命中點收斂 */
+  var origin=(camTpActive()?eyeOrigin():camera.position.clone()).addScaledVector(dir,0.55);
   origin.y-=0.06;
+  dir=convergeDir(origin,dir);
   spawnArrow(origin,dir.clone().multiplyScalar(speed),type,charge,'player');
   sfx.bowShoot();
   alertNoise(20); /* 放箭聲比槍小、比弓弩大 */
@@ -9269,8 +9304,10 @@ function fireCrossbow(){
   dir.x+=rand(-1,1)*spread; dir.y+=rand(-1,1)*spread; dir.z+=rand(-1,1)*spread;
   dir.normalize();
   var speed=mods.arrowSpeed, charge=mods.arrowCharge;
-  var origin=camera.position.clone().addScaledVector(dir,0.55);
+  /* 第三人稱：箭從眼睛前方出發、朝準心命中點收斂 */
+  var origin=(camTpActive()?eyeOrigin():camera.position.clone()).addScaledVector(dir,0.55);
   origin.y-=0.04;
+  dir=convergeDir(origin,dir);
   spawnArrow(origin,dir.clone().multiplyScalar(speed),type,charge,'player',
     { gravMul:0.5 });                           /* 箭更快、下墜更少 */
   sfx.crossbowShoot(mods.quietString);
@@ -10513,6 +10550,7 @@ function throwTalisman(){
     -Math.cos(aimYaw)*Math.cos(aimPitch));
   var from=new THREE.Vector3(player.pos.x,player.pos.y+eyeHeight(),player.pos.z)
     .addScaledVector(dir,0.7);
+  dir=convergeDir(from,dir); /* 第三人稱朝準心方向擲 */
   var vel=dir.clone().multiplyScalar(26); vel.y+=2.2;
   var mesh=makePaperDoll(0.9);
   mesh.add(makeGlow(0xffc060,1.5,0.65));
@@ -11212,6 +11250,7 @@ window.addEventListener('keydown',function(e){
         e.preventDefault(); if (!e.repeat)toggleProne();
       }
       if (e.code==='Space')tryJump();
+      if (e.code==='KeyC'&&!e.repeat)toggleCamera();
       if (e.code==='KeyP'||e.code==='Escape')pauseGame();
       return;
     }
@@ -11235,8 +11274,10 @@ window.addEventListener('keydown',function(e){
       e.preventDefault(); if (!e.repeat)toggleProne();
     }
     if (e.code==='Space')tryJump();
+    if (e.code==='KeyC'&&!e.repeat)toggleCamera();
     if (e.code==='KeyP'||e.code==='Escape')pauseGame();
-  } else if (game.mode==='paused' && (e.code==='KeyP'||e.code==='Escape'))resumeGame();
+  } else if (game.mode==='paused' && e.code==='KeyC' && !e.repeat)toggleCamera();
+  else if (game.mode==='paused' && (e.code==='KeyP'||e.code==='Escape'))resumeGame();
   else if (game.mode==='menu' && !$('startScreen').classList.contains('hidden') &&
            (e.code==='Enter'||e.code==='Space'))startSingleGame();
 });
@@ -11422,6 +11463,7 @@ bindHold('reloadBtn',function(){ startReload(); });
 bindHold('swapBtn',function(){ switchWeapon(); });
 bindHold('aimBtn',function(){ if(game.mode==='playing')setAds(!player.ads); });
 bindHold('proneBtn',function(){ toggleProne(); });
+bindHold('camBtn',function(){ if(game.mode==='playing')toggleCamera(); });
 bindHold('arrowBtn',function(){ cycleArrowType(); });
 bindHold('talismanBtn',function(){ throwTalisman(); });
 bindHold('barrierBtn',function(){ castBarrier(); });
@@ -12028,8 +12070,194 @@ function applyReloadPose(p){
 /* ================= Camera & gun feel ================= */
 var gunBase={x:0.15,y:-0.17,z:-0.55};
 var gunHide=0;   /* ADS 時第一人稱槍身下沉隱藏的進度 0..1（不擋視線） */
+
+/* ================= 第一人稱 / 第三人稱視角 =================
+   C 鍵（手機左下角「第一人稱／第三人稱」鈕、暫停畫面按鈕）切換；
+   第三人稱角色在畫面的位置可設定中間／偏左／偏右（偏左＝角色在
+   畫面左邊、準心在角色右邊；偏右相反），設定存 localStorage。
+   第三人稱看得到自己角色全身：與遠端真人/AI 同一套 makeSoldier
+   模型與姿勢（走路擺腿、舉槍瞄準、趴下、揮砍、拉弓、上弦、拉泵、
+   換彈抽彈匣），拿的武器與第一人稱同步；第一人稱維持原樣
+   （ADS 自己的槍下沉不擋視線的規則不變）。
+   射擊仍以準心為準：子彈/箭從眼睛位置出發，方向朝準心射線
+   （相機中央射線）的命中點收斂，準心指哪打哪；多人同步不送
+   視角資訊，對手看到的你照舊（舉槍/趴下同步不變）。 */
+var camThird=false;        /* false 第一人稱 / true 第三人稱 */
+var camSidePref='left';    /* 'center' 中間 | 'left' 偏左 | 'right' 偏右 */
+(function(){
+  try{
+    var saved=JSON.parse(window.localStorage.getItem('steel-frontline-camera-v1')||'null');
+    if (saved){
+      camThird=!!saved.third;
+      if (saved.side==='center'||saved.side==='left'||saved.side==='right')
+        camSidePref=saved.side;
+    }
+  }catch(e){ /* localStorage 不可用時用預設，只是不保留 */ }
+})();
+var camBlend=camThird?1:0; /* 第一→第三人稱過渡 0..1（相機平順拉遠/拉回） */
+function camSideOffset(){
+  /* 角色偏左＝相機在角色右邊（+right）；偏右相反；中間為 0 */
+  return camSidePref==='left'?0.95:(camSidePref==='right'?-0.95:0);
+}
+var camSideCur=camSideOffset(); /* 目前實際偏移（切換位置時平順滑過去） */
+function camTpActive(){ return camBlend>0.02; }
+function saveCamPref(){
+  try{ window.localStorage.setItem('steel-frontline-camera-v1',
+    JSON.stringify({ third:camThird, side:camSidePref })); }catch(e){}
+}
+function camSideName(){
+  return camSidePref==='center'?'中間':(camSidePref==='left'?'偏左':'偏右');
+}
+function refreshCamButtons(){
+  var b=$('camBtn');
+  if (b){
+    b.textContent=camThird?'第三人稱':'第一人稱';
+    b.classList.toggle('on',camThird);
+    b.setAttribute('aria-pressed',camThird?'true':'false');
+  }
+  var vb=$('camViewBtnPause');
+  if (vb) vb.textContent='視角：'+(camThird?'第三人稱':'第一人稱')+'（點按切換）';
+  var sb=$('camSideBtnPause');
+  if (sb) sb.textContent='第三人稱位置：'+camSideName()+'（點按切換）';
+}
+function toggleCamera(){
+  camThird=!camThird;
+  saveCamPref(); refreshCamButtons();
+  if (typeof scorePop==='function')
+    scorePop(camThird?('第三人稱（角色'+camSideName()+'）'):'第一人稱',false);
+}
+function cycleCamSide(){
+  var order=['left','center','right'];
+  camSidePref=order[(order.indexOf(camSidePref)+1)%order.length];
+  saveCamPref(); refreshCamButtons();
+  if (typeof scorePop==='function')
+    scorePop('第三人稱位置：'+camSideName(),false);
+}
+/* 自己角色（第三人稱才顯示）：顏色跟自己隊伍走（A 隊藍、B 隊
+   橘/合作綠），換隊時重建；不掛名牌（自己不用看自己的名字） */
+var selfEnt=null, selfScheme=null, selfWalkT=0;
+function desiredSelfScheme(){
+  if (game.myTeam==='B') return game.playMode==='coop'?'squadB':'teamB';
+  return 'teamA';
+}
+function ensureSelfBody(){
+  var scheme=desiredSelfScheme();
+  if (selfEnt && selfScheme===scheme) return selfEnt;
+  if (selfEnt) scene.remove(selfEnt.group);
+  var built=makeSoldier(false,scheme);
+  built.group.rotation.order='YXZ';
+  built.group.visible=false;
+  scene.add(built.group);
+  selfEnt={ group:built.group, parts:built.parts, plate:null, remote:true,
+    netAds:0, proneT:0, adsT:0, weapon:null, swingT:0, bowDraw:0,
+    arrowType:player.arrowType, xbowCock:0, pumpT:0, walkT:0, moving:false };
+  selfScheme=scheme;
+  return selfEnt;
+}
+function hideSelfBody(){ if (selfEnt) selfEnt.group.visible=false; }
+/* 第三人稱相機目標位置：眼睛後方拉遠＋左右偏移（ADS 拉近一點），
+   牆壁/掩體擋住時相機自動拉近不穿牆，地面下限不鑽地 */
+var _tpPiv=new THREE.Vector3(), _tpDir=new THREE.Vector3();
+function tpCameraTarget(){
+  var yaw=effectiveYaw(), pitch=effectivePitch();
+  var fx=-Math.sin(yaw)*Math.cos(pitch), fy=Math.sin(pitch),
+      fz=-Math.cos(yaw)*Math.cos(pitch);
+  var rx=Math.cos(yaw), rz=-Math.sin(yaw);
+  var pk=proneK(), adsK=player.adsT;
+  var dist=(4.4-1.7*adsK)*(1+0.25*pk);
+  var side=camSideCur*(1-0.15*adsK);
+  _tpPiv.set(player.pos.x, player.pos.y+eyeHeight()+0.28-0.1*pk, player.pos.z);
+  _tpDir.set(-fx*dist+rx*side, -fy*dist+0.35*(1-0.5*adsK), -fz*dist+rz*side);
+  var len=_tpDir.length()||0.001;
+  _tpDir.multiplyScalar(1/len);
+  var allowed=len;
+  for (var i=0;i<colliders.length;i++){
+    var t=rayBox(_tpPiv,_tpDir,colliders[i]);
+    if (t>0.2 && t<allowed) allowed=Math.max(0.7,t-0.25);
+  }
+  var tx=_tpPiv.x+_tpDir.x*allowed,
+      ty=_tpPiv.y+_tpDir.y*allowed,
+      tz=_tpPiv.z+_tpDir.z*allowed;
+  var gy=groundHeightAt(tx,tz,player.pos.y)+0.35;
+  if (ty<gy) ty=gy;
+  return { x:tx, y:ty, z:tz };
+}
+/* 每幀把自己角色擺到玩家位置並同步狀態姿勢（走路/瞄準/趴下/
+   揮砍/拉弓/上弦/拉泵/換彈抽彈匣/切槍下沉/跳躍收腿） */
+function updateSelfBody(dt, move){
+  var show=camBlend>0.3 && (game.mode==='playing'||game.mode==='dying');
+  if (!show){ hideSelfBody(); return null; }
+  var ent=ensureSelfBody();
+  ent.group.visible=true;
+  if (ent.weapon!==player.weapon){
+    setPartnerWeapon(player.weapon, ent);
+    ent.parts.gun.visible=player.weapon!=='hands';
+  }
+  var moving=!!(move && move.mag>0.1 && game.mode==='playing');
+  if (moving) selfWalkT+=dt*(move.sprint?11:8.5)*move.mag*(1-0.5*proneK());
+  var swing=Math.sin(selfWalkT)*(moving?0.62:0.04)*(1-0.72*proneK());
+  ent.group.position.set(player.pos.x,
+    player.pos.y+Math.abs(Math.cos(selfWalkT))*0.045*(moving?1:0),
+    player.pos.z);
+  ent.group.rotation.y=player.yaw+Math.PI; /* 士兵模型前方 +Z，轉到視角前方 */
+  ent.group.rotation.x=0; ent.group.rotation.z=0;
+  var air=game.mode==='playing' &&
+    player.pos.y>groundHeightAt(player.pos.x,player.pos.z,player.pos.y)+0.05;
+  if (air){ ent.parts.legL.rotation.x=0.55; ent.parts.legR.rotation.x=-0.35; }
+  else { ent.parts.legL.rotation.x=swing; ent.parts.legR.rotation.x=-swing; }
+  ent.netAds=player.adsT;       /* 舉槍程度跟第一人稱 ADS 同步 */
+  ent.proneT=player.proneT;
+  ent.swingT=player.swingT;
+  ent.bowDraw=player.bowDraw>0?player.bowDraw:0;
+  ent.arrowType=player.arrowType;
+  ent.xbowCock=player.xbowCockT>0
+    ? clamp(1-player.xbowCockT/Math.max(0.01,player.xbowCockDur),0,1) : 0;
+  ent.pumpT=player.pumpT>0
+    ? clamp(1-player.pumpT/Math.max(0.01,player.pumpDur),0,1) : 0;
+  updateSoldierAim(ent, dt, swing, effectivePitch());
+  if (player.switchT>0)
+    ent.parts.gun.position.y-=Math.sin((1-player.switchT/0.3)*Math.PI)*0.25;
+  if (ent.parts.gunMag && ent.parts.gunMag.visible){
+    /* 換彈：彈匣往下抽出再裝回（跟第一人稱抽彈匣同一節奏） */
+    var pull=0;
+    if (player.reloading>0){
+      var rp=clamp(1-player.reloading/Math.max(0.01,player.reloadDur),0,1);
+      pull=Math.sin(Math.min(1,rp*1.15)*Math.PI);
+    }
+    ent.parts.gunMag.position.y=-0.22-0.20*pull;
+    ent.parts.gunMag.position.z=0.08+0.05*pull;
+  }
+  return ent;
+}
+/* 準心射線（相機中央）打到的距離：敵人/對手/牆/地面取最近，
+   第三人稱子彈收斂與雷射落點共用 */
+function crosshairHitDist(dir){
+  var origin=camera.position;
+  var bestT=traceBullet(origin,dir).endT;
+  for (var i=0;i<colliders.length;i++){
+    var t=rayBox(origin,dir,colliders[i]);
+    if (t>0.3 && t<bestT) bestT=t;
+  }
+  return clamp(bestT,1.2,80);
+}
+/* 第三人稱射擊收斂：子彈/箭從眼睛出發，方向朝準心射線的命中點，
+   準心指哪打哪（角色偏左/偏右都不偏）；第一人稱原方向不變 */
+function convergeDir(origin, dir){
+  if (!camTpActive()) return dir;
+  var t=crosshairHitDist(dir);
+  return camera.position.clone().addScaledVector(dir,t).sub(origin).normalize();
+}
+function eyeOrigin(){
+  return new THREE.Vector3(player.pos.x,player.pos.y+eyeHeight(),player.pos.z);
+}
+/* 曳光/彈殼起點：第三人稱用自己角色的槍口，第一人稱用視角槍口 */
+function muzzleWorldPos(out){
+  if (camTpActive() && selfEnt && selfEnt.group.visible)
+    return selfEnt.parts.muzzle.getWorldPosition(out);
+  return flash.getWorldPosition(out);
+}
 function updateCamera(dt, move){
-  if (game.mode==='cinematic') return; /* story cinematic drives the camera */
+  if (game.mode==='cinematic'){ hideSelfBody(); return; } /* story cinematic drives the camera */
   /* ADS blend + FOV zoom (per-weapon sight height keeps irons centred).
      Reloading forces the gun out of the aim position until it finishes. */
   var adsTarget=(game.mode==='playing'&&player.ads&&player.reloading<=0)?1:0;
@@ -12054,10 +12282,14 @@ function updateCamera(dt, move){
     /* aim low so the stage sits in the visible band above the panel */
     camera.lookAt(LOBBY_CENTER.x, (portrait?-1.7:-0.95)-lobbyDragPitch*1.4, LOBBY_CENTER.z);
     gun.visible=false;
+    hideSelfBody();
+    camBlend=camThird?1:0; camSideCur=camSideOffset();
     return;
   }
   gun.visible=true;
   if (game.mode==='menu'||game.mode==='over'){
+    hideSelfBody();
+    camBlend=camThird?1:0; camSideCur=camSideOffset();
     var t=game.time;
     camera.position.set(Math.sin(t*0.11)*2.4,2.05+Math.sin(t*0.23)*0.14,16.5);
     camera.rotation.order='YXZ';
@@ -12082,6 +12314,16 @@ function updateCamera(dt, move){
     camera.rotation.y=player.yaw; camera.rotation.x=player.pitch+0.5*k;
     camera.rotation.z=0.85*k;
     gun.position.y=gunBase.y-0.5*k;
+    if (camBlend>0.3){
+      /* 第三人稱死亡：相機留在角色後方，看自己角色往後倒下 */
+      var dieTp=tpCameraTarget();
+      camera.position.set(dieTp.x,dieTp.y,dieTp.z);
+      camera.rotation.y=effectiveYaw(); camera.rotation.x=effectivePitch()-0.12*k;
+      camera.rotation.z=0;
+      gun.visible=false;
+      var dieEnt=updateSelfBody(dt,null);
+      if (dieEnt) dieEnt.group.rotation.x=-1.35*k*(1-proneK());
+    } else hideSelfBody();
     var delay=player.respawnDelay||1.5;
     if (player.deadT>=delay && game.wipeResetT<=0){ /* 全滅重置中等一起傳送回重生點 */
       if (game.playMode==='pvp'){
@@ -12108,7 +12350,21 @@ function updateCamera(dt, move){
   game.shake=Math.max(0,game.shake-dt*2.6);
   var shx=reducedMotion?0:(Math.random()-0.5)*game.shake*0.05;
   var shy=reducedMotion?0:(Math.random()-0.5)*game.shake*0.05;
-  camera.position.set(player.pos.x+bobX*Math.cos(player.yaw),player.pos.y+eyeHeight()+bobY,player.pos.z-bobX*Math.sin(player.yaw));
+  /* 第一/第三人稱：camBlend 平順拉遠/拉回，左右偏移平順滑動；
+     相機朝向不變（準心永遠在畫面中央），角色位置由偏移決定 */
+  camBlend+=clamp((camThird?1:0)-camBlend,-dt/0.28,dt/0.28);
+  camSideCur+=(camSideOffset()-camSideCur)*Math.min(1,dt*7);
+  var fpX=player.pos.x+bobX*Math.cos(player.yaw),
+      fpY=player.pos.y+eyeHeight()+bobY,
+      fpZ=player.pos.z-bobX*Math.sin(player.yaw);
+  if (camBlend<=0.001 && !camThird){
+    camera.position.set(fpX,fpY,fpZ);
+  } else {
+    var tpPos=tpCameraTarget();
+    var bk=camBlend*camBlend*(3-2*camBlend);
+    camera.position.set(fpX+(tpPos.x-fpX)*bk, fpY+(tpPos.y-fpY)*bk,
+      fpZ+(tpPos.z-fpZ)*bk);
+  }
   camera.rotation.order='YXZ';
   camera.rotation.y=effectiveYaw()+shx;
   camera.rotation.x=effectivePitch()+shy;
@@ -12223,6 +12479,10 @@ function updateCamera(dt, move){
   }
   flashMat.opacity=Math.max(0,flashMat.opacity-dt*16);
   if (flashLight) flashLight.intensity=Math.max(0,flashLight.intensity-dt*260);
+  /* 第三人稱：第一人稱槍身隱藏（自己角色手上的槍取代），
+     過渡中途才切換，避免相機還在角色身體裡時看到全身 */
+  if (camBlend>0.3) gun.visible=false;
+  updateSelfBody(dt, move);
 }
 
 /* ================= Survival mode （生存模式） =================
@@ -18777,6 +19037,9 @@ $('resumeBtn').addEventListener('click',resumeGame);
 $('qualityBtnPause').addEventListener('click',function(){
   applyQuality(qualityLevel==='high'?'mid':qualityLevel==='mid'?'low':'high');
 });
+$('camViewBtnPause').addEventListener('click',function(){ toggleCamera(); });
+$('camSideBtnPause').addEventListener('click',function(){ cycleCamSide(); });
+refreshCamButtons(); /* 依保存的視角設定更新按鈕文字 */
 $('restartBtn1').addEventListener('click',restartCurrent);
 $('restartBtn2').addEventListener('click',runEndPrimary);
 $('pauseLobbyBtn').addEventListener('click',returnToLobby);
